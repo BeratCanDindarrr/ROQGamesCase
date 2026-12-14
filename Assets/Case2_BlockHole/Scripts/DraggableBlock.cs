@@ -1,0 +1,230 @@
+using System.Collections.Generic;
+using DG.Tweening;
+using RoqCase.Common;
+using UnityEngine;
+
+namespace RoqCase.BlockHole
+{
+    // A block the player drags. Beats: pick (lift + stretch) → drag (follow, tilt, magnet to its hole)
+    // → release: drop into the matching hole and shatter, or return home.
+    public class DraggableBlock : MonoBehaviour
+    {
+        // The starter block prefabs mark each cell with an "IceExplosion" child.
+        private const string CellMarkerPrefix = "IceExplosion";
+
+        [SerializeField] private HoleTarget targetHole;
+        [SerializeField] private BlockShatter shatter;
+
+        [Header("Pick")]
+        [SerializeField] private float liftHeight = 0.7f;
+        [SerializeField] private float liftDuration = 0.18f;
+        [SerializeField] private Vector3 pickStretch = new Vector3(0.92f, 1.15f, 0.92f);
+
+        [Header("Drag")]
+        [SerializeField] private float followSharpness = 25f;
+        [Tooltip("Degrees of lean per board unit a second.")]
+        [SerializeField] private float tiltPerSpeed = 1.5f;
+        [SerializeField] private float maxTilt = 12f;
+        [Tooltip("Lean spring: stiffness pulls toward the target lean, damping below 2*sqrt(stiffness) lets it swing past like a hanging weight.")]
+        [SerializeField] private float tiltStiffness = 220f;
+        [SerializeField] private float tiltDamping = 16f;
+        [SerializeField] private float snapRadius = 1.1f;
+        [SerializeField, Range(0f, 1f)] private float magnetStrength = 0.6f;
+        [Tooltip("How much of a frame's move a wall must eat before it counts as a bump.")]
+        [SerializeField] private float bumpThreshold = 0.03f;
+
+        [Header("Drop into hole")]
+        [SerializeField] private float alignDuration = 0.08f;
+        [SerializeField] private float hangHeight = 0.35f;
+        [SerializeField] private Vector3 hangSquash = new Vector3(1.08f, 0.88f, 1.08f);
+        [SerializeField] private float slamDuration = 0.07f;
+        [SerializeField] private float sinkDepth = 0.35f;
+        [SerializeField] private Vector3 slamStretch = new Vector3(0.9f, 1.18f, 0.9f);
+        [SerializeField] private float hitStopDuration = 0.055f;
+        [SerializeField] private float shakeStrength = 0.15f;
+        [SerializeField] private float zoomPunch = 0.02f;
+        [SerializeField] private float shakeDuration = 0.25f;
+
+        [Header("Return home")]
+        [SerializeField] private float returnDuration = 0.28f;
+        [SerializeField] private float landDuration = 0.1f;
+        [SerializeField] private float landPunch = 0.12f;
+        [SerializeField] private float landPunchDuration = 0.2f;
+        [SerializeField] private float noShakeDegrees = 6f;
+        [SerializeField] private float noShakeDuration = 0.3f;
+
+        private readonly List<Vector3> _cellOffsets = new List<Vector3>();
+        private Transform _pivot;
+        private Vector3 _home;
+        // From the pivot (bounds centre) to the mean of the cells; non-zero for uneven shapes like the L.
+        private Vector3 _cellCentroid;
+        private Vector3 _grabOffset;
+        private Vector3 _tilt;
+        private Vector3 _tiltVelocity;
+        private Sequence _sequence;
+        private CameraFeedback _cameraFeedback;
+
+        private CellWalls _walls;
+        private bool _againstWall;
+        private Vector2Int _lastCell;
+
+        public bool IsDone { get; private set; }
+        public float LiftY => _home.y + liftHeight;
+        public HoleTarget TargetHole => targetHole;
+
+        public void CollectCells(List<Vector3> into)
+        {
+            foreach (var offset in _cellOffsets) into.Add(_pivot.position + offset);
+        }
+
+        private void Awake()
+        {
+            var renderers = GetComponentsInChildren<MeshRenderer>();
+            var bounds = renderers[0].bounds;
+            foreach (var r in renderers) bounds.Encapsulate(r.bounds);
+
+            // Animate around the bottom centre so squash, stretch and tilt stay centred for every shape.
+            _pivot = new GameObject(name + "_Pivot").transform;
+            _pivot.SetParent(transform.parent, false);
+            _pivot.position = new Vector3(bounds.center.x, transform.position.y, bounds.center.z);
+            transform.SetParent(_pivot, true);
+            _home = _pivot.position;
+
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+                if (t.name.StartsWith(CellMarkerPrefix)) _cellOffsets.Add(t.position - _home);
+            foreach (var offset in _cellOffsets) _cellCentroid += Flat(offset) / _cellOffsets.Count;
+
+            foreach (var r in renderers)
+                if (r.GetComponent<Collider>() == null) r.gameObject.AddComponent<MeshCollider>();
+
+            _cameraFeedback = Camera.main != null ? Camera.main.GetComponent<CameraFeedback>() : null;
+        }
+
+        public void Pick(Vector3 pointerOnLiftPlane, CellWalls walls)
+        {
+            _walls = walls;
+            _sequence?.Kill();
+            _grabOffset = new Vector3(_pivot.position.x - pointerOnLiftPlane.x, 0f, _pivot.position.z - pointerOnLiftPlane.z);
+            _tilt = _tiltVelocity = Vector3.zero;
+            _againstWall = false;
+            _lastCell = CellOf(_pivot.position);
+            targetHole.SetHint(true);
+            BlockHoleSfx.Instance?.Pick();
+
+            _sequence = DOTween.Sequence().SetLink(gameObject)
+                .Append(_pivot.DOMoveY(LiftY, liftDuration).SetEase(Ease.OutBack))
+                .Join(_pivot.DOScale(pickStretch, liftDuration * 0.45f).SetEase(Ease.OutQuad))
+                .Insert(liftDuration * 0.45f, _pivot.DOScale(Vector3.one, liftDuration).SetEase(Ease.OutBack));
+        }
+
+        public void Drag(Vector3 pointerOnLiftPlane, float deltaTime)
+        {
+            var desired = pointerOnLiftPlane + _grabOffset;
+            desired.y = _pivot.position.y;
+
+            var toHole = Flat(targetHole.Center - (desired + _cellCentroid));
+            var distance = toHole.magnitude;
+            var inRange = distance < snapRadius;
+            if (inRange) desired += toHole * (magnetStrength * (1f - distance / snapRadius));
+            targetHole.SetHover(inRange);
+
+            var current = _pivot.position;
+            var t = 1f - Mathf.Exp(-followSharpness * deltaTime);
+            var next = new Vector3(Mathf.Lerp(current.x, desired.x, t), current.y, Mathf.Lerp(current.z, desired.z, t));
+            var wanted = next;
+            if (_walls != null) next = _walls.Slide(current, next, _cellOffsets);
+            _pivot.position = next;
+            PlayDragSounds(wanted, next);
+            if (deltaTime <= 0f) return;
+
+            // Lean into the motion like something carried; the spring overshoots when the finger stops,
+            // so the block swings back once and reads as heavy.
+            var speed = (next - current) / deltaTime;
+            var targetTilt = Vector3.ClampMagnitude(new Vector3(speed.z, 0f, -speed.x) * tiltPerSpeed, maxTilt);
+            _tiltVelocity += (targetTilt - _tilt) * (tiltStiffness * deltaTime);
+            _tiltVelocity *= Mathf.Exp(-tiltDamping * deltaTime);
+            _tilt = Vector3.ClampMagnitude(_tilt + _tiltVelocity * deltaTime, maxTilt * 1.5f);
+            _pivot.rotation = Quaternion.Euler(_tilt);
+        }
+
+        // Bump once when a wall first stops the block, tick each time it crosses into a new cell.
+        private void PlayDragSounds(Vector3 wanted, Vector3 actual)
+        {
+            var blocked = Flat(wanted - actual).magnitude > bumpThreshold;
+            if (blocked && !_againstWall) BlockHoleSfx.Instance?.Bump();
+            _againstWall = blocked;
+
+            var cell = CellOf(actual);
+            if (cell == _lastCell) return;
+            _lastCell = cell;
+            BlockHoleSfx.Instance?.CellTick();
+        }
+
+        private static Vector2Int CellOf(Vector3 p) => new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.z));
+
+        public void Release()
+        {
+            var overHole = Flat(targetHole.Center - (_pivot.position + _cellCentroid)).magnitude < snapRadius;
+            if (overHole) DropIntoHole();
+            else ReturnHome();
+        }
+
+        private void DropIntoHole()
+        {
+            IsDone = true;
+            _sequence?.Kill();
+            // The hole's centre is the mean of its cells, so line the block's cell mean up with it.
+            var hole = targetHole.Center - _cellCentroid;
+            var hang = new Vector3(hole.x, LiftY + hangHeight, hole.z);
+            var sunk = new Vector3(hole.x, _home.y - sinkDepth, hole.z);
+
+            _sequence = DOTween.Sequence().SetLink(gameObject)
+                // Anticipation: line up over the hole and draw up, squashing like a held breath.
+                .Append(_pivot.DOMove(hang, alignDuration).SetEase(Ease.OutQuad))
+                .Join(_pivot.DORotateQuaternion(Quaternion.identity, alignDuration))
+                .Join(_pivot.DOScale(hangSquash, alignDuration).SetEase(Ease.OutQuad))
+                // Action: slam down, stretched along the fall.
+                .Append(_pivot.DOMove(sunk, slamDuration).SetEase(Ease.InQuad))
+                .Join(_pivot.DOScale(slamStretch, slamDuration).SetEase(Ease.InQuad))
+                // Impact.
+                .AppendCallback(Impact);
+        }
+
+        private void Impact()
+        {
+            targetHole.SetHover(false);
+            BlockHoleSfx.Instance?.Slam();
+            HitStop.Play(hitStopDuration);
+            if (_cameraFeedback != null)
+            {
+                _cameraFeedback.Shake(shakeStrength, shakeDuration);
+                _cameraFeedback.ZoomPunch(zoomPunch, shakeDuration);
+            }
+
+            var cells = new List<Vector3>(_cellOffsets.Count);
+            foreach (var offset in _cellOffsets) cells.Add(_pivot.position + offset);
+            // The shatter hides the block itself once it bursts.
+            shatter.Play(cells, targetHole.Center, _pivot);
+            targetHole.Consume();
+        }
+
+        private void ReturnHome()
+        {
+            targetHole.SetHint(false);
+            targetHole.SetHover(false);
+            _sequence?.Kill();
+            var above = new Vector3(_home.x, LiftY, _home.z);
+
+            _sequence = DOTween.Sequence().SetLink(gameObject)
+                .Append(_pivot.DOMove(above, returnDuration).SetEase(Ease.OutCubic))
+                .Join(_pivot.DORotateQuaternion(Quaternion.identity, returnDuration).SetEase(Ease.OutBack))
+                .Append(_pivot.DOMove(_home, landDuration).SetEase(Ease.InQuad))
+                .AppendCallback(() => BlockHoleSfx.Instance?.Bump())
+                .Append(_pivot.DOPunchScale(new Vector3(landPunch, -landPunch, landPunch), landPunchDuration, 6, 0.5f))
+                // Side to side like a head saying no: this was not its hole.
+                .Join(_pivot.DOPunchRotation(new Vector3(0f, 0f, noShakeDegrees), noShakeDuration, 12, 0.5f));
+        }
+
+        private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+    }
+}

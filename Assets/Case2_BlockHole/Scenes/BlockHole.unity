@@ -659,6 +659,69 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 73530672}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!1 &114873993
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 114873995}
+  - component: {fileID: 114873994}
+  m_Layer: 0
+  m_Name: BlockHoleSfx
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &114873994
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 114873993}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7efd99ec9e9012f43be4d4c9749bb0de, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.BlockHoleSfx
+  pick: {fileID: 8300000, guid: b6c33a82316c9b145b498f4e39f168af, type: 3}
+  pickVolume: 0.5
+  cellTick: {fileID: 8300000, guid: 1ce35137dbe74eb42a710153b8a9804d, type: 3}
+  cellTickVolume: 0.2
+  bump: {fileID: 8300000, guid: 05f229b03e136c54cb905d68eda899bb, type: 3}
+  bumpVolume: 0.6
+  slam: {fileID: 8300000, guid: c505a60e952c3a34c9f547f86055f95a, type: 3}
+  slamVolume: 1
+  shatter: {fileID: 8300000, guid: 86399796048120a489d6b1714c011832, type: 3}
+  shatterVolume: 0.85
+  tilePop: {fileID: 8300000, guid: eb7499141033b4648855f1901b1e0674, type: 3}
+  tilePopVolume: 0.5
+  tilePopStepSemitones: 2
+  vacuumLoop: {fileID: 0}
+  vacuumVolume: 0.3
+  vacuumFadeIn: 0.15
+  vacuumFadeOut: 0.1
+  pitchJitter: 0.05
+  voices: 6
+--- !u!4 &114873995
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 114873993}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &123000110
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1131,13 +1194,88 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8359449895366311928, guid: 70f47e82744094116b5bc3cefd113483, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 246839760}
   m_SourcePrefab: {fileID: 100100000, guid: 70f47e82744094116b5bc3cefd113483, type: 3}
 --- !u!4 &246839756 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 4918666422125016665, guid: 70f47e82744094116b5bc3cefd113483, type: 3}
   m_PrefabInstance: {fileID: 246839755}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &246839757 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3964717993779556317, guid: 70f47e82744094116b5bc3cefd113483, type: 3}
+  m_PrefabInstance: {fileID: 246839755}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &246839759 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 8359449895366311928, guid: 70f47e82744094116b5bc3cefd113483, type: 3}
+  m_PrefabInstance: {fileID: 246839755}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &246839760
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 246839759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 049b865118f3c13499bd66f2fd0dcd88, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.HoleTarget
+  hintFx: {fileID: 0}
+  hoverFx: {fileID: 246839757}
+  beamMaterial: {fileID: 2100000, guid: 895b2ab48b77e694687918d72ca256d2, type: 2}
+  trailMaterial: {fileID: 2100000, guid: d75a832ea91caa849b927d9d1b867861, type: 2}
+  bandMaterial: {fileID: 2100000, guid: 468e8004a87354640937621c04cdf4c8, type: 2}
+  cornerMaterial: {fileID: 2100000, guid: 369cd73c6f1943c4b9b419f6c36fe747, type: 2}
+  vacuumEdgeSize: 1
+  vacuumBeamHeight: 0.08
+  vacuumReach: 0.4
+  vacuumSpeed: {x: 1.1, y: 1.6}
+  vacuumSpread: 0.1
+  vacuumLifetime: {x: 0.85, y: 1.1}
+  vacuumRate: 4
+  vacuumSinkDepth: 0.35
+  vacuumSinkSpeed: 1.2
+  vacuumBeamWidth: {x: 0.06, y: 0.15}
+  vacuumTrailRatio: 1
+  vacuumLighten: 0.55
+  vacuumAlphaMin: 0.6
+  topEdgeBoost: 1.5
+  vacuumWindStrength: 0.3
+  vacuumWindFrequency: 1.4
+  vacuumWindScroll: 0.15
+  topEdgeOffset: 0
+  sparkleMaterial: {fileID: 2100000, guid: 8c4ec096b7c089b4f8ff8553543c0861, type: 2}
+  sparkleRate: 7
+  sparkleSize: {x: 0.025, y: 0.06}
+  sparkleSpeed: {x: 0.4, y: 1.4}
+  sparkleLifetime: {x: 0.25, y: 0.5}
+  sparkleLighten: 0.75
+  sparkleAlpha: 0.8
+  sparkleReach: 0.5
+  bandDepth: 0.68
+  bandHeight: 0.02
+  bandAlpha: 0.5
+  bandLighten: 0.05
+  vacuumGlow: 0.3
+  vacuumGlowPeriod: 0.45
+  punchScale: 0.08
+  punchDuration: 0.22
+  flashDuration: 0.08
+  flashLighten: 0.7
+  evenTileTemplate: {fileID: 1005069770}
+  oddTileTemplate: {fileID: 1789618558}
+  closeDelay: 0.3
+  tilePopDuration: 0.25
+  tileOvershoot: 3
+  tileStagger: 0.04
+  tileDropHeight: 0.6
+  sinkDepth: 0.6
 --- !u!1 &268001658
 GameObject:
   m_ObjectHideFlags: 0
@@ -1747,13 +1885,88 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 4010421541201785328, guid: 8c89c5e0df04f47418706ffd2333d59c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 462414045}
   m_SourcePrefab: {fileID: 100100000, guid: 8c89c5e0df04f47418706ffd2333d59c, type: 3}
 --- !u!4 &462414041 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3673891081582624099, guid: 8c89c5e0df04f47418706ffd2333d59c, type: 3}
   m_PrefabInstance: {fileID: 462414040}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &462414042 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7696269570048777602, guid: 8c89c5e0df04f47418706ffd2333d59c, type: 3}
+  m_PrefabInstance: {fileID: 462414040}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &462414044 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 4010421541201785328, guid: 8c89c5e0df04f47418706ffd2333d59c, type: 3}
+  m_PrefabInstance: {fileID: 462414040}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &462414045
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 462414044}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 049b865118f3c13499bd66f2fd0dcd88, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.HoleTarget
+  hintFx: {fileID: 0}
+  hoverFx: {fileID: 462414042}
+  beamMaterial: {fileID: 2100000, guid: 895b2ab48b77e694687918d72ca256d2, type: 2}
+  trailMaterial: {fileID: 2100000, guid: d75a832ea91caa849b927d9d1b867861, type: 2}
+  bandMaterial: {fileID: 2100000, guid: 468e8004a87354640937621c04cdf4c8, type: 2}
+  cornerMaterial: {fileID: 2100000, guid: 369cd73c6f1943c4b9b419f6c36fe747, type: 2}
+  vacuumEdgeSize: 1
+  vacuumBeamHeight: 0.08
+  vacuumReach: 0.4
+  vacuumSpeed: {x: 1.1, y: 1.6}
+  vacuumSpread: 0.1
+  vacuumLifetime: {x: 0.85, y: 1.1}
+  vacuumRate: 4
+  vacuumSinkDepth: 0.35
+  vacuumSinkSpeed: 1.2
+  vacuumBeamWidth: {x: 0.06, y: 0.15}
+  vacuumTrailRatio: 1
+  vacuumLighten: 0.55
+  vacuumAlphaMin: 0.6
+  topEdgeBoost: 1.5
+  vacuumWindStrength: 0.3
+  vacuumWindFrequency: 1.4
+  vacuumWindScroll: 0.15
+  topEdgeOffset: 0
+  sparkleMaterial: {fileID: 2100000, guid: 8c4ec096b7c089b4f8ff8553543c0861, type: 2}
+  sparkleRate: 7
+  sparkleSize: {x: 0.025, y: 0.06}
+  sparkleSpeed: {x: 0.4, y: 1.4}
+  sparkleLifetime: {x: 0.25, y: 0.5}
+  sparkleLighten: 0.75
+  sparkleAlpha: 0.8
+  sparkleReach: 0.5
+  bandDepth: 0.68
+  bandHeight: 0.02
+  bandAlpha: 0.5
+  bandLighten: 0.05
+  vacuumGlow: 0.3
+  vacuumGlowPeriod: 0.45
+  punchScale: 0.08
+  punchDuration: 0.22
+  flashDuration: 0.08
+  flashLighten: 0.7
+  evenTileTemplate: {fileID: 1005069770}
+  oddTileTemplate: {fileID: 1789618558}
+  closeDelay: 0.3
+  tilePopDuration: 0.25
+  tileOvershoot: 3
+  tileStagger: 0.04
+  tileDropHeight: 0.6
+  sinkDepth: 0.6
 --- !u!1 &501345370
 GameObject:
   m_ObjectHideFlags: 0
@@ -3893,13 +4106,98 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 2943204707417077802, guid: 7d128090a81004d9c9914ac2cea5691a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1296097191}
+    - targetCorrespondingSourceObject: {fileID: 2943204707417077802, guid: 7d128090a81004d9c9914ac2cea5691a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1296097190}
   m_SourcePrefab: {fileID: 100100000, guid: 7d128090a81004d9c9914ac2cea5691a, type: 3}
 --- !u!4 &1296097188 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 6122660711799766496, guid: 7d128090a81004d9c9914ac2cea5691a, type: 3}
   m_PrefabInstance: {fileID: 1296097187}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1296097189 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 2943204707417077802, guid: 7d128090a81004d9c9914ac2cea5691a, type: 3}
+  m_PrefabInstance: {fileID: 1296097187}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1296097190
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296097189}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4864011946263f448bbb1488152d51f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.BlockShatter
+  cellFracturePrefab: {fileID: 2527911219475197361, guid: d9b94091ce2664e66b0a8d170649945c, type: 3}
+  cellHeight: 1
+  crackHold: 0.04
+  suckDuration: 0.45
+  suckStaggerMax: 0.03
+  suckDepth: 1.6
+  suckInward: 0.6
+  burstDistance: 0.3
+  burstLift: 0.25
+  burstDuration: 0.08
+  suckSpinDegrees: 300
+  shrinkStart: 0.35
+  crackJitter: 0.05
+  ringVfx: {fileID: 8670541990337416221, guid: d2f02e4a20a96421ebfb3e69de8cdc6b, type: 3}
+  chipsVfx: {fileID: 9163912562123745702, guid: 5ccb1083bcc314e3792b910c95728ecd, type: 3}
+  chipsPerCell: 7
+  chipSpeed: {x: 1.5, y: 3.5}
+  dustVfx: {fileID: 8570558120298330849, guid: 15f135ada9aef41328edb224def481bd, type: 3}
+  sparkVfx: {fileID: 1082726656743813968, guid: ce4c9be420b592f4aa32d84ab20751fa, type: 3}
+  tintLighten: 0.35
+  vfxHeight: 0.3
+--- !u!114 &1296097191
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1296097189}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48825c7b19696ef4faffd6d557fa6e3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.DraggableBlock
+  targetHole: {fileID: 1911025619}
+  shatter: {fileID: 1296097190}
+  liftHeight: 0.7
+  liftDuration: 0.18
+  pickStretch: {x: 0.92, y: 1.15, z: 0.92}
+  followSharpness: 25
+  tiltPerSpeed: 1.5
+  maxTilt: 12
+  tiltStiffness: 220
+  tiltDamping: 16
+  snapRadius: 1.1
+  magnetStrength: 0.6
+  bumpThreshold: 0.03
+  alignDuration: 0.08
+  hangHeight: 0.35
+  hangSquash: {x: 1.08, y: 0.88, z: 1.08}
+  slamDuration: 0.07
+  sinkDepth: 0.35
+  slamStretch: {x: 0.9, y: 1.18, z: 0.9}
+  hitStopDuration: 0.055
+  shakeStrength: 0.15
+  zoomPunch: 0.02
+  shakeDuration: 0.25
+  returnDuration: 0.28
+  landDuration: 0.1
+  landPunch: 0.12
+  landPunchDuration: 0.2
+  noShakeDegrees: 6
+  noShakeDuration: 0.3
 --- !u!1 &1334873298
 GameObject:
   m_ObjectHideFlags: 0
@@ -4430,6 +4728,60 @@ Transform:
   - {fileID: 1382909526}
   m_Father: {fileID: 2134316586}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1464154372
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1464154374}
+  - component: {fileID: 1464154373}
+  m_Layer: 0
+  m_Name: BlockDragInput
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1464154373
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1464154372}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d79ef6a0e217d164cacd5f2719adc37f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.BlockDragInput
+  viewCamera: {fileID: 1734165572}
+  blockMask:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  boardArea:
+    serializedVersion: 2
+    x: 0
+    y: 0.5
+    width: 7
+    height: 7
+--- !u!4 &1464154374
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1464154372}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1470361863
 GameObject:
   m_ObjectHideFlags: 0
@@ -4759,13 +5111,98 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5138500445381540524, guid: 7c40027f7d63c42c183791b92848834a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1613842029}
+    - targetCorrespondingSourceObject: {fileID: 5138500445381540524, guid: 7c40027f7d63c42c183791b92848834a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1613842028}
   m_SourcePrefab: {fileID: 100100000, guid: 7c40027f7d63c42c183791b92848834a, type: 3}
 --- !u!4 &1613842026 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7315793951012299539, guid: 7c40027f7d63c42c183791b92848834a, type: 3}
   m_PrefabInstance: {fileID: 1613842025}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1613842027 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5138500445381540524, guid: 7c40027f7d63c42c183791b92848834a, type: 3}
+  m_PrefabInstance: {fileID: 1613842025}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1613842028
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1613842027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4864011946263f448bbb1488152d51f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.BlockShatter
+  cellFracturePrefab: {fileID: 2527911219475197361, guid: d9b94091ce2664e66b0a8d170649945c, type: 3}
+  cellHeight: 1
+  crackHold: 0.04
+  suckDuration: 0.45
+  suckStaggerMax: 0.03
+  suckDepth: 1.6
+  suckInward: 0.6
+  burstDistance: 0.3
+  burstLift: 0.25
+  burstDuration: 0.08
+  suckSpinDegrees: 300
+  shrinkStart: 0.35
+  crackJitter: 0.05
+  ringVfx: {fileID: 8670541990337416221, guid: d2f02e4a20a96421ebfb3e69de8cdc6b, type: 3}
+  chipsVfx: {fileID: 9163912562123745702, guid: 5ccb1083bcc314e3792b910c95728ecd, type: 3}
+  chipsPerCell: 7
+  chipSpeed: {x: 1.5, y: 3.5}
+  dustVfx: {fileID: 8570558120298330849, guid: 15f135ada9aef41328edb224def481bd, type: 3}
+  sparkVfx: {fileID: 1082726656743813968, guid: ce4c9be420b592f4aa32d84ab20751fa, type: 3}
+  tintLighten: 0.35
+  vfxHeight: 0.3
+--- !u!114 &1613842029
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1613842027}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48825c7b19696ef4faffd6d557fa6e3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.DraggableBlock
+  targetHole: {fileID: 462414045}
+  shatter: {fileID: 1613842028}
+  liftHeight: 0.7
+  liftDuration: 0.18
+  pickStretch: {x: 0.92, y: 1.15, z: 0.92}
+  followSharpness: 25
+  tiltPerSpeed: 1.5
+  maxTilt: 12
+  tiltStiffness: 220
+  tiltDamping: 16
+  snapRadius: 1.1
+  magnetStrength: 0.6
+  bumpThreshold: 0.03
+  alignDuration: 0.08
+  hangHeight: 0.35
+  hangSquash: {x: 1.08, y: 0.88, z: 1.08}
+  slamDuration: 0.07
+  sinkDepth: 0.35
+  slamStretch: {x: 0.9, y: 1.18, z: 0.9}
+  hitStopDuration: 0.055
+  shakeStrength: 0.15
+  zoomPunch: 0.02
+  shakeDuration: 0.25
+  returnDuration: 0.28
+  landDuration: 0.1
+  landPunch: 0.12
+  landPunchDuration: 0.2
+  noShakeDegrees: 6
+  noShakeDuration: 0.3
 --- !u!1 &1616658223
 GameObject:
   m_ObjectHideFlags: 0
@@ -5207,6 +5644,8 @@ GameObject:
   - component: {fileID: 1734165573}
   - component: {fileID: 1734165572}
   - component: {fileID: 1734165571}
+  - component: {fileID: 1734165574}
+  - component: {fileID: 1734165575}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -5267,8 +5706,8 @@ Camera:
   m_GameObject: {fileID: 1734165570}
   m_Enabled: 1
   serializedVersion: 2
-  m_ClearFlags: 1
-  m_BackGroundColor: {r: 0.93, g: 0.91, b: 0.88, a: 1}
+  m_ClearFlags: 2
+  m_BackGroundColor: {r: 0.16862746, g: 0.18431373, b: 0.36078432, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -5324,6 +5763,31 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1734165574
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1734165570}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: abca49a215de9a5478e445d37fe174cd, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Common.CameraFeedback
+  defaultShakeStrength: 0.12
+  defaultShakeDuration: 0.25
+  shakeVibrato: 18
+  defaultZoomPunch: 0.03
+  defaultZoomDuration: 0.3
+--- !u!81 &1734165575
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1734165570}
+  m_Enabled: 1
 --- !u!1 &1789618557
 GameObject:
   m_ObjectHideFlags: 0
@@ -5473,13 +5937,98 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1693279212646787575, guid: 1f9a7fd359571437db2d08d6d83dbefa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1825520757}
+    - targetCorrespondingSourceObject: {fileID: 1693279212646787575, guid: 1f9a7fd359571437db2d08d6d83dbefa, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1825520756}
   m_SourcePrefab: {fileID: 100100000, guid: 1f9a7fd359571437db2d08d6d83dbefa, type: 3}
 --- !u!4 &1825520754 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 3276481487074523901, guid: 1f9a7fd359571437db2d08d6d83dbefa, type: 3}
   m_PrefabInstance: {fileID: 1825520753}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1825520755 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1693279212646787575, guid: 1f9a7fd359571437db2d08d6d83dbefa, type: 3}
+  m_PrefabInstance: {fileID: 1825520753}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1825520756
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1825520755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4864011946263f448bbb1488152d51f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.BlockShatter
+  cellFracturePrefab: {fileID: 2527911219475197361, guid: d9b94091ce2664e66b0a8d170649945c, type: 3}
+  cellHeight: 1
+  crackHold: 0.04
+  suckDuration: 0.45
+  suckStaggerMax: 0.03
+  suckDepth: 1.6
+  suckInward: 0.6
+  burstDistance: 0.3
+  burstLift: 0.25
+  burstDuration: 0.08
+  suckSpinDegrees: 300
+  shrinkStart: 0.35
+  crackJitter: 0.05
+  ringVfx: {fileID: 8670541990337416221, guid: d2f02e4a20a96421ebfb3e69de8cdc6b, type: 3}
+  chipsVfx: {fileID: 9163912562123745702, guid: 5ccb1083bcc314e3792b910c95728ecd, type: 3}
+  chipsPerCell: 7
+  chipSpeed: {x: 1.5, y: 3.5}
+  dustVfx: {fileID: 8570558120298330849, guid: 15f135ada9aef41328edb224def481bd, type: 3}
+  sparkVfx: {fileID: 1082726656743813968, guid: ce4c9be420b592f4aa32d84ab20751fa, type: 3}
+  tintLighten: 0.35
+  vfxHeight: 0.3
+--- !u!114 &1825520757
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1825520755}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 48825c7b19696ef4faffd6d557fa6e3b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.DraggableBlock
+  targetHole: {fileID: 246839760}
+  shatter: {fileID: 1825520756}
+  liftHeight: 0.7
+  liftDuration: 0.18
+  pickStretch: {x: 0.92, y: 1.15, z: 0.92}
+  followSharpness: 25
+  tiltPerSpeed: 1.5
+  maxTilt: 12
+  tiltStiffness: 220
+  tiltDamping: 16
+  snapRadius: 1.1
+  magnetStrength: 0.6
+  bumpThreshold: 0.03
+  alignDuration: 0.08
+  hangHeight: 0.35
+  hangSquash: {x: 1.08, y: 0.88, z: 1.08}
+  slamDuration: 0.07
+  sinkDepth: 0.35
+  slamStretch: {x: 0.9, y: 1.18, z: 0.9}
+  hitStopDuration: 0.055
+  shakeStrength: 0.15
+  zoomPunch: 0.02
+  shakeDuration: 0.25
+  returnDuration: 0.28
+  landDuration: 0.1
+  landPunch: 0.12
+  landPunchDuration: 0.2
+  noShakeDegrees: 6
+  noShakeDuration: 0.3
 --- !u!1 &1862100072
 GameObject:
   m_ObjectHideFlags: 0
@@ -5719,13 +6268,88 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1298144089075564405, guid: 1f2fd5fc698e84492a1825d1ff98ed2a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1911025619}
   m_SourcePrefab: {fileID: 100100000, guid: 1f2fd5fc698e84492a1825d1ff98ed2a, type: 3}
 --- !u!4 &1911025615 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 169413761854119638, guid: 1f2fd5fc698e84492a1825d1ff98ed2a, type: 3}
   m_PrefabInstance: {fileID: 1911025614}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1911025616 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 7014531231151073020, guid: 1f2fd5fc698e84492a1825d1ff98ed2a, type: 3}
+  m_PrefabInstance: {fileID: 1911025614}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1 &1911025618 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1298144089075564405, guid: 1f2fd5fc698e84492a1825d1ff98ed2a, type: 3}
+  m_PrefabInstance: {fileID: 1911025614}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &1911025619
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1911025618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 049b865118f3c13499bd66f2fd0dcd88, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.HoleTarget
+  hintFx: {fileID: 0}
+  hoverFx: {fileID: 1911025616}
+  beamMaterial: {fileID: 2100000, guid: 895b2ab48b77e694687918d72ca256d2, type: 2}
+  trailMaterial: {fileID: 2100000, guid: d75a832ea91caa849b927d9d1b867861, type: 2}
+  bandMaterial: {fileID: 2100000, guid: 468e8004a87354640937621c04cdf4c8, type: 2}
+  cornerMaterial: {fileID: 2100000, guid: 369cd73c6f1943c4b9b419f6c36fe747, type: 2}
+  vacuumEdgeSize: 1
+  vacuumBeamHeight: 0.08
+  vacuumReach: 0.4
+  vacuumSpeed: {x: 1.1, y: 1.6}
+  vacuumSpread: 0.1
+  vacuumLifetime: {x: 0.85, y: 1.1}
+  vacuumRate: 4
+  vacuumSinkDepth: 0.35
+  vacuumSinkSpeed: 1.2
+  vacuumBeamWidth: {x: 0.06, y: 0.15}
+  vacuumTrailRatio: 1
+  vacuumLighten: 0.55
+  vacuumAlphaMin: 0.6
+  topEdgeBoost: 1.5
+  vacuumWindStrength: 0.3
+  vacuumWindFrequency: 1.4
+  vacuumWindScroll: 0.15
+  topEdgeOffset: 0
+  sparkleMaterial: {fileID: 2100000, guid: 8c4ec096b7c089b4f8ff8553543c0861, type: 2}
+  sparkleRate: 7
+  sparkleSize: {x: 0.025, y: 0.06}
+  sparkleSpeed: {x: 0.4, y: 1.4}
+  sparkleLifetime: {x: 0.25, y: 0.5}
+  sparkleLighten: 0.75
+  sparkleAlpha: 0.8
+  sparkleReach: 0.5
+  bandDepth: 0.68
+  bandHeight: 0.02
+  bandAlpha: 0.5
+  bandLighten: 0.05
+  vacuumGlow: 0.3
+  vacuumGlowPeriod: 0.45
+  punchScale: 0.08
+  punchDuration: 0.22
+  flashDuration: 0.08
+  flashLighten: 0.7
+  evenTileTemplate: {fileID: 1005069770}
+  oddTileTemplate: {fileID: 1789618558}
+  closeDelay: 0.3
+  tilePopDuration: 0.25
+  tileOvershoot: 3
+  tileStagger: 0.04
+  tileDropHeight: 0.6
+  sinkDepth: 0.6
 --- !u!1 &1950086731
 GameObject:
   m_ObjectHideFlags: 0
@@ -6129,3 +6753,5 @@ SceneRoots:
   - {fileID: 501345373}
   - {fileID: 838135531}
   - {fileID: 2134316586}
+  - {fileID: 1464154374}
+  - {fileID: 114873995}
