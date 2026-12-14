@@ -38,3 +38,18 @@ mono_crash.*
 *.unitypackage
 *.app
 .superpowers/
+
+# Local Claude setup (not shared)
+CLAUDE.md
+.claude/
+.agents/
+skills-lock.json
+docs/
+.cursor/
+.serena/
+.orchestra/
+Assets/Common/Editor/
+Assets/Common/Editor.meta
+
+# Unity MCP (embedded, local only)
+Packages/com.coplaydev.unity-mcp/
