@@ -52,6 +52,9 @@ namespace RoqCase.BlockHole
         [SerializeField] private float landPunchDuration = 0.2f;
         [SerializeField] private float noShakeDegrees = 6f;
         [SerializeField] private float noShakeDuration = 0.3f;
+        [Tooltip("Quick sideways shiver on a wrong drop, before it flies home.")]
+        [SerializeField] private float rejectShake = 0.08f;
+        [SerializeField] private float rejectShakeDuration = 0.08f;
 
         private readonly List<Vector3> _cellOffsets = new List<Vector3>();
         private Transform _pivot;
@@ -214,8 +217,10 @@ namespace RoqCase.BlockHole
             targetHole.SetHover(false);
             _sequence?.Kill();
             var above = new Vector3(_home.x, LiftY, _home.z);
+            BlockHoleSfx.Instance?.Reject();
 
             _sequence = DOTween.Sequence().SetLink(gameObject)
+                .Append(_pivot.DOShakePosition(rejectShakeDuration, new Vector3(rejectShake, 0f, 0f), 40, 0f, false, false))
                 .Append(_pivot.DOMove(above, returnDuration).SetEase(Ease.OutCubic))
                 .Join(_pivot.DORotateQuaternion(Quaternion.identity, returnDuration).SetEase(Ease.OutBack))
                 .Append(_pivot.DOMove(_home, landDuration).SetEase(Ease.InQuad))

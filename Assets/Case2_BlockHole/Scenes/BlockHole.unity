@@ -689,17 +689,30 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.BlockHoleSfx
   pick: {fileID: 8300000, guid: b6c33a82316c9b145b498f4e39f168af, type: 3}
-  pickVolume: 0.5
-  cellTick: {fileID: 8300000, guid: 1ce35137dbe74eb42a710153b8a9804d, type: 3}
-  cellTickVolume: 0.2
+  pickVolume: 0.4
+  pickPitch: 1.12
+  cellTick: {fileID: 0}
+  cellTickVolume: 0.1
   bump: {fileID: 8300000, guid: 05f229b03e136c54cb905d68eda899bb, type: 3}
-  bumpVolume: 0.6
+  bumpVolume: 0.45
   slam: {fileID: 8300000, guid: c505a60e952c3a34c9f547f86055f95a, type: 3}
-  slamVolume: 1
+  slamVolume: 0.7
   shatter: {fileID: 8300000, guid: 86399796048120a489d6b1714c011832, type: 3}
-  shatterVolume: 0.85
+  shatterVolume: 0.6
   tilePop: {fileID: 8300000, guid: eb7499141033b4648855f1901b1e0674, type: 3}
-  tilePopVolume: 0.5
+  tilePopVolume: 0.6
+  suckIn: {fileID: 8300000, guid: 8b70796ffb44c3f47a3666ad6cb46abc, type: 3}
+  suckInVolume: 0.5
+  swallow: {fileID: 8300000, guid: 9e615385b4ca85c47a3757e6aa75d1f7, type: 3}
+  swallowVolume: 0.45
+  swallowStepSemitones: 0.7
+  swallowMaxSemitones: 7
+  reject: {fileID: 8300000, guid: 02f3e7881fa214748923cefd3b33214a, type: 3}
+  rejectVolume: 0.5
+  hoverCue: {fileID: 8300000, guid: 36f817a20463b154d92c0185ac2f0257, type: 3}
+  hoverCueVolume: 0.35
+  closeDone: {fileID: 8300000, guid: 72dd5a054222cfd4cb16d4441b2ebdee, type: 3}
+  closeDoneVolume: 0.45
   tilePopStepSemitones: 2
   vacuumLoop: {fileID: 0}
   vacuumVolume: 0.3
@@ -1270,7 +1283,7 @@ MonoBehaviour:
   flashLighten: 0.7
   evenTileTemplate: {fileID: 1005069770}
   oddTileTemplate: {fileID: 1789618558}
-  closeDelay: 0.3
+  closeDelay: 0.25
   tilePopDuration: 0.25
   tileOvershoot: 3
   tileStagger: 0.04
@@ -1961,7 +1974,7 @@ MonoBehaviour:
   flashLighten: 0.7
   evenTileTemplate: {fileID: 1005069770}
   oddTileTemplate: {fileID: 1789618558}
-  closeDelay: 0.3
+  closeDelay: 0.25
   tilePopDuration: 0.25
   tileOvershoot: 3
   tileStagger: 0.04
@@ -4140,7 +4153,9 @@ MonoBehaviour:
   cellHeight: 1
   crackHold: 0.04
   suckDuration: 0.45
-  suckStaggerMax: 0.03
+  suckStaggerMax: 0.3
+  sizeOrderWeight: 0.6
+  waitDrift: 0.6
   suckDepth: 1.6
   suckInward: 0.6
   burstDistance: 0.3
@@ -4157,6 +4172,10 @@ MonoBehaviour:
   sparkVfx: {fileID: 1082726656743813968, guid: ce4c9be420b592f4aa32d84ab20751fa, type: 3}
   tintLighten: 0.35
   vfxHeight: 0.3
+  swallowAt: 0.75
+  swallowInterval: 0.06
+  swallowRingScale: 0.55
+  swallowRingAlpha: 0.8
 --- !u!114 &1296097191
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4198,6 +4217,8 @@ MonoBehaviour:
   landPunchDuration: 0.2
   noShakeDegrees: 6
   noShakeDuration: 0.3
+  rejectShake: 0.08
+  rejectShakeDuration: 0.08
 --- !u!1 &1334873298
 GameObject:
   m_ObjectHideFlags: 0
@@ -5145,7 +5166,9 @@ MonoBehaviour:
   cellHeight: 1
   crackHold: 0.04
   suckDuration: 0.45
-  suckStaggerMax: 0.03
+  suckStaggerMax: 0.3
+  sizeOrderWeight: 0.6
+  waitDrift: 0.6
   suckDepth: 1.6
   suckInward: 0.6
   burstDistance: 0.3
@@ -5162,6 +5185,10 @@ MonoBehaviour:
   sparkVfx: {fileID: 1082726656743813968, guid: ce4c9be420b592f4aa32d84ab20751fa, type: 3}
   tintLighten: 0.35
   vfxHeight: 0.3
+  swallowAt: 0.75
+  swallowInterval: 0.06
+  swallowRingScale: 0.55
+  swallowRingAlpha: 0.8
 --- !u!114 &1613842029
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -5203,6 +5230,8 @@ MonoBehaviour:
   landPunchDuration: 0.2
   noShakeDegrees: 6
   noShakeDuration: 0.3
+  rejectShake: 0.08
+  rejectShakeDuration: 0.08
 --- !u!1 &1616658223
 GameObject:
   m_ObjectHideFlags: 0
@@ -5971,7 +6000,9 @@ MonoBehaviour:
   cellHeight: 1
   crackHold: 0.04
   suckDuration: 0.45
-  suckStaggerMax: 0.03
+  suckStaggerMax: 0.3
+  sizeOrderWeight: 0.6
+  waitDrift: 0.6
   suckDepth: 1.6
   suckInward: 0.6
   burstDistance: 0.3
@@ -5988,6 +6019,10 @@ MonoBehaviour:
   sparkVfx: {fileID: 1082726656743813968, guid: ce4c9be420b592f4aa32d84ab20751fa, type: 3}
   tintLighten: 0.35
   vfxHeight: 0.3
+  swallowAt: 0.75
+  swallowInterval: 0.06
+  swallowRingScale: 0.55
+  swallowRingAlpha: 0.8
 --- !u!114 &1825520757
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -6029,6 +6064,8 @@ MonoBehaviour:
   landPunchDuration: 0.2
   noShakeDegrees: 6
   noShakeDuration: 0.3
+  rejectShake: 0.08
+  rejectShakeDuration: 0.08
 --- !u!1 &1862100072
 GameObject:
   m_ObjectHideFlags: 0
@@ -6344,7 +6381,7 @@ MonoBehaviour:
   flashLighten: 0.7
   evenTileTemplate: {fileID: 1005069770}
   oddTileTemplate: {fileID: 1789618558}
-  closeDelay: 0.3
+  closeDelay: 0.25
   tilePopDuration: 0.25
   tileOvershoot: 3
   tileStagger: 0.04

@@ -1,0 +1,267 @@
+using DG.Tweening;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace RoqCase.Stickerdom
+{
+    // Tap a waiting sticker: it is pressed down, peels off from the edge facing away from its slot,
+    // snaps free and lifts, flutters along an arc to its ghost slot, then is pressed flat onto it.
+    [RequireComponent(typeof(StickerPeel))]
+    public class StickerSequence : MonoBehaviour
+    {
+        [Tooltip("The ghost slot this sticker sticks onto.")]
+        [SerializeField] private Transform target;
+
+        [Header("Press (anticipation)")]
+        [SerializeField] private float pressScale = 0.94f;
+        [SerializeField] private float pressDuration = 0.07f;
+
+        [Header("Peel (action)")]
+        [Tooltip("World direction the fold line travels in: (-1, 1) peels from the bottom-right corner toward the top-left.")]
+        [SerializeField] private Vector2 peelDirection = new Vector2(-1f, 1f);
+        [Tooltip("How far the fold line travels across the sticker before it is yanked off (1 = all the way to the far edge).")]
+        [SerializeField, Range(0.1f, 1f)] private float peelProgress = 1f;
+        [SerializeField] private float peelDuration = 0.65f;
+        [Tooltip("Slow start, faster end: the glue resists, then gives.")]
+        [SerializeField] private Ease peelEase = Ease.InCubic;
+        [Tooltip("Angle the peeled flap leaves the surface at; past 90 it folds back over the sticker.")]
+        [SerializeField] private float liftAngle = 180f;
+        [Tooltip("Time for the first corner to curl up to liftAngle.")]
+        [SerializeField] private float cornerLiftDuration = 0.09f;
+
+        [Header("Lift-off (flows straight into the flight)")]
+        [Tooltip("Time for the shadow to drop away as it leaves the surface.")]
+        [SerializeField] private float yankDuration = 0.12f;
+        [Tooltip("Peak size mid-flight (lifted toward the viewer), relative to the travel size.")]
+        [SerializeField] private float yankScale = 1.12f;
+        [SerializeField] private Vector2 liftShadowOffset = new Vector2(0.35f, -0.45f);
+        [Tooltip("Sorting order while airborne, above the page and the other stickers.")]
+        [SerializeField] private int airborneSortingOrder = 100;
+
+        [Header("Flight (travel, half open, held by the peeled corner)")]
+        [SerializeField] private float flightDuration = 0.8f;
+        [Tooltip("Fast start right after the yank, slowing over the slot.")]
+        [SerializeField] private Ease flightEase = Ease.OutCubic;
+        [Tooltip("The path first heads the way it was peeled (bezier control point this far along the peel direction).")]
+        [SerializeField] private float peelPull = 5f;
+        [Tooltip("How much stays curled in the air (0..1): the flat top-left part leads, the peeled corner is 'held'.")]
+        [SerializeField, Range(0f, 1f)] private float heldProgress = 0.7f;
+        [Tooltip("Angle of the curled half in the air (deg); past 90 shows a bit of the paper back.")]
+        [SerializeField] private float heldLiftAngle = 110f;
+        [Tooltip("Part of the flight over which the held (bottom-right) curl settles from full to half.")]
+        [SerializeField, Range(0.1f, 1f)] private float openBy = 0.8f;
+        [Tooltip("Where the open half starts to flex (0..1 along the peel direction; 1 = the top-left edge).")]
+        [SerializeField, Range(0f, 1f)] private float flapStart = 0.65f;
+        [Tooltip("How far the open half's free end swings back and forth while carried (deg).")]
+        [SerializeField] private float flapAngle = 0f;
+        [Tooltip("Swings of the open half over the flight; it keeps swinging until it touches down.")]
+        [SerializeField] private float flapCount = 2.5f;
+        [Tooltip("The open/curled split follows the swing: how far the curl's edge moves with it (0..1 of the sticker).")]
+        [SerializeField, Range(0f, 0.4f)] private float openSwing = 0f;
+        [Tooltip("The curled part's angle follows the swing too (deg).")]
+        [SerializeField] private float curlSwing = 0f;
+        [Tooltip("How much of the swing is left on arrival (0..1); the touch-down then flattens it.")]
+        [SerializeField, Range(0f, 1f)] private float flapAtArrival = 0.4f;
+        [Tooltip("The whole sticker sways around the held bottom-right corner (deg).")]
+        [SerializeField] private float swayAngle = 0f;
+
+        [Header("Lay down (the peel in reverse: folds over, then rolls down from the top-left)")]
+        [Tooltip("Time for the curled half to fold over before rolling down (mirror of the corner lift).")]
+        [SerializeField] private float layFoldDuration = 0.18f;
+        [SerializeField] private float layDuration = 0.7f;
+        [Tooltip("How long before the flight ends the lay-down starts, so the glide flows into sticking.")]
+        [SerializeField] private float layOverlap = 0.3f;
+        [Tooltip("Mirror of the peel ease: fast start, gentle finish.")]
+        [SerializeField] private Ease layEase = Ease.OutSine;
+        [Tooltip("Part of the lay-down at which the sparkles fire (it reads as stuck before the ease finishes).")]
+        [SerializeField, Range(0f, 1f)] private float sparkleAt = 0.6f;
+
+        [Header("Stuck")]
+        [Tooltip("Seated size relative to the ghost silhouette.")]
+        [SerializeField] private float seatFit = 1.02f;
+        [SerializeField] private Vector2 seatedShadowOffset = new Vector2(0.03f, -0.04f);
+        [SerializeField] private int seatedSortingOrder = 25;
+        [SerializeField] private ParticleSystem attachBurst;
+        [SerializeField] private ParticleSystem sparklePop;
+        [SerializeField] private int vfxSortingOrder = 120;
+        [SerializeField] private float vfxZ = -1f;
+        [Tooltip("The starter effects are authored for ~1-unit objects; stickers are ~4 units.")]
+        [SerializeField] private float vfxScale = 3f;
+
+        private StickerPeel _peel;
+        private Camera _camera;
+        private Sequence _sequence;
+        private bool _laying;
+        private bool _started;
+
+        private void Awake()
+        {
+            _peel = GetComponent<StickerPeel>();
+            _camera = Camera.main;
+        }
+
+        private void OnDestroy() => _sequence?.Kill();
+
+        private void Update()
+        {
+            var pointer = Pointer.current;
+            if (_started || pointer == null || !pointer.press.wasPressedThisFrame) return;
+            var ray = _camera.ScreenPointToRay(pointer.position.ReadValue());
+            if (Physics.Raycast(ray, out var hit, 100f) && hit.transform == transform) Play();
+        }
+
+        public void Play()
+        {
+            _started = true;
+            _sequence?.Kill();
+            // Same fold direction for peel, flight and lay-down: the flat top-left part is also the part that sticks first.
+            _peel.SetPeelDirection(peelDirection);
+
+            var rest = transform.localScale;
+            _sequence = DOTween.Sequence().SetLink(gameObject);
+
+            // Anticipation: pressed into the surface, shadow tucks in.
+            _sequence.Append(transform.DOScale(rest * pressScale, pressDuration).SetEase(Ease.OutQuad));
+
+            // Action: corner curls up, then the fold line drags across against the glue.
+            _sequence.Append(DOTween.To(() => _peel.LiftAngle, v => _peel.LiftAngle = v, liftAngle, cornerLiftDuration)
+                .SetEase(Ease.OutQuad));
+            _sequence.Join(DOTween.To(() => _peel.Progress, v => _peel.Progress = v, peelProgress, peelDuration)
+                .SetEase(peelEase));
+            _sequence.Join(transform.DOScale(rest, peelDuration).SetEase(Ease.OutQuad));
+
+            // Lift-off: the peel's speed carries straight into the flight, no stop in between.
+            _sequence.AppendCallback(() =>
+            {
+                _peel.Renderer.sortingOrder = airborneSortingOrder;
+                _peel.ShadowRenderer.sortingOrder = airborneSortingOrder - 1;
+            });
+            if (target == null) return;
+            _laying = false;
+            _sequence.Append(BuildFlight());
+            _sequence.Join(DOTween.To(() => _peel.ShadowOffset, v => _peel.ShadowOffset = v, liftShadowOffset, yankDuration)
+                .SetEase(Ease.OutQuad));
+            // The lay-down starts while it is still gliding in, so there is no stop between the two.
+            _sequence.Insert(_sequence.Duration() - Mathf.Min(layOverlap, flightDuration), BuildAttach());
+        }
+
+        // Travel: slight leftward arc to the slot, arriving at its final place and size. The full curl swings
+        // open like paper and settles at half: top-left half flat, bottom-right half curled, as if carried by that corner.
+        private Tween BuildFlight()
+        {
+            var start = Vector3.zero;
+            var end = Vector3.zero;
+            var control = Vector3.zero;
+            var startZ = 0f;
+            var endZ = 0f;
+            var fromScale = Vector3.one;
+            var toScale = Vector3.one;
+            var startProgress = 0f;
+            var startAngle = 0f;
+            var bounds = GetComponent<SpriteRenderer>().sprite.bounds;
+            var heldCorner = new Vector3(bounds.max.x, bounds.min.y, 0f); // bottom-right, local
+
+            // Linear clock: only the travel is eased, the paper swing runs on real time.
+            return DOVirtual.Float(0f, 1f, flightDuration, t =>
+                {
+                    var e = DOVirtual.EasedValue(0f, 1f, t, flightEase);
+                    var a = 1f - e;
+                    var center = a * a * start + 2f * a * e * control + e * e * end;
+                    // Lifted towards the camera mid-air, back down to the slot size on arrival.
+                    transform.localScale = Vector3.LerpUnclamped(fromScale, toScale, e) * (1f + (yankScale - 1f) * Mathf.Sin(Mathf.PI * e));
+                    transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(startZ, endZ, e));
+                    transform.position = center;
+
+                    // Free end: the open top-left half swings like hanging paper until it touches down.
+                    var open = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / openBy));
+                    var phase = 2f * Mathf.PI * flapCount * t;
+                    var strength = open * Mathf.Lerp(1f, flapAtArrival, t);
+                    var swing = Mathf.Sin(phase);
+
+                    // Held corner: the bottom-right curl opens from full toward half; with the swing, the split
+                    // between open and curled breathes around that half instead of sitting fixed.
+                    if (_laying) return; // the lay-down owns the curl from here
+                    _peel.Progress = Mathf.Clamp01(Mathf.Lerp(startProgress, heldProgress, open) - openSwing * strength * swing);
+                    _peel.LiftAngle = Mathf.Lerp(startAngle, heldLiftAngle, open) - curlSwing * strength * swing;
+                    _peel.TipStart = Mathf.Max(Mathf.Lerp(1f, flapStart, open), _peel.Progress + 0.1f); // flex stays on the open part
+                    _peel.TipAngle = flapAngle * strength * swing;
+
+                    // Sway around the held corner, a quarter swing behind the free end.
+                    var rotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(startZ, endZ, e) + swayAngle * strength * Mathf.Sin(phase - Mathf.PI * 0.5f));
+                    var corner = Vector3.Scale(heldCorner, transform.localScale);
+                    transform.position = center + transform.rotation * corner - rotation * corner;
+                    transform.rotation = rotation;
+                })
+                .SetEase(Ease.Linear)
+                .OnStart(() =>
+                {
+                    start = transform.position;
+                    end = new Vector3(target.position.x, target.position.y, start.z);
+                    control = start + (Vector3)(peelDirection.normalized * peelPull);
+                    startZ = transform.eulerAngles.z;
+                    endZ = startZ + Mathf.DeltaAngle(startZ, target.eulerAngles.z);
+                    fromScale = transform.localScale;
+                    toScale = SlotScale();
+                    startProgress = _peel.Progress;
+                    startAngle = _peel.LiftAngle;
+                });
+        }
+
+        // The peel in reverse: the top-left half is already down in place; the curled half folds over it
+        // like during the peel, then rolls down toward the bottom-right corner. No press or bounce.
+        private Sequence BuildAttach()
+        {
+            var attach = DOTween.Sequence();
+            attach.AppendCallback(() => _laying = true);
+            // Fold over and roll down in one motion; the flight still carries it onto the slot meanwhile.
+            attach.Append(DOTween.To(() => _peel.LiftAngle, v => _peel.LiftAngle = v, liftAngle, layFoldDuration)
+                .SetEase(Ease.OutSine));
+            attach.Join(DOTween.To(() => _peel.TipAngle, v => _peel.TipAngle = v, 0f, layFoldDuration).SetEase(Ease.OutQuad));
+            attach.Join(DOTween.To(() => _peel.Progress, v => _peel.Progress = v, 0f, layDuration).SetEase(layEase));
+            attach.Join(DOTween.To(() => _peel.ShadowOffset, v => _peel.ShadowOffset = v, seatedShadowOffset, layDuration)
+                .SetEase(Ease.OutQuad));
+            // The ease's long tail is barely visible: sparkle when it reads as down, not when the tween ends.
+            attach.InsertCallback(layDuration * sparkleAt, () =>
+            {
+                SpawnVfx(attachBurst, target.position);
+                SpawnVfx(sparklePop, target.position);
+            });
+            attach.AppendCallback(OnStuck);
+            return attach;
+        }
+
+        private void OnStuck()
+        {
+            _peel.Progress = 0f;
+            _peel.LiftAngle = 0f;
+            _peel.Renderer.sortingOrder = seatedSortingOrder;
+            _peel.ShadowRenderer.sortingOrder = seatedSortingOrder - 1;
+            var ghost = target.GetComponent<SpriteRenderer>();
+            if (ghost != null) ghost.enabled = false;
+        }
+
+        private void SpawnVfx(ParticleSystem prefab, Vector3 position)
+        {
+            if (prefab == null) return;
+            var fx = Instantiate(prefab, new Vector3(position.x, position.y, vfxZ), Quaternion.identity);
+            fx.transform.localScale = Vector3.one * vfxScale;
+            foreach (var ps in fx.GetComponentsInChildren<ParticleSystem>())
+            {
+                var main = ps.main;
+                main.scalingMode = ParticleSystemScalingMode.Hierarchy;
+                ps.GetComponent<ParticleSystemRenderer>().sortingOrder = vfxSortingOrder;
+            }
+            fx.Play(true);
+            Destroy(fx.gameObject, fx.main.duration + fx.main.startLifetime.constantMax);
+        }
+
+        // Uniform scale at which the sticker covers its ghost silhouette.
+        private Vector3 SlotScale()
+        {
+            var sprite = GetComponent<SpriteRenderer>().sprite.bounds.size;
+            var ghost = target.GetComponent<SpriteRenderer>().bounds.size;
+            var s = (ghost.x / sprite.x + ghost.y / sprite.y) * 0.5f * seatFit;
+            return new Vector3(s, s, transform.localScale.z);
+        }
+    }
+}

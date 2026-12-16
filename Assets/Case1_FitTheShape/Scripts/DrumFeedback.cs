@@ -1,0 +1,120 @@
+using System.Collections.Generic;
+using DG.Tweening;
+using UnityEngine;
+
+namespace RoqCase.FitTheShape
+{
+    // Impact and follow-through on the drum when a shape seats: burst at the hole, then a wave runs out of the hit
+    // cube over the drum, each cube swelling out from the drum axis a little later and weaker than the last.
+    public class DrumFeedback : MonoBehaviour
+    {
+        private const string ColumnTag = "_c";
+        private const string RowTag = "_r";
+
+        [SerializeField] private Transform drum;
+
+        [Header("Burst (impact)")]
+        [SerializeField] private ParticleSystem flash;
+        [SerializeField] private ParticleSystem sparkles;
+        [Tooltip("How far the shape's colour is pulled toward white in the burst.")]
+        [SerializeField, Range(0f, 1f)] private float tintLighten = 0.35f;
+        [SerializeField] private float effectLifetime = 2f;
+
+        [Header("Swell per cube (follow-through)")]
+        [SerializeField] private float popScale = 0.18f;
+        [Tooltip("How far the hit cube moves out from the drum axis at the pop's peak.")]
+        [SerializeField] private float popDistance = 0.2f;
+        [Tooltip("Keep it only a few wave steps long, or the rings overlap and the wave reads as one pulse.")]
+        [SerializeField] private float popDuration = 0.34f;
+        [SerializeField] private float popElasticity = 0.5f;
+
+        [Header("Wave (follow-through)")]
+        [Tooltip("Delay per cube of distance from the hit cube: how fast the wave runs over the drum.")]
+        [SerializeField] private float waveStep = 0.1f;
+        [Tooltip("Each ring further from the hit cube swells this much weaker than the previous one.")]
+        [SerializeField, Range(0f, 1f)] private float waveFalloff = 0.72f;
+        [Tooltip("How much the hit cube itself is pressed in, relative to the swell (it shrinks instead of growing).")]
+        [SerializeField] private float hitPress = 0.6f;
+        [Tooltip("Cubes further than this (in cubes) from the hit cube stay still.")]
+        [SerializeField] private float waveReach = 4f;
+
+        private readonly List<Transform> _cubes = new List<Transform>();
+        private int _rowCount;
+        private readonly Dictionary<Transform, Vector3> _restPosition = new Dictionary<Transform, Vector3>();
+        private readonly Dictionary<Transform, Vector3> _restScale = new Dictionary<Transform, Vector3>();
+
+        private void Awake()
+        {
+            foreach (Transform segment in drum)
+            {
+                if (IndexOf(segment, ColumnTag) < 0 || IndexOf(segment, RowTag) < 0) continue;
+                _cubes.Add(segment);
+                _rowCount = Mathf.Max(_rowCount, IndexOf(segment, RowTag) + 1);
+                _restPosition[segment] = segment.localPosition;
+                _restScale[segment] = segment.localScale;
+            }
+        }
+
+        public void Play(Transform segment, Transform shape)
+        {
+            var anchor = segment.Find("VfxAnchor") ?? segment;
+            var tint = shape.GetComponent<Renderer>().sharedMaterial.color;
+            Spawn(flash, anchor, tint);
+            Spawn(sparkles, anchor, tint);
+
+            // A ring wave out of the hit cube: across columns and around the drum's rows at once.
+            var hitColumn = IndexOf(segment, ColumnTag);
+            var hitRow = IndexOf(segment, RowTag);
+            foreach (var cube in _cubes)
+            {
+                var columns = IndexOf(cube, ColumnTag) - hitColumn;
+                var rows = Mathf.Abs(IndexOf(cube, RowTag) - hitRow);
+                rows = Mathf.Min(rows, _rowCount - rows);
+                var distance = Mathf.Sqrt(columns * columns + rows * rows);
+                if (distance > waveReach) continue;
+                // The hit cube is pressed in by the impact; the swell starts at the first ring and fades outward.
+                var strength = distance < 0.5f ? -hitPress : Mathf.Pow(waveFalloff, distance - 1f);
+                Pop(cube, strength, distance * waveStep);
+            }
+        }
+
+        private void Pop(Transform cube, float strength, float delay)
+        {
+            cube.DOKill(true);
+            cube.localPosition = _restPosition[cube];
+            cube.localScale = _restScale[cube];
+            // Out from the drum axis (local X), so the ring swells instead of the cubes sliding.
+            var outward = new Vector3(0f, cube.localPosition.y, cube.localPosition.z).normalized;
+            // Insert at the delay: SetDelay on a Sequence only prepends an interval, and Join ignores it (all start at 0).
+            DOTween.Sequence().SetLink(cube.gameObject).SetTarget(cube)
+                .Insert(delay, cube.DOPunchPosition(outward * popDistance * strength, popDuration, 1, popElasticity))
+                .Insert(delay, cube.DOPunchScale(FaceOnly(_restScale[cube]) * popScale * strength, popDuration, 1, popElasticity));
+        }
+
+        // The cube's pivot sits on the drum axis: growing its height would shove the face at the camera, where it
+        // barely shows. Growing only across the face (local X and Z) makes it swell in place on screen.
+        private static Vector3 FaceOnly(Vector3 scale) => new Vector3(scale.x, 0f, scale.z);
+
+        private void Spawn(ParticleSystem prefab, Transform anchor, Color tint)
+        {
+            if (prefab == null) return;
+            var effect = Instantiate(prefab, anchor.position, anchor.rotation);
+            var main = effect.main;
+            // Each particle picks between white and the light tint: white core, coloured fringe.
+            main.startColor = new ParticleSystem.MinMaxGradient(Color.white, Color.Lerp(tint, Color.white, tintLighten));
+            effect.Play(true);
+            Destroy(effect.gameObject, effectLifetime);
+        }
+
+        // Segment names carry their grid cell: Segment_c<column>_r<row>.
+        private static int IndexOf(Transform segment, string tag)
+        {
+            var name = segment.name;
+            var start = name.IndexOf(tag);
+            if (start < 0) return -1;
+            start += tag.Length;
+            var end = name.IndexOf('_', start);
+            return int.TryParse(name.Substring(start, (end < 0 ? name.Length : end) - start), out var column) ? column : -1;
+        }
+    }
+}

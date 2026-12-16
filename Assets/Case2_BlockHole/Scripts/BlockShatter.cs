@@ -16,8 +16,12 @@ namespace RoqCase.BlockHole
         [SerializeField] private float crackHold = 0.04f;
         [Tooltip("Time for a shard to be pulled from its place down into the hole.")]
         [SerializeField] private float suckDuration = 0.45f;
-        [Tooltip("Shards near the hole's centre go first and the wave runs out to the far end, so the whole block collapses as one.")]
-        [SerializeField] private float suckStaggerMax = 0.03f;
+        [Tooltip("Time from the first shard being pulled in to the last. Until its turn a shard keeps drifting outward, so nothing hangs still.")]
+        [SerializeField] private float suckStaggerMax = 0.3f;
+        [Tooltip("Pull order: 0 = nearest to the hole's centre first, 1 = smallest shard first; in between mixes both.")]
+        [SerializeField, Range(0f, 1f)] private float sizeOrderWeight = 0.6f;
+        [Tooltip("Extra outward drift of the last shards, relative to burstDistance, for waiting their turn.")]
+        [SerializeField] private float waitDrift = 0.6f;
         [SerializeField] private float suckDepth = 1.6f;
         [Tooltip("How far each shard is drawn toward the hole's centre on its way down (0 = straight down, 1 = to the centre).")]
         [SerializeField, Range(0f, 1f)] private float suckInward = 0.6f;
@@ -46,6 +50,17 @@ namespace RoqCase.BlockHole
         [SerializeField, Range(0f, 1f)] private float tintLighten = 0.35f;
         [SerializeField] private float vfxHeight = 0.3f;
 
+        [Header("Swallow: each shard going under the hole mouth")]
+        [Tooltip("Point of the pull (0..1) at which a shard counts as swallowed.")]
+        [SerializeField, Range(0f, 1f)] private float swallowAt = 0.75f;
+        [Tooltip("Shortest gap between two swallow hits, so a crowd of shards reads as a rhythm, not a buzz.")]
+        [SerializeField] private float swallowInterval = 0.06f;
+        [SerializeField] private float swallowRingScale = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float swallowRingAlpha = 0.8f;
+
+        private float _lastSwallow = -1f;
+        private int _swallows;
+
         private Material _blockMaterial;
         private Color _tint;
 
@@ -69,6 +84,7 @@ namespace RoqCase.BlockHole
                 block.DOKill();
                 block.gameObject.SetActive(false);
                 BlockHoleSfx.Instance?.Shatter();
+                BlockHoleSfx.Instance?.SuckIn();
                 var bodies = new List<Rigidbody>();
                 foreach (var cell in cells) bodies.AddRange(SpawnShards(cell).GetComponentsInChildren<Rigidbody>());
                 SuckIn(bodies, holeCenter);
@@ -121,30 +137,42 @@ namespace RoqCase.BlockHole
         // Shards stay kinematic and are tweened: a suction path reads the same every time, physics would scatter them.
         private void SuckIn(List<Rigidbody> bodies, Vector3 holeCenter)
         {
-            var farthest = 0.01f;
-            foreach (var body in bodies) farthest = Mathf.Max(farthest, Flat(body.transform.position - holeCenter).magnitude);
-            foreach (var body in bodies)
+            var count = bodies.Count;
+            var sizes = new float[count];
+            var distances = new float[count];
+            for (var i = 0; i < count; i++)
             {
+                sizes[i] = bodies[i].GetComponent<Renderer>().bounds.size.sqrMagnitude;
+                distances[i] = Flat(bodies[i].transform.position - holeCenter).magnitude;
+            }
+            var sizeRank = Ranks(sizes);
+            var distanceRank = Ranks(distances);
+
+            for (var i = 0; i < count; i++)
+            {
+                var body = bodies[i];
                 var shard = body.transform;
+                // Small and near pieces are pulled first, big and far ones last.
+                var order = Mathf.Lerp(distanceRank[i], sizeRank[i], sizeOrderWeight);
+                var delay = suckStaggerMax * order;
                 var start = shard.position;
                 var centre = new Vector3(holeCenter.x, start.y, holeCenter.z);
                 var outward = Flat(start - holeCenter);
-                var burst = start + (outward.normalized + Random.insideUnitSphere * 0.5f) * (burstDistance * Random.Range(0.6f, 1f))
+                var burst = start + (outward.normalized + Random.insideUnitSphere * 0.5f) * (burstDistance * Random.Range(0.6f, 1f) * (1f + waitDrift * order))
                             + Vector3.up * (burstLift * Random.Range(0.5f, 1f));
                 burst.y = Mathf.Max(burst.y, start.y);
                 var end = Vector3.Lerp(burst, new Vector3(centre.x, burst.y, centre.z), suckInward) + Vector3.down * suckDepth;
-                var wave = outward.magnitude / farthest;
-                var delay = suckStaggerMax * Mathf.Clamp01(wave * 0.8f + Random.Range(0f, 0.2f));
+                var drift = burstDuration + delay;
 
                 var sequence = DOTween.Sequence().SetLink(shard.gameObject)
-                    // Burst: all at once, out from the middle, tumbling.
-                    .Append(shard.DOMove(burst, burstDuration).SetEase(Ease.OutQuad))
-                    .Join(shard.DORotate(Random.onUnitSphere * suckSpinDegrees * 0.3f, burstDuration, RotateMode.LocalAxisAdd))
-                    // Pull: middle first, the wave running out to the far end, yanked down into the hole.
-                    .AppendInterval(delay)
+                    // Burst: all at once, out from the middle, easing off until this shard's turn comes.
+                    .Append(shard.DOMove(burst, drift).SetEase(Ease.OutCubic))
+                    .Join(shard.DORotate(Random.onUnitSphere * suckSpinDegrees * 0.3f, drift, RotateMode.LocalAxisAdd))
+                    // Pull: yanked down into the hole.
                     .Append(shard.DOMove(end, suckDuration).SetEase(Ease.InQuad))
                     .Join(shard.DORotate(Random.onUnitSphere * suckSpinDegrees, suckDuration, RotateMode.LocalAxisAdd).SetEase(Ease.InQuad))
-                    .Insert(burstDuration + delay + suckDuration * shrinkStart, shard.DOScale(0f, suckDuration * (1f - shrinkStart)).SetEase(Ease.InQuad));
+                    .Insert(drift + suckDuration * shrinkStart, shard.DOScale(0f, suckDuration * (1f - shrinkStart)).SetEase(Ease.InQuad))
+                    .InsertCallback(drift + suckDuration * swallowAt, () => Swallow(holeCenter));
                 // Already a little way into the burst on the first rendered frame, so the intact cell cubes never show.
                 sequence.Goto(burstDuration * 0.35f, true);
             }
@@ -165,6 +193,29 @@ namespace RoqCase.BlockHole
         }
 
         private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        // Each value's place in ascending order, 0 for the smallest to 1 for the largest.
+        private static float[] Ranks(float[] values)
+        {
+            var order = new int[values.Length];
+            for (var i = 0; i < order.Length; i++) order[i] = i;
+            System.Array.Sort(order, (a, b) => values[a].CompareTo(values[b]));
+            var ranks = new float[values.Length];
+            var last = Mathf.Max(1, values.Length - 1);
+            for (var i = 0; i < order.Length; i++) ranks[order[i]] = (float)i / last;
+            return ranks;
+        }
+
+        // A small tinted ring pulse and a gulp at the hole mouth: the pieces visibly go in, one after another.
+        private void Swallow(Vector3 holeCenter)
+        {
+            if (Time.time - _lastSwallow < swallowInterval) return;
+            _lastSwallow = Time.time;
+            var ring = Spawn(ringVfx, holeCenter + Vector3.up * vfxHeight);
+            if (ring != null) ring.transform.localScale *= swallowRingScale;
+            Tint(ring, swallowRingAlpha);
+            BlockHoleSfx.Instance?.Swallow(_swallows++);
+        }
 
         private static ParticleSystem Spawn(ParticleSystem prefab, Vector3 at)
         {

@@ -1,0 +1,243 @@
+using UnityEngine;
+
+namespace RoqCase.Stickerdom
+{
+    // Replaces the sticker's SpriteRenderer with a grid mesh and bends it around a moving fold line,
+    // like tape peeled off a surface: the peeled part rolls around a small cylinder, then leaves at LiftAngle.
+    [RequireComponent(typeof(SpriteRenderer))]
+    public class StickerPeel : MonoBehaviour
+    {
+        [SerializeField] private Material peelMaterial;
+        [SerializeField, Range(4, 64)] private int gridResolution = 32;
+        [Tooltip("Radius of the roll at the fold line, in sprite (unscaled) units.")]
+        [SerializeField] private float curlRadius = 0.55f;
+        [Tooltip("How much darker the surface gets where it faces sideways in the roll.")]
+        [SerializeField, Range(0f, 1f)] private float curlShade = 0.5f;
+        [Tooltip("Extra brightness on the roll's ridge (vertex colour above 1).")]
+        [SerializeField, Range(0f, 0.5f)] private float ridgeHighlight = 0.3f;
+        [Tooltip("How much darker the flap gets toward its free edge.")]
+        [SerializeField, Range(0f, 0.5f)] private float lipFalloff = 0.12f;
+        [Tooltip("Shadow the folded flap's edge casts on the surface beyond it.")]
+        [SerializeField, Range(0f, 1f)] private float lipShadow = 0.5f;
+        [SerializeField] private float lipShadowWidth = 0.5f;
+
+        [Tooltip("Roll radius of the free-end flex, in sprite units: large = a soft paper bend.")]
+        [SerializeField] private float tipRadius = 1.2f;
+
+        [Header("Drop shadow")]
+        [SerializeField] private Color shadowColor = new Color(0.08f, 0.08f, 0.12f, 0.35f);
+        [SerializeField] private Vector2 restShadowOffset = new Vector2(0.06f, -0.08f);
+
+        // 0 = flat on the surface, 1 = fold line has crossed the whole sticker.
+        public float Progress { get => _progress; set { _progress = value; _dirty = true; } }
+        // Angle (deg) at which the peeled flap leaves the surface after the roll.
+        public float LiftAngle { get => _liftAngle; set { _liftAngle = value; _dirty = true; } }
+        public float CurlRadius { get => curlRadius; set { curlRadius = Mathf.Max(value, 0.01f); _dirty = true; } }
+        // Free-end flex on the unpeeled side (paper swinging while carried): where it starts (0..1 along
+        // the peel direction) and how far it bends (deg, either way).
+        public float TipStart { get => _tipStart; set { _tipStart = value; _dirty = true; } }
+        public float TipAngle { get => _tipAngle; set { _tipAngle = value; _dirty = true; } }
+        // World-space offset of the drop shadow from the sticker.
+        public Vector2 ShadowOffset { get; set; }
+        public MeshRenderer Renderer { get; private set; }
+        public MeshRenderer ShadowRenderer { get; private set; }
+
+        private Mesh _mesh;
+        private Vector3[] _rest;
+        private Vector3[] _bent;
+        private Color[] _colors;
+        private Vector2 _peelDir = Vector2.up;
+        private float _sMin, _sMax;
+        private float _tipStart = 1f, _tipAngle;
+        private float _progress, _liftAngle;
+        private bool _dirty = true;
+        private Material _frontMat, _shadowMat;
+        private Transform _shadow;
+
+        private void Awake()
+        {
+            var sprite = GetComponent<SpriteRenderer>();
+            BuildMesh(sprite.sprite);
+            Renderer = CreateLayer("PeelMesh", out _frontMat, sprite.sortingOrder);
+            _frontMat.SetTexture("_MainTex", sprite.sprite.texture);
+
+            ShadowRenderer = CreateLayer("PeelShadow", out _shadowMat, sprite.sortingOrder - 1);
+            _shadowMat.SetTexture("_MainTex", sprite.sprite.texture);
+            _shadowMat.SetColor("_Tint", shadowColor);
+            _shadowMat.SetFloat("_Fill", 1f);
+            _shadowMat.SetFloat("_ZWrite", 0f);
+            _shadow = ShadowRenderer.transform;
+            ShadowOffset = restShadowOffset;
+
+            var box = gameObject.AddComponent<BoxCollider>();
+            box.center = sprite.sprite.bounds.center;
+            box.size = new Vector3(sprite.sprite.bounds.size.x, sprite.sprite.bounds.size.y, 0.1f);
+            sprite.enabled = false;
+        }
+
+        private void OnDestroy()
+        {
+            Destroy(_mesh);
+            Destroy(_frontMat);
+            Destroy(_shadowMat);
+        }
+
+        // Direction (world) the fold line travels in; peeling starts from the opposite edge.
+        public void SetPeelDirection(Vector2 worldDir)
+        {
+            var local = transform.InverseTransformDirection(worldDir);
+            SetPeelDirectionLocal(new Vector2(local.x, local.y));
+        }
+
+        // Same, in the sticker's own space (independent of its current rotation).
+        public void SetPeelDirectionLocal(Vector2 localDir)
+        {
+            _peelDir = localDir.normalized;
+            _sMin = float.MaxValue;
+            _sMax = float.MinValue;
+            foreach (var v in _rest)
+            {
+                var s = Vector2.Dot(v, _peelDir);
+                _sMin = Mathf.Min(_sMin, s);
+                _sMax = Mathf.Max(_sMax, s);
+            }
+            _dirty = true;
+        }
+
+        private void LateUpdate()
+        {
+            // Shadow is offset in world space so it stays below-right however the sticker rotates.
+            var offset = transform.InverseTransformVector(new Vector3(ShadowOffset.x, ShadowOffset.y, 0f));
+            _shadow.localPosition = new Vector3(offset.x, offset.y, 0.01f);
+            if (!_dirty) return;
+            _dirty = false;
+            Bend();
+        }
+
+        private void Bend()
+        {
+            var line = Mathf.Lerp(_sMin, _sMax, _progress);
+            var alpha = _liftAngle * Mathf.Deg2Rad;
+            var arc = curlRadius * Mathf.Abs(alpha);
+            var flapLength = Mathf.Max(line - _sMin - arc, 0.001f);
+            // The flap's free edge: once folded past 90 deg it shades the surface just beyond it.
+            Fold(line, line - _sMin, alpha, out var lipS, out _, out _);
+            var lipWeight = Mathf.Clamp01((Mathf.Abs(alpha) - Mathf.PI * 0.5f) / (Mathf.PI * 0.5f));
+            var tipLine = Mathf.Lerp(_sMin, _sMax, _tipStart);
+            var tipAlpha = _tipAngle * Mathf.Deg2Rad;
+
+            for (var i = 0; i < _rest.Length; i++)
+            {
+                Vector2 v = _rest[i];
+                var s = Vector2.Dot(v, _peelDir);
+                var u = line - s; // distance already peeled past this vertex
+                if (u <= 0f || alpha == 0f)
+                {
+                    var past = s - lipS;
+                    var lip = past > 0f && past < lipShadowWidth ? lipShadow * lipWeight * (1f - past / lipShadowWidth) : 0f;
+                    var w = s - tipLine; // how far past the tip bend line, on the unpeeled side
+                    if (w > 0f && tipAlpha != 0f)
+                    {
+                        // Mirror of the peel fold: the free end flexes the other way, around a soft roll.
+                        Fold(-tipLine, w, tipAlpha, tipRadius, out var tsp, out var tz, out var tAngle);
+                        var tp = v + _peelDir * (-tsp - s);
+                        _bent[i] = new Vector3(tp.x, tp.y, tz);
+                        _colors[i] = Gray((1f - lip) * (1f - curlShade * 0.6f * Mathf.Abs(Mathf.Sin(tAngle))));
+                        continue;
+                    }
+                    _bent[i] = v;
+                    _colors[i] = Gray(1f - lip);
+                    continue;
+                }
+
+                Fold(line, u, alpha, out var sp, out var z, out var angle);
+                var p = v + _peelDir * (sp - s);
+                _bent[i] = new Vector3(p.x, p.y, z);
+
+                var a = Mathf.Abs(angle);
+                var shade = 1f - curlShade * Mathf.Sin(a); // trough where the roll faces sideways
+                shade += ridgeHighlight * Mathf.Sin(Mathf.Clamp((a - Mathf.PI * 0.5f) * 2f, 0f, Mathf.PI)); // ridge band at ~135 deg
+                shade *= 1f - lipFalloff * Mathf.Clamp01((u - arc) / flapLength);
+                _colors[i] = Gray(shade);
+            }
+
+            _mesh.vertices = _bent;
+            _mesh.colors = _colors;
+            _mesh.RecalculateBounds();
+        }
+
+        // Where a point peeled u past the fold line ends up: rolled around the cylinder, then straight at alpha.
+        private void Fold(float line, float u, float alpha, out float sp, out float z, out float angle) =>
+            Fold(line, u, alpha, curlRadius, out sp, out z, out angle);
+
+        private static void Fold(float line, float u, float alpha, float r, out float sp, out float z, out float angle)
+        {
+            var sign = Mathf.Sign(alpha);
+            var arc = r * Mathf.Abs(alpha);
+            if (u < arc)
+            {
+                angle = u / r * sign;
+                sp = line - r * Mathf.Sin(Mathf.Abs(angle));
+                z = -r * (1f - Mathf.Cos(angle));
+                return;
+            }
+            angle = alpha;
+            var rest = u - arc;
+            sp = line - r * Mathf.Sin(Mathf.Abs(alpha)) - rest * Mathf.Cos(alpha);
+            z = -r * (1f - Mathf.Cos(alpha)) - rest * Mathf.Sin(alpha);
+        }
+
+        private static Color Gray(float v) => new Color(v, v, v, 1f);
+
+        private void BuildMesh(Sprite sprite)
+        {
+            var n = gridResolution;
+            var b = sprite.bounds;
+            var tex = sprite.texture;
+            var rect = sprite.textureRect;
+            var count = (n + 1) * (n + 1);
+            _rest = new Vector3[count];
+            _bent = new Vector3[count];
+            _colors = new Color[count];
+            var uvs = new Vector2[count];
+
+            for (var y = 0; y <= n; y++)
+            for (var x = 0; x <= n; x++)
+            {
+                var t = new Vector2((float)x / n, (float)y / n);
+                var i = y * (n + 1) + x;
+                _rest[i] = new Vector3(Mathf.Lerp(b.min.x, b.max.x, t.x), Mathf.Lerp(b.min.y, b.max.y, t.y), 0f);
+                uvs[i] = new Vector2((rect.x + t.x * rect.width) / tex.width, (rect.y + t.y * rect.height) / tex.height);
+                _colors[i] = Color.white;
+            }
+
+            var tris = new int[n * n * 6];
+            var k = 0;
+            for (var y = 0; y < n; y++)
+            for (var x = 0; x < n; x++)
+            {
+                var i = y * (n + 1) + x;
+                tris[k++] = i; tris[k++] = i + n + 1; tris[k++] = i + 1;
+                tris[k++] = i + 1; tris[k++] = i + n + 1; tris[k++] = i + n + 2;
+            }
+
+            _mesh = new Mesh { name = name + "_Peel", vertices = _rest, uv = uvs, colors = _colors, triangles = tris };
+            _mesh.MarkDynamic();
+            System.Array.Copy(_rest, _bent, count);
+        }
+
+        private MeshRenderer CreateLayer(string layerName, out Material mat, int sortingOrder)
+        {
+            var go = new GameObject(layerName);
+            go.transform.SetParent(transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = _mesh;
+            var mr = go.AddComponent<MeshRenderer>();
+            mat = new Material(peelMaterial);
+            mr.sharedMaterial = mat;
+            mr.sortingOrder = sortingOrder;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            return mr;
+        }
+    }
+}

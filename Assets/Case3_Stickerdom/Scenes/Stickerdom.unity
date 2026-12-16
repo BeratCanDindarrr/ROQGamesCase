@@ -964,6 +964,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1215549563}
   - component: {fileID: 1215549564}
+  - component: {fileID: 1215549566}
+  - component: {fileID: 1215549565}
   m_Layer: 0
   m_Name: Sticker_Arac
   m_TagString: Untagged
@@ -1045,6 +1047,81 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1215549565
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215549562}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 494291afb37a1bf4b96d71d16ab6a50f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerSequence
+  target: {fileID: 636427986}
+  pressScale: 0.94
+  pressDuration: 0.07
+  peelDirection: {x: -1, y: 1}
+  peelProgress: 1
+  peelDuration: 0.65
+  peelEase: 8
+  liftAngle: 180
+  cornerLiftDuration: 0.09
+  tugShake: 2.5
+  tugDuration: 0.05
+  yankDuration: 0.12
+  yankScale: 1.18
+  liftShadowOffset: {x: 0.35, y: -0.45}
+  airborneSortingOrder: 100
+  flightDuration: 0.8
+  flightEase: 9
+  peelPull: 5
+  heldProgress: 0.7
+  heldLiftAngle: 110
+  openBy: 0.8
+  flapStart: 0.65
+  flapAngle: 0
+  flapCount: 2.5
+  openSwing: 0
+  curlSwing: 0
+  flapAtArrival: 0.4
+  swayAngle: 0
+  layFoldDuration: 0.18
+  layDuration: 0.7
+  layEase: 4
+  sparkleAt: 0.6
+  seatFit: 1.02
+  seatedShadowOffset: {x: 0.03, y: -0.04}
+  seatedSortingOrder: 25
+  attachBurst: {fileID: 2759458149711909390, guid: 2f77878140559486c8a60be3fd513359, type: 3}
+  sparklePop: {fileID: 6517875549472855590, guid: 701ee89ecf7b8416fa1d48b015cc0c63, type: 3}
+  vfxSortingOrder: 120
+  vfxZ: -1
+  vfxScale: 3
+--- !u!114 &1215549566
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1215549562}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7ade0da0e6f7da4190679906acfc18a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
+  peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
+  gridResolution: 32
+  curlRadius: 0.55
+  curlShade: 0.5
+  ridgeHighlight: 0.3
+  lipFalloff: 0.12
+  lipShadow: 0.5
+  lipShadowWidth: 0.5
+  tipRadius: 1.2
+  shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}
+  restShadowOffset: {x: 0.06, y: -0.08}
 --- !u!1 &1306484379
 GameObject:
   m_ObjectHideFlags: 0
@@ -1113,6 +1190,10 @@ PrefabInstance:
       propertyPath: m_text
       value: 12
       objectReference: {fileID: 0}
+    - target: {fileID: 3986343575143631394, guid: 7afe95c4ecea84c6481a90d75e970f0f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4289648260387461777, guid: 7afe95c4ecea84c6481a90d75e970f0f, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -1121,7 +1202,15 @@ PrefabInstance:
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4936767967114207886, guid: 7afe95c4ecea84c6481a90d75e970f0f, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 5361532869021021041, guid: 7afe95c4ecea84c6481a90d75e970f0f, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 5376796022261770609, guid: 7afe95c4ecea84c6481a90d75e970f0f, type: 3}
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
@@ -1184,19 +1273,7 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 3365113720616380651, guid: 7afe95c4ecea84c6481a90d75e970f0f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
-    - targetCorrespondingSourceObject: {fileID: 858453486275106281, guid: 7afe95c4ecea84c6481a90d75e970f0f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
-    - targetCorrespondingSourceObject: {fileID: 4289648260387461777, guid: 7afe95c4ecea84c6481a90d75e970f0f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
-    - targetCorrespondingSourceObject: {fileID: 985817174874382530, guid: 7afe95c4ecea84c6481a90d75e970f0f, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 0}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7afe95c4ecea84c6481a90d75e970f0f, type: 3}
 --- !u!1 &1644672740
 GameObject:
@@ -1208,6 +1285,8 @@ GameObject:
   m_Component:
   - component: {fileID: 1644672741}
   - component: {fileID: 1644672742}
+  - component: {fileID: 1644672744}
+  - component: {fileID: 1644672743}
   m_Layer: 0
   m_Name: Sticker_Meyve
   m_TagString: Untagged
@@ -1289,6 +1368,81 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &1644672743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1644672740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 494291afb37a1bf4b96d71d16ab6a50f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerSequence
+  target: {fileID: 264991237}
+  pressScale: 0.94
+  pressDuration: 0.07
+  peelDirection: {x: -1, y: 1}
+  peelProgress: 1
+  peelDuration: 0.65
+  peelEase: 8
+  liftAngle: 180
+  cornerLiftDuration: 0.09
+  tugShake: 2.5
+  tugDuration: 0.05
+  yankDuration: 0.12
+  yankScale: 1.18
+  liftShadowOffset: {x: 0.35, y: -0.45}
+  airborneSortingOrder: 100
+  flightDuration: 0.8
+  flightEase: 9
+  peelPull: 5
+  heldProgress: 0.7
+  heldLiftAngle: 110
+  openBy: 0.8
+  flapStart: 0.65
+  flapAngle: 0
+  flapCount: 2.5
+  openSwing: 0
+  curlSwing: 0
+  flapAtArrival: 0.4
+  swayAngle: 0
+  layFoldDuration: 0.18
+  layDuration: 0.7
+  layEase: 4
+  sparkleAt: 0.6
+  seatFit: 1.02
+  seatedShadowOffset: {x: 0.03, y: -0.04}
+  seatedSortingOrder: 25
+  attachBurst: {fileID: 2759458149711909390, guid: 2f77878140559486c8a60be3fd513359, type: 3}
+  sparklePop: {fileID: 6517875549472855590, guid: 701ee89ecf7b8416fa1d48b015cc0c63, type: 3}
+  vfxSortingOrder: 120
+  vfxZ: -1
+  vfxScale: 3
+--- !u!114 &1644672744
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1644672740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7ade0da0e6f7da4190679906acfc18a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
+  peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
+  gridResolution: 32
+  curlRadius: 0.55
+  curlShade: 0.5
+  ridgeHighlight: 0.3
+  lipFalloff: 0.12
+  lipShadow: 0.5
+  lipShadowWidth: 0.5
+  tipRadius: 1.2
+  shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}
+  restShadowOffset: {x: 0.06, y: -0.08}
 --- !u!1 &1856208314
 GameObject:
   m_ObjectHideFlags: 0
@@ -1459,6 +1613,8 @@ GameObject:
   m_Component:
   - component: {fileID: 2059011743}
   - component: {fileID: 2059011744}
+  - component: {fileID: 2059011746}
+  - component: {fileID: 2059011745}
   m_Layer: 0
   m_Name: Sticker_Hayvan
   m_TagString: Untagged
@@ -1540,6 +1696,81 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!114 &2059011745
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059011742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 494291afb37a1bf4b96d71d16ab6a50f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerSequence
+  target: {fileID: 367521627}
+  pressScale: 0.94
+  pressDuration: 0.07
+  peelDirection: {x: -1, y: 1}
+  peelProgress: 1
+  peelDuration: 0.65
+  peelEase: 8
+  liftAngle: 180
+  cornerLiftDuration: 0.09
+  tugShake: 2.5
+  tugDuration: 0.05
+  yankDuration: 0.12
+  yankScale: 1.18
+  liftShadowOffset: {x: 0.35, y: -0.45}
+  airborneSortingOrder: 100
+  flightDuration: 0.8
+  flightEase: 9
+  peelPull: 5
+  heldProgress: 0.7
+  heldLiftAngle: 110
+  openBy: 0.8
+  flapStart: 0.65
+  flapAngle: 0
+  flapCount: 2.5
+  openSwing: 0
+  curlSwing: 0
+  flapAtArrival: 0.4
+  swayAngle: 0
+  layFoldDuration: 0.18
+  layDuration: 0.7
+  layEase: 4
+  sparkleAt: 0.6
+  seatFit: 1.02
+  seatedShadowOffset: {x: 0.03, y: -0.04}
+  seatedSortingOrder: 25
+  attachBurst: {fileID: 2759458149711909390, guid: 2f77878140559486c8a60be3fd513359, type: 3}
+  sparklePop: {fileID: 6517875549472855590, guid: 701ee89ecf7b8416fa1d48b015cc0c63, type: 3}
+  vfxSortingOrder: 120
+  vfxZ: -1
+  vfxScale: 3
+--- !u!114 &2059011746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2059011742}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a7ade0da0e6f7da4190679906acfc18a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
+  peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
+  gridResolution: 32
+  curlRadius: 0.55
+  curlShade: 0.5
+  ridgeHighlight: 0.3
+  lipFalloff: 0.12
+  lipShadow: 0.5
+  lipShadowWidth: 0.5
+  tipRadius: 1.2
+  shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}
+  restShadowOffset: {x: 0.06, y: -0.08}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

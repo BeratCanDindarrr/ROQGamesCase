@@ -89,7 +89,7 @@ namespace RoqCase.BlockHole
         [Header("Close over")]
         [SerializeField] private Transform evenTileTemplate;
         [SerializeField] private Transform oddTileTemplate;
-        [SerializeField] private float closeDelay = 0.3f;
+        [SerializeField] private float closeDelay = 0.5f;
         [SerializeField] private float tilePopDuration = 0.25f;
         [Tooltip("OutBack overshoot; 1.70 is DOTween's default, higher pops past full size further before settling.")]
         [SerializeField] private float tileOvershoot = 3f;
@@ -182,7 +182,11 @@ namespace RoqCase.BlockHole
 
             var total = (_cells.Count - 1) * tileStagger + tilePopDuration;
             transform.DOMoveY(restY - sinkDepth, total).SetEase(Ease.InBack).SetLink(gameObject)
-                .OnComplete(() => gameObject.SetActive(false));
+                .OnComplete(() =>
+                {
+                    BlockHoleSfx.Instance?.CloseDone();
+                    gameObject.SetActive(false);
+                });
         }
 
         // The hole breathes light while it pulls, like the gate glowing in the reference.

@@ -11,3 +11,8 @@ License: Stability AI Community License (free commercial use under USD 1M annual
 | BH_Slam.wav | block slams into its hole |
 | BH_Shatter.wav | block bursts apart |
 | BH_TilePop.wav | floor tile closes over the hole (pitched up per tile) |
+| BH_Reject.wav | wrong drop: block refuses and flies home |
+| BH_HoverCue.wav | block first hovers its matching hole |
+| BH_CloseDone.wav | hole has closed over completely |
+| BH_SuckIn.wav | shards sucked down into the hole (cut from the vacuum loop) |
+| BH_Swallow.wav | each shard gulped down the hole (pitched up per shard) |
