@@ -39,8 +39,8 @@ namespace RoqCase.FitTheShape
         [SerializeField] private float relaxWobble = 1.5f;
 
         [Header("Flight (action)")]
-        [SerializeField] private float flightDuration = 0.72f;
-        [SerializeField] private Ease flightEase = Ease.OutQuad;
+        [SerializeField] private float flightDuration = 0.58f;
+        [SerializeField] private Ease flightEase = Ease.OutSine;
         [Tooltip("How far the path bows toward the camera (straight on screen, it just grows), so it clears the front of the drum.")]
         [SerializeField] private float flightLift = 4f;
         [Tooltip("Part of the flight by which it has shrunk to the hole's size, so it reads as fitting before it arrives.")]
@@ -166,33 +166,27 @@ namespace RoqCase.FitTheShape
                     .OnUpdate(() => shape.position = start + (trampoline.Top.position - topRest)));
             }
             sequence.AppendInterval(squashHold);
-            // Action, push: the trampoline snaps open and the shape rides the plate up, squash turning into stretch.
-            // The plate's spring-back (follow-through) runs on its own so its long settle does not hold back the shape.
-            var pushFrom = start;
-            var plateFrom = Vector3.zero;
+            // Action: the trampoline snaps open and the shape leaves it in the same frame, so the push flows straight
+            // into the flight with no stop at the top. The plate's spring-back (follow-through) runs on its own.
+            var launchFrom = start;
             sequence.AppendCallback(() =>
             {
-                pushFrom = shape.position;
+                launchFrom = shape.position;
                 if (trampoline == null) return;
-                plateFrom = trampoline.Top.position;
                 DOTween.Sequence().SetLink(trampoline.gameObject)
                     .Append(trampoline.DOLift(trampolineLaunchLift, trampolineLaunchDuration, Ease.OutQuad))
                     .Append(trampoline.DOSpringToRest(trampolineLaunchLift));
             });
-            sequence.Append(DOVirtual.Float(0f, 1f, trampolineLaunchDuration, t =>
-            {
-                if (trampoline != null) shape.position = pushFrom + (trampoline.Top.position - plateFrom);
-                shape.localScale = Vector3.LerpUnclamped(squashed, stretched, t);
-            }).SetEase(Ease.OutQuad));
-            // Action, flight: let go at full stretch, straight to the hole spinning into line, wobbling back to rest
-            // and shrinking to the hole's size on the way.
-            var launchFrom = start;
-            sequence.AppendCallback(() => launchFrom = shape.position);
+            // Flight: straight to the hole spinning into line; squash turns into stretch during the push, then wobbles
+            // back to rest while shrinking to the hole's size.
+            var pushShare = Mathf.Clamp01(trampolineLaunchDuration / flightDuration);
             sequence.Append(DOVirtual.Float(0f, 1f, flightDuration, t =>
             {
                 var travel = DOVirtual.EasedValue(0f, 1f, t, flightEase);
                 shape.position = Bezier(launchFrom, control, over, travel);
-                shape.localScale = JellyScale(t, travel, rest, stretched, hovering);
+                shape.localScale = t < pushShare
+                    ? Vector3.LerpUnclamped(squashed, stretched, DOVirtual.EasedValue(0f, 1f, t / pushShare, Ease.OutQuad))
+                    : JellyScale(t - pushShare, travel, rest, stretched, hovering);
                 var spin = Mathf.Clamp01(travel / spinBy);
                 shape.rotation = Quaternion.Slerp(startRot, seatRot, spin) * Quaternion.AngleAxis(360f * spinTurns * spin, Vector3.up);
             }).SetEase(Ease.Linear));

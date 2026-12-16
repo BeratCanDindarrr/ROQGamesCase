@@ -4402,8 +4402,8 @@ MonoBehaviour:
   stretch: {x: 0.82, y: 1.45}
   relaxBy: 0.4
   relaxWobble: 1.5
-  flightDuration: 0.72
-  flightEase: 6
+  flightDuration: 0.58
+  flightEase: 3
   flightLift: 16.7
   fitBy: 0.85
   spinBy: 1
