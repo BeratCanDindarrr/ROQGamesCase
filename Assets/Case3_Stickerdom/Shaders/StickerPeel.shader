@@ -9,6 +9,9 @@ Shader "RoqCase/StickerPeel"
         _Tint ("Tint", Color) = (1,1,1,1)
         _BackColor ("Back (paper) Colour", Color) = (0.9,0.88,0.81,1)
         _Fill ("Fill With Tint", Range(0,1)) = 0
+        _ShineProgress ("Shine Progress (0 and 1 = off the sticker)", Range(0,1)) = 0
+        _ShineWidth ("Shine Width", Range(0.02,0.5)) = 0.16
+        _ShineStrength ("Shine Strength", Range(0,1)) = 0.75
         [Enum(Off,0,On,1)] _ZWrite ("ZWrite", Float) = 1
         // The shadow sets these so a fold lying over the flat part shades each pixel once, not twice as dark.
         [IntRange] _StencilRef ("Stencil Ref", Range(0,255)) = 0
@@ -49,6 +52,9 @@ Shader "RoqCase/StickerPeel"
             fixed4 _Tint;
             fixed4 _BackColor;
             float _Fill;
+            float _ShineProgress;
+            float _ShineWidth;
+            float _ShineStrength;
 
             v2f vert(appdata_t IN)
             {
@@ -65,6 +71,11 @@ Shader "RoqCase/StickerPeel"
                 clip(tex.a - 0.02); // keeps transparent margins out of the depth buffer
                 fixed3 rgb = facing > 0 ? tex.rgb : _BackColor.rgb;
                 rgb *= IN.color.rgb;
+                // Light band crossing the front from the top-left to the bottom-right corner.
+                float across = (IN.texcoord.x + 1 - IN.texcoord.y) * 0.5;
+                float centre = lerp(-_ShineWidth, 1 + _ShineWidth, _ShineProgress);
+                float band = smoothstep(0, 1, 1 - abs(across - centre) / _ShineWidth);
+                rgb = lerp(rgb, 1, band * _ShineStrength * step(0, facing));
                 rgb = lerp(rgb * _Tint.rgb, _Tint.rgb, _Fill);
                 return fixed4(rgb, tex.a * _Tint.a);
             }

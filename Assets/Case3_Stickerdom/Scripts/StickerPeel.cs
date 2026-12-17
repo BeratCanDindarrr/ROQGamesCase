@@ -30,6 +30,8 @@ namespace RoqCase.Stickerdom
 
         // 0 = flat on the surface, 1 = fold line has crossed the whole sticker.
         public float Progress { get => _progress; set { _progress = value; _dirty = true; } }
+        // Progress at which the fold line reaches the visible outline; below it only transparent corner is peeled.
+        public float VisibleStart => Mathf.InverseLerp(_sMin, _sMax, Mathf.Min(_edgeS));
         // Angle (deg) at which the peeled flap leaves the surface after the roll.
         public float LiftAngle { get => _liftAngle; set { _liftAngle = value; _dirty = true; } }
         public float CurlRadius { get => curlRadius; set { curlRadius = Mathf.Max(value, 0.01f); _dirty = true; } }
@@ -39,10 +41,14 @@ namespace RoqCase.Stickerdom
         public float TipAngle { get => _tipAngle; set { _tipAngle = value; _dirty = true; } }
         // Multiplier on the flap edge's shadow over the flat part (faded out while laying down).
         public float LipShadowScale { get => _lipShadowScale; set { _lipShadowScale = value; _dirty = true; } }
+        // Light band crossing the front: 0 and 1 are both off the sticker. Width and strength are on the material.
+        public float ShineProgress { get => _frontMat.GetFloat(ShineProgressId); set => _frontMat.SetFloat(ShineProgressId, value); }
         // World-space offset of the drop shadow from the sticker.
         public Vector2 ShadowOffset { get; set; }
         public MeshRenderer Renderer { get; private set; }
         public MeshRenderer ShadowRenderer { get; private set; }
+
+        private static readonly int ShineProgressId = Shader.PropertyToID("_ShineProgress");
 
         private Mesh _mesh;
         private Vector3[] _rest;

@@ -1,15 +1,16 @@
 using DG.Tweening;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 namespace RoqCase.Stickerdom
 {
     // Tap a waiting sticker: it is pressed down, peels off from the edge facing away from its slot,
-    // snaps free and lifts, flutters along an arc to its ghost slot, then is pressed flat onto it.
+    // snaps free and lifts, flutters along an arc to its category card, sticks there and fills the card's counter.
     [RequireComponent(typeof(StickerPeel))]
     public class StickerSequence : MonoBehaviour
     {
-        [Tooltip("The ghost slot this sticker sticks onto.")]
+        [Tooltip("The spot in the card this sticker sticks onto; its sprite bounds set the landed size.")]
         [SerializeField] private Transform target;
 
         [Header("Press (anticipation)")]
@@ -17,17 +18,21 @@ namespace RoqCase.Stickerdom
         [SerializeField] private float pressDuration = 0.07f;
 
         [Header("Peel (action)")]
-        [Tooltip("World direction the fold line travels in: (-1, 1) peels from the bottom-right corner toward the top-left.")]
-        [SerializeField] private Vector2 peelDirection = new Vector2(-1f, 1f);
+        [Tooltip("Direction the fold line travels in, relative to the card: x = -1 folds away from the card's side (the corner nearest the card lifts first), x = 1 folds toward it.")]
+        [SerializeField] private Vector2 peelDirection = new Vector2(1f, 1f);
+        [Tooltip("When it sits (almost) straight below its card, within this distance, the screen centre counts as the card's side instead.")]
+        [SerializeField] private float alignedWidth = 0.5f;
         [Tooltip("How far the fold line travels across the sticker before it is yanked off (1 = all the way to the far edge).")]
         [SerializeField, Range(0.1f, 1f)] private float peelProgress = 1f;
         [SerializeField] private float peelDuration = 0.65f;
-        [Tooltip("Slow start, faster end: the glue resists, then gives.")]
-        [SerializeField] private Ease peelEase = Ease.InCubic;
+        [Tooltip("Slow start, faster end: the glue resists, then gives. Steeper than InQuad reads as input lag.")]
+        [SerializeField] private Ease peelEase = Ease.InQuad;
         [Tooltip("Angle the peeled flap leaves the surface at; past 90 it folds back over the sticker.")]
         [SerializeField] private float liftAngle = 180f;
         [Tooltip("Time for the first corner to curl up to liftAngle.")]
         [SerializeField] private float cornerLiftDuration = 0.09f;
+        [Tooltip("How much of the sticker pops up with that first curl, so the tap is answered at once.")]
+        [SerializeField, Range(0f, 0.5f)] private float cornerProgress = 0.2f;
 
         [Header("Lift-off (flows straight into the flight)")]
         [Tooltip("Time for the shadow to drop away as it leaves the surface.")]
@@ -40,17 +45,19 @@ namespace RoqCase.Stickerdom
 
         [Header("Flight (travel, half open, held by the peeled corner)")]
         [SerializeField] private float flightDuration = 0.8f;
-        [Tooltip("Fast start right after the yank, slowing over the slot.")]
-        [SerializeField] private Ease flightEase = Ease.OutCubic;
+        [Tooltip("Even glide that slows over the slot. An ease that starts from zero (InOut) reads as a pause after the peel.")]
+        [SerializeField] private Ease flightEase = Ease.OutSine;
         [Tooltip("The path first heads the way it was peeled (bezier control point this far along the peel direction).")]
-        [SerializeField] private float peelPull = 5f;
-        [Tooltip("How much stays curled in the air (0..1): the flat top-left part leads, the peeled corner is 'held'.")]
-        [SerializeField, Range(0f, 1f)] private float heldProgress = 0.7f;
+        [SerializeField] private float peelPull = 5.5f;
+        [Tooltip("Raises the path's control point, so it arcs up and over even when the peel already points at the card.")]
+        [SerializeField] private float arcLift = 5f;
+        [Tooltip("How much stays curled in the air (0..1): the flat leading part leads, the peeled corner is 'held'.")]
+        [SerializeField, Range(0f, 1f)] private float heldProgress = 0.55f;
         [Tooltip("Angle of the curled half in the air (deg); past 90 shows a bit of the paper back.")]
         [SerializeField] private float heldLiftAngle = 110f;
-        [Tooltip("Part of the flight over which the held (bottom-right) curl settles from full to half.")]
+        [Tooltip("Part of the flight over which the held curl settles from full to half.")]
         [SerializeField, Range(0.1f, 1f)] private float openBy = 0.8f;
-        [Tooltip("Where the open half starts to flex (0..1 along the peel direction; 1 = the top-left edge).")]
+        [Tooltip("Where the open half starts to flex (0..1 along the peel direction; 1 = the leading edge).")]
         [SerializeField, Range(0f, 1f)] private float flapStart = 0.65f;
         [Tooltip("How far the open half's free end swings back and forth while carried (deg).")]
         [SerializeField] private float flapAngle = 0f;
@@ -62,10 +69,10 @@ namespace RoqCase.Stickerdom
         [SerializeField] private float curlSwing = 0f;
         [Tooltip("How much of the swing is left on arrival (0..1); the touch-down then flattens it.")]
         [SerializeField, Range(0f, 1f)] private float flapAtArrival = 0.4f;
-        [Tooltip("The whole sticker sways around the held bottom-right corner (deg).")]
+        [Tooltip("The whole sticker sways around the held corner (deg).")]
         [SerializeField] private float swayAngle = 0f;
 
-        [Header("Lay down (the peel in reverse: folds over, then rolls down from the top-left)")]
+        [Header("Lay down (the peel in reverse: folds over, then rolls down from the leading edge)")]
         [Tooltip("Time for the curled half to fold over before rolling down (mirror of the corner lift).")]
         [SerializeField] private float layFoldDuration = 0.36f;
         [SerializeField] private float layDuration = 1.4f;
@@ -82,8 +89,14 @@ namespace RoqCase.Stickerdom
         [SerializeField] private float lipShadowFadeDelay = 0.8f;
         [Tooltip("How long that band takes to fade once it starts.")]
         [SerializeField] private float lipShadowFadeDuration = 0.4f;
-        [Tooltip("Part of the lay-down at which the sparkles fire (it reads as stuck before the ease finishes).")]
+        [Tooltip("Part of the lay-down at which the shine starts (it reads as stuck before the ease finishes).")]
         [SerializeField, Range(0f, 1f)] private float sparkleAt = 0.6f;
+
+        [Header("Shine (a light band crosses the seated sticker, then the sparkles)")]
+        [SerializeField] private float shineDuration = 0.7f;
+        [SerializeField] private Ease shineEase = Ease.InOutSine;
+        [Tooltip("Seconds from the start of the shine to the sparkles.")]
+        [SerializeField] private float sparkleDelay = 0.6f;
 
         [Header("Stuck")]
         [Tooltip("Seated size relative to the ghost silhouette.")]
@@ -97,7 +110,15 @@ namespace RoqCase.Stickerdom
         [Tooltip("The starter effects are authored for ~1-unit objects; stickers are ~4 units.")]
         [SerializeField] private float vfxScale = 3f;
 
+        [Header("Card (reacts with the sparkles)")]
+        [SerializeField] private Transform card;
+        [SerializeField] private TMP_Text counter;
+        [SerializeField] private string filledCount = "1/1";
+        [SerializeField] private float cardPunch = 0.08f;
+        [SerializeField] private float cardPunchDuration = 0.3f;
+
         private StickerPeel _peel;
+        private Vector2 _peelDir;
         private Camera _camera;
         private Sequence _sequence;
         private bool _laying;
@@ -123,8 +144,10 @@ namespace RoqCase.Stickerdom
         {
             _started = true;
             _sequence?.Kill();
-            // Same fold direction for peel, flight and lay-down: the flat top-left part is also the part that sticks first.
-            _peel.SetPeelDirection(peelDirection);
+            // Same fold direction for peel, flight and lay-down: the flat leading part is also the part that sticks first.
+            _peelDir = PeelDirectionForTarget();
+            _peel.SetPeelDirection(_peelDir);
+            _peel.Progress = _peel.VisibleStart;
 
             var rest = transform.localScale;
             _sequence = DOTween.Sequence().SetLink(gameObject);
@@ -132,12 +155,14 @@ namespace RoqCase.Stickerdom
             // Anticipation: pressed into the surface, shadow tucks in.
             _sequence.Append(transform.DOScale(rest * pressScale, pressDuration).SetEase(Ease.OutQuad));
 
-            // Action: corner curls up, then the fold line drags across against the glue.
-            _sequence.Append(DOTween.To(() => _peel.LiftAngle, v => _peel.LiftAngle = v, liftAngle, cornerLiftDuration)
+            // Action: starts with the press so the tap answers at once; corner curls up, then the fold line drags across.
+            _sequence.Insert(0f, DOTween.To(() => _peel.LiftAngle, v => _peel.LiftAngle = v, liftAngle, cornerLiftDuration)
                 .SetEase(Ease.OutQuad));
-            _sequence.Join(DOTween.To(() => _peel.Progress, v => _peel.Progress = v, peelProgress, peelDuration)
+            _sequence.Insert(0f, DOTween.To(() => _peel.Progress, v => _peel.Progress = v, _peel.VisibleStart + cornerProgress, cornerLiftDuration)
+                .SetEase(Ease.OutQuad));
+            _sequence.Insert(cornerLiftDuration, DOTween.To(() => _peel.Progress, v => _peel.Progress = v, peelProgress, Mathf.Max(peelDuration - cornerLiftDuration, 0f))
                 .SetEase(peelEase));
-            _sequence.Join(transform.DOScale(rest, peelDuration).SetEase(Ease.OutQuad));
+            _sequence.Insert(pressDuration, transform.DOScale(rest, Mathf.Max(peelDuration - pressDuration, 0f)).SetEase(Ease.OutQuad));
 
             // Lift-off: the peel's speed carries straight into the flight, no stop in between.
             _sequence.AppendCallback(() =>
@@ -154,8 +179,16 @@ namespace RoqCase.Stickerdom
             _sequence.Insert(_sequence.Duration() - Mathf.Min(layOverlap, flightDuration), BuildAttach());
         }
 
-        // Travel: slight leftward arc to the slot, arriving at its final place and size. The full curl swings
-        // open like paper and settles at half: top-left half flat, bottom-right half curled, as if carried by that corner.
+        // Mirrors peelDirection by which side the card is on.
+        private Vector2 PeelDirectionForTarget()
+        {
+            var side = target != null ? target.position.x - transform.position.x : 0f;
+            if (Mathf.Abs(side) < alignedWidth) side = _camera.transform.position.x - transform.position.x;
+            return new Vector2(peelDirection.x * Mathf.Sign(side), peelDirection.y);
+        }
+
+        // Travel: slight arc (toward the peel side) to the slot, arriving at its final place and size. The full curl swings
+        // open like paper and settles at half: leading half flat, peeled half curled, as if carried by that corner.
         private Tween BuildFlight()
         {
             var start = Vector3.zero;
@@ -168,7 +201,7 @@ namespace RoqCase.Stickerdom
             var startProgress = 0f;
             var startAngle = 0f;
             var bounds = GetComponent<SpriteRenderer>().sprite.bounds;
-            var heldCorner = new Vector3(bounds.max.x, bounds.min.y, 0f); // bottom-right, local
+            var heldCorner = new Vector3(_peelDir.x < 0f ? bounds.max.x : bounds.min.x, bounds.min.y, 0f); // the peeled corner, local
 
             // Linear clock: only the travel is eased, the paper swing runs on real time.
             return DOVirtual.Float(0f, 1f, flightDuration, t =>
@@ -181,13 +214,13 @@ namespace RoqCase.Stickerdom
                     transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(startZ, endZ, e));
                     transform.position = center;
 
-                    // Free end: the open top-left half swings like hanging paper until it touches down.
+                    // Free end: the open leading half swings like hanging paper until it touches down.
                     var open = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / openBy));
                     var phase = 2f * Mathf.PI * flapCount * t;
                     var strength = open * Mathf.Lerp(1f, flapAtArrival, t);
                     var swing = Mathf.Sin(phase);
 
-                    // Held corner: the bottom-right curl opens from full toward half; with the swing, the split
+                    // Held corner: the curl opens from full toward half; with the swing, the split
                     // between open and curled breathes around that half instead of sitting fixed.
                     if (_laying) return; // the lay-down owns the curl from here
                     _peel.Progress = Mathf.Clamp01(Mathf.Lerp(startProgress, heldProgress, open) - openSwing * strength * swing);
@@ -206,7 +239,7 @@ namespace RoqCase.Stickerdom
                 {
                     start = transform.position;
                     end = new Vector3(target.position.x, target.position.y, start.z);
-                    control = start + (Vector3)(peelDirection.normalized * peelPull);
+                    control = start + (Vector3)(_peelDir.normalized * peelPull + Vector2.up * arcLift);
                     startZ = transform.eulerAngles.z;
                     endZ = startZ + Mathf.DeltaAngle(startZ, target.eulerAngles.z);
                     fromScale = transform.localScale;
@@ -216,8 +249,8 @@ namespace RoqCase.Stickerdom
                 });
         }
 
-        // The peel in reverse: the top-left half is already down in place; the curled half folds over it
-        // like during the peel, then rolls down toward the bottom-right corner. No press or bounce.
+        // The peel in reverse: the leading half is already down in place; the curled half folds over it
+        // like during the peel, then rolls down toward the peeled corner. No press or bounce.
         private Sequence BuildAttach()
         {
             var attach = DOTween.Sequence();
@@ -234,14 +267,25 @@ namespace RoqCase.Stickerdom
                 .SetEase(Ease.OutQuad));
             var ghost = target.GetComponent<SpriteRenderer>();
             if (ghost != null) attach.Join(ghost.DOFade(0f, ghostFadeDuration).SetEase(Ease.OutQuad));
-            // The ease's long tail is barely visible: sparkle when it reads as down, not when the tween ends.
-            attach.InsertCallback(layDuration * sparkleAt, () =>
+            // The ease's long tail is barely visible: shine when it reads as down, not when the tween ends.
+            var shineAt = layDuration * sparkleAt;
+            attach.Insert(shineAt, DOTween.To(() => _peel.ShineProgress, v => _peel.ShineProgress = v, 1f, shineDuration).SetEase(shineEase));
+            attach.InsertCallback(shineAt + sparkleDelay, () =>
             {
                 SpawnVfx(attachBurst, target.position);
                 SpawnVfx(sparklePop, target.position);
+                FillCard();
             });
             attach.AppendCallback(OnStuck);
             return attach;
+        }
+
+        private void FillCard()
+        {
+            if (counter != null) counter.text = filledCount;
+            if (card == null) return;
+            transform.SetParent(card, true); // the stuck sticker bounces with its card
+            card.DOPunchScale(Vector3.one * cardPunch, cardPunchDuration, 1, 0f).SetLink(card.gameObject);
         }
 
         private void OnStuck()
