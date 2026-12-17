@@ -5,16 +5,33 @@ using UnityEngine.InputSystem;
 
 namespace RoqCase.FitTheShape
 {
-    // Tap a shape on the deck: it pops toward the viewer like a cartoon, flies straight to its hole on the drum spinning into
-    // line, stops right above it, slides straight in like a snug fit while the hole gives a little, then the hole closes.
-    // Shapes and holes are paired by mesh name (Star ↔ Star-Hole) and material.
+    // Tap a front shape of the queue: it hops onto a free trampoline with a half front flip. If the drum's front row
+    // has a hole for it, the landing flows straight into the jump: it flies to the hole spinning into line, stops right
+    // above it, slides straight in like a snug fit, then the hole closes. If not, it waits there until the drum turns
+    // to a row it fits.
     public class ShapeLauncher : MonoBehaviour
     {
-        private const string HoleSuffix = "-Hole";
+        private const string StarMesh = "Star";
+        private const float StarTwist = 36f;
+        // Height of a five-pointed star over its outer radius: 1 + cos 36°.
+        private const float StarHeightPerRadius = 1.809f;
 
         [SerializeField] private Transform deck;
-        [SerializeField] private Transform drum;
+        [SerializeField] private ShapeQueue queue;
+        [SerializeField] private DrumRows rows;
         [SerializeField] private DrumFeedback feedback;
+
+        [Header("Hop onto a trampoline")]
+        [Tooltip("Squash in the queue right before the hop.")]
+        [SerializeField] private float hopCrouchDuration = 0.09f;
+        [SerializeField] private float hopDuration = 0.46f;
+        [SerializeField] private float hopHeight = 1.6f;
+        [Tooltip("Where a shape rests, from the trampoline's pivot.")]
+        [SerializeField] private Vector3 restOffset = new Vector3(0f, 0.54f, 0.09f);
+        [Tooltip("Time for the jelly to settle when the shape stays on the trampoline.")]
+        [SerializeField] private float settleDuration = 0.7f;
+        [Tooltip("Delay between waiting shapes when a new row lets several of them jump.")]
+        [SerializeField] private float waitingStagger = 0.18f;
 
         [Header("Jelly squash before the jump (anticipation)")]
         [Tooltip("Squashed size relative to rest: x = width (both ways across), y = height. Keep x·x·y ≈ 1.")]
@@ -69,82 +86,133 @@ namespace RoqCase.FitTheShape
         [SerializeField] private float closeDelay = 0.1f;
         [SerializeField] private float closeDuration = 0.2f;
 
-        private readonly Dictionary<Transform, Transform> _targets = new Dictionary<Transform, Transform>();
-        private readonly Dictionary<Transform, Trampoline> _trampolines = new Dictionary<Transform, Trampoline>();
+        private readonly List<Trampoline> _trampolines = new List<Trampoline>();
+        // Which shape has claimed each trampoline (same index), from the tap until it is thrown off.
+        private Transform[] _occupants;
+        private readonly HashSet<Transform> _waiting = new HashSet<Transform>();
         private Camera _camera;
 
         private void Awake()
         {
             _camera = Camera.main;
-            var trampolines = deck.GetComponentsInChildren<Trampoline>();
-            foreach (Transform shape in deck)
-            {
-                if (!shape.name.StartsWith("Shape_")) continue;
-                var hole = FindHole(shape);
-                if (hole == null)
-                {
-                    Debug.LogWarning($"[ShapeLauncher] No open hole matches {shape.name}.", shape);
-                    continue;
-                }
-                _targets[shape] = hole;
-                var under = FindTrampolineUnder(shape, trampolines);
-                if (under != null) _trampolines[shape] = under;
-                else Debug.LogWarning($"[ShapeLauncher] No trampoline under {shape.name}.", shape);
-                // The deck shapes come without colliders; the tap ray needs one.
-                if (shape.GetComponent<Collider>() == null) shape.gameObject.AddComponent<BoxCollider>();
-            }
+            _trampolines.AddRange(deck.GetComponentsInChildren<Trampoline>());
+            _trampolines.Sort((a, b) => a.transform.position.x.CompareTo(b.transform.position.x));
+            _occupants = new Transform[_trampolines.Count];
         }
 
-        private static Trampoline FindTrampolineUnder(Transform shape, Trampoline[] trampolines)
-        {
-            Trampoline best = null;
-            var bestDistance = float.MaxValue;
-            foreach (var trampoline in trampolines)
-            {
-                var distance = Mathf.Abs(trampoline.transform.position.x - shape.position.x);
-                if (distance >= bestDistance) continue;
-                bestDistance = distance;
-                best = trampoline;
-            }
-            return best;
-        }
+        private void OnEnable() => rows.RowReady += LaunchWaiting;
 
-        private Transform FindHole(Transform shape)
-        {
-            var mesh = shape.GetComponent<MeshFilter>().sharedMesh.name;
-            var colour = shape.GetComponent<Renderer>().sharedMaterial.name;
-            foreach (Transform segment in drum)
-            {
-                var hole = segment.Find("Hole");
-                if (hole == null) continue;
-                var holeMesh = hole.GetComponent<MeshFilter>().sharedMesh;
-                if (holeMesh == null || holeMesh.name != mesh + HoleSuffix) continue;
-                if (segment.GetComponent<Renderer>().sharedMaterial.name != colour) continue;
-                return hole;
-            }
-            return null;
-        }
+        private void OnDisable() => rows.RowReady -= LaunchWaiting;
 
         private void Update()
         {
             var pointer = Pointer.current;
             if (pointer == null || !pointer.press.wasPressedThisFrame) return;
             var ray = _camera.ScreenPointToRay(pointer.position.ReadValue());
-            if (!Physics.Raycast(ray, out var hit, 500f)) return;
-            if (_targets.TryGetValue(hit.transform, out var hole)) Launch(hit.transform, hole);
+            if (Physics.Raycast(ray, out var hit, 500f)) Tap(hit.transform);
         }
 
-        public void Launch(Transform shape, Transform hole)
+        public void Tap(Transform shape)
         {
-            _targets.Remove(shape);
+            var free = System.Array.FindIndex(_occupants, o => o == null);
+            if (free < 0 || !queue.IsFront(shape)) return;
+            _occupants[free] = shape;
+            var rest = queue.Take(shape);
             shape.GetComponent<Collider>().enabled = false;
-            shape.DOKill();
+            Hop(shape, free, rest);
+        }
+
+        // Anticipation: a quick crouch. Action: a half front flip. The shapes look the same from both sides, so each one
+        // starts the flip upside down, unnoticed, and lands upright.
+        private void Hop(Transform shape, int index, Vector3 rest)
+        {
+            shape.SetParent(transform, true);
+            var start = shape.position;
+            var squashed = Shape(shape.localScale, squash);
+            var mesh = shape.GetComponent<MeshFilter>().sharedMesh;
+            var centre = mesh.bounds.center;
+            var twist = 0f;
+            if (mesh.name == StarMesh)
+            {
+                // Upside down the star points the other way; a tenth of a turn around its true centre hides that.
+                twist = StarTwist;
+                centre.z = mesh.bounds.max.z - mesh.bounds.size.z / StarHeightPerRadius;
+            }
+
+            DOTween.Sequence().SetLink(shape.gameObject)
+                .Append(shape.DOScale(squashed, hopCrouchDuration).SetEase(Ease.OutQuad))
+                .Append(DOVirtual.Float(0f, 1f, hopDuration, t =>
+                {
+                    var left = 1f - DOVirtual.EasedValue(0f, 1f, t, Ease.InOutSine);
+                    var scale = Vector3.Lerp(squashed, rest, t);
+                    var rotation = Quaternion.AngleAxis(-180f * left, Vector3.right) * Quaternion.AngleAxis(twist * left, Vector3.up);
+                    // The path carries the centre, so the shape turns around its middle and not around its base.
+                    var from = start + Vector3.Scale(squashed, centre);
+                    var to = RestPosition(index) + Vector3.Scale(rest, centre);
+                    var middle = Vector3.Lerp(from, to, t) + Vector3.up * (4f * hopHeight * t * (1f - t));
+                    shape.localScale = scale;
+                    shape.rotation = rotation;
+                    shape.position = middle - rotation * Vector3.Scale(scale, centre);
+                }).SetEase(Ease.Linear))
+                .OnComplete(() => Land(shape, index));
+        }
+
+        private void Land(Transform shape, int index)
+        {
+            // The contact shadow is off until now: in the flip it would sit on top of the shape.
+            foreach (Transform child in shape) child.gameObject.SetActive(true);
+            var hole = rows.TakeHole(shape);
+            if (hole != null) Launch(shape, index, hole);
+            else Settle(shape, index);
+        }
+
+        // No hole for it: the landing squashes it into the plate, then both wobble to rest together.
+        private void Settle(Transform shape, int index)
+        {
+            _waiting.Add(shape);
+            var trampoline = _trampolines[index];
+            var rest = shape.localScale;
+            DOTween.Kill(trampoline);
+            DOTween.Sequence().SetLink(trampoline.gameObject).SetTarget(trampoline)
+                .Append(trampoline.DOLift(-trampolineCompress, squashDuration, Ease.OutQuad))
+                .Append(trampoline.DOSpringToRest(-trampolineCompress))
+                .OnUpdate(() => shape.position = RestPosition(index));
+            DOTween.Sequence().SetLink(shape.gameObject).SetTarget(shape)
+                .Append(shape.DOScale(Shape(rest, squash), squashDuration).SetEase(Ease.OutQuad))
+                .Append(shape.DOScale(rest, settleDuration).SetEase(Ease.OutElastic));
+        }
+
+        // A new row is up: the waiting shapes that fit it jump one after another, left to right.
+        private void LaunchWaiting()
+        {
+            var launched = 0;
+            for (var i = 0; i < _occupants.Length; i++)
+            {
+                var shape = _occupants[i];
+                if (shape == null || !_waiting.Contains(shape)) continue;
+                var hole = rows.TakeHole(shape);
+                if (hole == null) continue;
+                _waiting.Remove(shape);
+                var index = i;
+                DOVirtual.DelayedCall(launched * waitingStagger, () => Launch(shape, index, hole), false).SetLink(shape.gameObject);
+                launched++;
+            }
+        }
+
+        private Vector3 RestPosition(int index) =>
+            _trampolines[index].transform.position + restOffset + _trampolines[index].TopOffset;
+
+        private void Launch(Transform shape, int index, Transform hole)
+        {
+            var trampoline = _trampolines[index];
+            // Finish a landing wobble that is still running, so the jump starts from the true size.
+            shape.DOKill(true);
+            DOTween.Kill(trampoline);
 
             var segment = hole.parent;
             var normal = segment.up;
             var rest = shape.localScale;
-            var start = shape.position;
-            _trampolines.TryGetValue(shape, out var trampoline);
+            var start = RestPosition(index);
             var startRot = shape.rotation;
             var seatRot = hole.rotation;
             var sunkHole = new Vector3(hole.localPosition.x, holeSunkY, hole.localPosition.z);
@@ -159,12 +227,8 @@ namespace RoqCase.FitTheShape
             var hovering = fit * hoverScale;
             // Anticipation: a jelly crouch, riding the trampoline's top plate down, held a beat.
             sequence.Append(shape.DOScale(squashed, squashDuration).SetEase(Ease.OutQuad));
-            if (trampoline != null)
-            {
-                var topRest = trampoline.Top.position;
-                sequence.Join(trampoline.DOLift(-trampolineCompress, squashDuration, Ease.OutQuad)
-                    .OnUpdate(() => shape.position = start + (trampoline.Top.position - topRest)));
-            }
+            sequence.Join(trampoline.DOLift(-trampolineCompress, squashDuration, Ease.OutQuad)
+                .OnUpdate(() => shape.position = RestPosition(index)));
             sequence.AppendInterval(squashHold);
             // Action: the trampoline snaps open and the shape leaves it in the same frame, so the push flows straight
             // into the flight with no stop at the top. The plate's spring-back (follow-through) runs on its own.
@@ -172,8 +236,8 @@ namespace RoqCase.FitTheShape
             sequence.AppendCallback(() =>
             {
                 launchFrom = shape.position;
-                if (trampoline == null) return;
-                DOTween.Sequence().SetLink(trampoline.gameObject)
+                _occupants[index] = null;
+                DOTween.Sequence().SetLink(trampoline.gameObject).SetTarget(trampoline)
                     .Append(trampoline.DOLift(trampolineLaunchLift, trampolineLaunchDuration, Ease.OutQuad))
                     .Append(trampoline.DOSpringToRest(trampolineLaunchLift));
             });
@@ -201,13 +265,14 @@ namespace RoqCase.FitTheShape
                 // Seated for good: ride along with the drum's wave.
                 shape.SetParent(segment, true);
                 feedback.Play(segment, shape);
+                rows.HoleFilled();
             });
             // Settle: the hole closes over the seated shape.
             sequence.AppendInterval(closeDelay);
             sequence.AppendCallback(() => CloseHole(segment, hole, shape));
         }
 
-        // The cap grows over the seated shape; once it is shut, the shape and the hole under it are switched off.
+        // The cap grows over the seated shape; once it is shut, the shape is gone and the hole under it switched off.
         private void CloseHole(Transform segment, Transform hole, Transform shape)
         {
             var cap = segment.Find("Hole-Cap");
@@ -220,7 +285,7 @@ namespace RoqCase.FitTheShape
             cap.gameObject.SetActive(true);
             cap.DOScale(full, closeDuration).SetEase(Ease.OutBack).SetLink(cap.gameObject).OnComplete(() =>
             {
-                shape.gameObject.SetActive(false);
+                Destroy(shape.gameObject);
                 hole.gameObject.SetActive(false);
             });
         }

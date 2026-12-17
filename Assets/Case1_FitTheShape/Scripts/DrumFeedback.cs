@@ -40,7 +40,6 @@ namespace RoqCase.FitTheShape
 
         private readonly List<Transform> _cubes = new List<Transform>();
         private int _rowCount;
-        private readonly Dictionary<Transform, Vector3> _restPosition = new Dictionary<Transform, Vector3>();
         private readonly Dictionary<Transform, Vector3> _restScale = new Dictionary<Transform, Vector3>();
 
         private void Awake()
@@ -50,9 +49,14 @@ namespace RoqCase.FitTheShape
                 if (IndexOf(segment, ColumnTag) < 0 || IndexOf(segment, RowTag) < 0) continue;
                 _cubes.Add(segment);
                 _rowCount = Mathf.Max(_rowCount, IndexOf(segment, RowTag) + 1);
-                _restPosition[segment] = segment.localPosition;
-                _restScale[segment] = segment.localScale;
             }
+            CaptureRest();
+        }
+
+        // The rest sizes move along the drum when it turns to the next row.
+        public void CaptureRest()
+        {
+            foreach (var cube in _cubes) _restScale[cube] = cube.localScale;
         }
 
         public void Play(Transform segment, Transform shape)
@@ -80,9 +84,8 @@ namespace RoqCase.FitTheShape
 
         private void Pop(Transform cube, float strength, float delay)
         {
-            var rest = _restPosition[cube];
             // Out from the drum axis (local X), so the ring swells instead of the cubes sliding.
-            var outward = new Vector3(0f, rest.y, rest.z).normalized;
+            var outward = cube.localRotation * Vector3.up;
             // Insert at the delay: SetDelay on a Sequence only prepends an interval, and Join ignores it (all start at 0).
             DOTween.Sequence().SetLink(cube.gameObject).SetTarget(cube)
                 .Insert(delay, AdditivePunch(d => cube.localPosition += d, outward * popDistance * strength))

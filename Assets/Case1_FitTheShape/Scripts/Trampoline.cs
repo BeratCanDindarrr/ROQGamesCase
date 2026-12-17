@@ -26,8 +26,8 @@ namespace RoqCase.FitTheShape
         private float _restTopZ;
         private float _lift;
 
-        public float Lift => _lift;
-        public Transform Top => top;
+        // How far the top plate is from rest right now, in world space.
+        public Vector3 TopOffset => top.parent.TransformVector(0f, 0f, _lift);
 
         private void Awake() => _restTopZ = top.localPosition.z;
 
