@@ -6,7 +6,8 @@ using UnityEngine;
 namespace RoqCase.BlockHole
 {
     // A block the player drags. Beats: pick (lift + stretch) → drag (follow, tilt, magnet to its hole)
-    // → release: drop into the matching hole and shatter, or return home.
+    // → release: drop into the matching hole and shatter, settle on the grid cell under it,
+    // or return to its last cell when it cannot rest there.
     public class DraggableBlock : MonoBehaviour
     {
         // The starter block prefabs mark each cell with an "IceExplosion" child.
@@ -45,7 +46,7 @@ namespace RoqCase.BlockHole
         [SerializeField] private float zoomPunch = 0.02f;
         [SerializeField] private float shakeDuration = 0.25f;
 
-        [Header("Return home")]
+        [Header("Settle on the grid / return to the last cell")]
         [SerializeField] private float returnDuration = 0.28f;
         [SerializeField] private float landDuration = 0.1f;
         [SerializeField] private float landPunch = 0.12f;
@@ -58,6 +59,7 @@ namespace RoqCase.BlockHole
 
         private readonly List<Vector3> _cellOffsets = new List<Vector3>();
         private Transform _pivot;
+        // Where the block rests; moves to the new cell each time it is put down.
         private Vector3 _home;
         // From the pivot (bounds centre) to the mean of the cells; non-zero for uneven shapes like the L.
         private Vector3 _cellCentroid;
@@ -77,7 +79,7 @@ namespace RoqCase.BlockHole
 
         public void CollectCells(List<Vector3> into)
         {
-            foreach (var offset in _cellOffsets) into.Add(_pivot.position + offset);
+            foreach (var offset in _cellOffsets) into.Add(_home + offset);
         }
 
         private void Awake()
@@ -129,7 +131,6 @@ namespace RoqCase.BlockHole
             var distance = toHole.magnitude;
             var inRange = distance < snapRadius;
             if (inRange) desired += toHole * (magnetStrength * (1f - distance / snapRadius));
-            targetHole.SetHover(inRange);
 
             var current = _pivot.position;
             var t = 1f - Mathf.Exp(-followSharpness * deltaTime);
@@ -137,6 +138,7 @@ namespace RoqCase.BlockHole
             var wanted = next;
             if (_walls != null) next = _walls.Slide(current, next, _cellOffsets);
             _pivot.position = next;
+            targetHole.SetHover(FallsIntoHole(NearestSlot()));
             PlayDragSounds(wanted, next);
             if (deltaTime <= 0f) return;
 
@@ -167,10 +169,32 @@ namespace RoqCase.BlockHole
 
         public void Release()
         {
-            var overHole = Flat(targetHole.Center - (_pivot.position + _cellCentroid)).magnitude < snapRadius;
-            if (overHole) DropIntoHole();
+            var slot = NearestSlot();
+            if (FallsIntoHole(slot)) DropIntoHole();
+            else if (!OverlapsHole(slot) && _walls.IsFree(slot, _cellOffsets)) SettleAt(slot);
             else ReturnHome();
         }
+
+        // The block always rests on the grid, so whole-cell steps from its last rest stay on it for every shape.
+        private Vector3 NearestSlot()
+        {
+            var moved = _pivot.position - _home;
+            return _home + new Vector3(Mathf.Round(moved.x), 0f, Mathf.Round(moved.z));
+        }
+
+        // Close alone is not enough: the cell right beside the hole is a valid place to put the block down.
+        private bool FallsIntoHole(Vector3 slot) =>
+            OverlapsHole(slot) && Flat(targetHole.Center - (_pivot.position + _cellCentroid)).magnitude < snapRadius;
+
+        private bool OverlapsHole(Vector3 slot)
+        {
+            foreach (var offset in _cellOffsets)
+                foreach (var cell in targetHole.Cells)
+                    if (CellDistance(slot + offset, cell) < 0.5f) return true;
+            return false;
+        }
+
+        private static float CellDistance(Vector3 a, Vector3 b) => Mathf.Max(Mathf.Abs(a.x - b.x), Mathf.Abs(a.z - b.z));
 
         private void DropIntoHole()
         {
@@ -209,6 +233,23 @@ namespace RoqCase.BlockHole
             // The shatter hides the block itself once it bursts.
             shatter.Play(cells, targetHole.Center, _pivot);
             targetHole.Consume();
+        }
+
+        private void SettleAt(Vector3 slot)
+        {
+            targetHole.SetHint(false);
+            targetHole.SetHover(false);
+            _sequence?.Kill();
+            _home = slot;
+
+            _sequence = DOTween.Sequence().SetLink(gameObject)
+                .Append(_pivot.DOMoveX(slot.x, landDuration).SetEase(Ease.OutQuad))
+                .Join(_pivot.DOMoveZ(slot.z, landDuration).SetEase(Ease.OutQuad))
+                .Join(_pivot.DOMoveY(slot.y, landDuration).SetEase(Ease.InQuad))
+                .Join(_pivot.DORotateQuaternion(Quaternion.identity, landDuration))
+                .Join(_pivot.DOScale(Vector3.one, landDuration))
+                .AppendCallback(() => BlockHoleSfx.Instance?.Bump())
+                .Append(_pivot.DOPunchScale(new Vector3(landPunch, -landPunch, landPunch), landPunchDuration, 6, 0.5f));
         }
 
         private void ReturnHome()

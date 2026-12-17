@@ -40,7 +40,7 @@ namespace RoqCase.BlockHole
             return new Vector3(position.x, to.y, position.z);
         }
 
-        private bool IsFree(Vector3 pivot, IReadOnlyList<Vector3> cellOffsets)
+        public bool IsFree(Vector3 pivot, IReadOnlyList<Vector3> cellOffsets)
         {
             var half = Overlap * 0.5f;
             foreach (var offset in cellOffsets)

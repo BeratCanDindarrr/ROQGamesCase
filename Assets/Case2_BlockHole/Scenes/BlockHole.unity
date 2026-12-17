@@ -4787,7 +4787,7 @@ MonoBehaviour:
     x: 0
     y: 0.5
     width: 7
-    height: 7
+    height: 8
 --- !u!4 &1464154374
 Transform:
   m_ObjectHideFlags: 0

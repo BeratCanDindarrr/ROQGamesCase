@@ -10,7 +10,7 @@ namespace RoqCase.BlockHole
         [SerializeField] private Camera viewCamera;
         [SerializeField] private LayerMask blockMask = ~0;
         [Tooltip("Inside of the board frame on the ground plane: x = world x, y = world z.")]
-        [SerializeField] private Rect boardArea = new Rect(0f, 0.5f, 7f, 7f);
+        [SerializeField] private Rect boardArea = new Rect(0f, 0.5f, 7f, 8f);
 
         private DraggableBlock _held;
 
