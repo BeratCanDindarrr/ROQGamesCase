@@ -4924,6 +4924,7 @@ GameObject:
   - component: {fileID: 1106476765}
   - component: {fileID: 1106476764}
   - component: {fileID: 1106476767}
+  - component: {fileID: 1106476768}
   m_Layer: 0
   m_Name: FitTheShape
   m_TagString: Untagged
@@ -5044,6 +5045,39 @@ MonoBehaviour:
   spinDuration: 0.9
   spinStagger: 0.1
   sinkAngle: 90
+--- !u!114 &1106476768
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1106476763}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d3b4ad24c27ca2d4a911acdec3a0a125, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.FitTheShape.FitTheShapeSfx
+  hop: {fileID: 8300000, guid: 84908b471647bbd42968df1a5f634083, type: 3}
+  hopVolume: 0.5
+  boing: {fileID: 8300000, guid: 7dc0efdf4f0467443a76c2890b262c1e, type: 3}
+  boingVolume: 0.55
+  boingStepSemitones: 2
+  park: {fileID: 8300000, guid: cbd3183cf4d58a342bf133886c7c0dab, type: 3}
+  parkVolume: 0.5
+  seat: {fileID: 8300000, guid: 4152a48e738078e4d991fbb1a17eea85, type: 3}
+  seatVolume: 0.85
+  seatComboWindow: 1.2
+  tick: {fileID: 8300000, guid: 0fc059b98a004794cac3488fc8031c35, type: 3}
+  tickVolume: 0.6
+  tickStepSemitones: 1
+  win: {fileID: 8300000, guid: 36cc2ef3a162bb64e9392d0694329c58, type: 3}
+  winVolume: 0.9
+  spinLoop: {fileID: 8300000, guid: 39ed39e9d7de91a4cb9a6b8cd711ff2f, type: 3}
+  spinVolume: 0.5
+  spinHold: 1.5
+  spinFade: 2.5
+  pitchJitter: 0.05
+  voices: 10
 --- !u!1 &1115312849
 GameObject:
   m_ObjectHideFlags: 0
@@ -6119,6 +6153,7 @@ GameObject:
   - component: {fileID: 1297003750}
   - component: {fileID: 1297003749}
   - component: {fileID: 1297003748}
+  - component: {fileID: 1297003751}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -6236,6 +6271,14 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!81 &1297003751
+AudioListener:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1297003747}
+  m_Enabled: 1
 --- !u!1001 &1314079910
 PrefabInstance:
   m_ObjectHideFlags: 0

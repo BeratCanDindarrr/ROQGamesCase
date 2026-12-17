@@ -119,6 +119,7 @@ namespace RoqCase.FitTheShape
             _occupants[free] = shape;
             var rest = queue.Take(shape);
             shape.GetComponent<Collider>().enabled = false;
+            FitTheShapeSfx.Instance?.Hop();
             Hop(shape, free, rest);
         }
 
@@ -170,6 +171,7 @@ namespace RoqCase.FitTheShape
         private void Settle(Transform shape, int index)
         {
             _waiting.Add(shape);
+            FitTheShapeSfx.Instance?.Park();
             var trampoline = _trampolines[index];
             var rest = shape.localScale;
             DOTween.Kill(trampoline);
@@ -194,7 +196,8 @@ namespace RoqCase.FitTheShape
                 if (hole == null) continue;
                 _waiting.Remove(shape);
                 var index = i;
-                DOVirtual.DelayedCall(launched * waitingStagger, () => Launch(shape, index, hole), false).SetLink(shape.gameObject);
+                var order = launched;
+                DOVirtual.DelayedCall(order * waitingStagger, () => Launch(shape, index, hole, order), false).SetLink(shape.gameObject);
                 launched++;
             }
         }
@@ -202,7 +205,8 @@ namespace RoqCase.FitTheShape
         private Vector3 RestPosition(int index) =>
             _trampolines[index].transform.position + restOffset + _trampolines[index].TopOffset;
 
-        private void Launch(Transform shape, int index, Transform hole)
+        // order: how many waiting shapes jumped right before this one.
+        private void Launch(Transform shape, int index, Transform hole, int order = 0)
         {
             var trampoline = _trampolines[index];
             // Finish a landing wobble that is still running, so the jump starts from the true size.
@@ -237,6 +241,7 @@ namespace RoqCase.FitTheShape
             {
                 launchFrom = shape.position;
                 _occupants[index] = null;
+                FitTheShapeSfx.Instance?.Boing(order);
                 DOTween.Sequence().SetLink(trampoline.gameObject).SetTarget(trampoline)
                     .Append(trampoline.DOLift(trampolineLaunchLift, trampolineLaunchDuration, Ease.OutQuad))
                     .Append(trampoline.DOSpringToRest(trampolineLaunchLift));
@@ -265,6 +270,7 @@ namespace RoqCase.FitTheShape
                 // Seated for good: ride along with the drum's wave.
                 shape.SetParent(segment, true);
                 feedback.Play(segment, shape);
+                FitTheShapeSfx.Instance?.Seat();
                 rows.HoleFilled();
             });
             // Settle: the hole closes over the seated shape.
