@@ -80,15 +80,22 @@ namespace RoqCase.FitTheShape
 
         private void Pop(Transform cube, float strength, float delay)
         {
-            cube.DOKill(true);
-            cube.localPosition = _restPosition[cube];
-            cube.localScale = _restScale[cube];
+            var rest = _restPosition[cube];
             // Out from the drum axis (local X), so the ring swells instead of the cubes sliding.
-            var outward = new Vector3(0f, cube.localPosition.y, cube.localPosition.z).normalized;
+            var outward = new Vector3(0f, rest.y, rest.z).normalized;
             // Insert at the delay: SetDelay on a Sequence only prepends an interval, and Join ignores it (all start at 0).
             DOTween.Sequence().SetLink(cube.gameObject).SetTarget(cube)
-                .Insert(delay, cube.DOPunchPosition(outward * popDistance * strength, popDuration, 1, popElasticity))
-                .Insert(delay, cube.DOPunchScale(FaceOnly(_restScale[cube]) * popScale * strength, popDuration, 1, popElasticity));
+                .Insert(delay, AdditivePunch(d => cube.localPosition += d, outward * popDistance * strength))
+                .Insert(delay, AdditivePunch(d => cube.localScale += d, FaceOnly(_restScale[cube]) * popScale * strength));
+        }
+
+        // Applies the punch as deltas so waves from shapes seated close together stack on a cube instead of
+        // killing each other; each punch ends back at zero, so the cube settles at rest once all waves pass.
+        private Tween AdditivePunch(System.Action<Vector3> applyDelta, Vector3 punch)
+        {
+            var current = Vector3.zero;
+            return DOTween.Punch(() => current, v => { applyDelta(v - current); current = v; },
+                punch, popDuration, 1, popElasticity);
         }
 
         // The cube's pivot sits on the drum axis: growing its height would shove the face at the camera, where it
