@@ -67,12 +67,21 @@ namespace RoqCase.Stickerdom
 
         [Header("Lay down (the peel in reverse: folds over, then rolls down from the top-left)")]
         [Tooltip("Time for the curled half to fold over before rolling down (mirror of the corner lift).")]
-        [SerializeField] private float layFoldDuration = 0.18f;
-        [SerializeField] private float layDuration = 0.7f;
+        [SerializeField] private float layFoldDuration = 0.36f;
+        [SerializeField] private float layDuration = 1.4f;
         [Tooltip("How long before the flight ends the lay-down starts, so the glide flows into sticking.")]
         [SerializeField] private float layOverlap = 0.3f;
         [Tooltip("Mirror of the peel ease: fast start, gentle finish.")]
         [SerializeField] private Ease layEase = Ease.OutSine;
+        [Tooltip("Time for the drop shadow to tuck in under the sticker as it lays down.")]
+        [SerializeField] private float layShadowDuration = 0.36f;
+        [SerializeField] private Ease layShadowEase = Ease.OutQuad;
+        [Tooltip("Time for the slot's grey silhouette to fade as the sticker lays down, so the part not yet covered doesn't read as a dark shadow.")]
+        [SerializeField] private float ghostFadeDuration = 0.4f;
+        [Tooltip("When (seconds into the lay-down) the dark band the curl's edge casts on the sticker's front starts to fade.")]
+        [SerializeField] private float lipShadowFadeDelay = 0.8f;
+        [Tooltip("How long that band takes to fade once it starts.")]
+        [SerializeField] private float lipShadowFadeDuration = 0.4f;
         [Tooltip("Part of the lay-down at which the sparkles fire (it reads as stuck before the ease finishes).")]
         [SerializeField, Range(0f, 1f)] private float sparkleAt = 0.6f;
 
@@ -218,8 +227,13 @@ namespace RoqCase.Stickerdom
                 .SetEase(Ease.OutSine));
             attach.Join(DOTween.To(() => _peel.TipAngle, v => _peel.TipAngle = v, 0f, layFoldDuration).SetEase(Ease.OutQuad));
             attach.Join(DOTween.To(() => _peel.Progress, v => _peel.Progress = v, 0f, layDuration).SetEase(layEase));
-            attach.Join(DOTween.To(() => _peel.ShadowOffset, v => _peel.ShadowOffset = v, seatedShadowOffset, layDuration)
+            // The flat half is already on the surface here: the shadow tucks in with the fold, not the slow roll-down.
+            attach.Join(DOTween.To(() => _peel.ShadowOffset, v => _peel.ShadowOffset = v, seatedShadowOffset, layShadowDuration)
+                .SetEase(layShadowEase));
+            attach.Insert(lipShadowFadeDelay, DOTween.To(() => _peel.LipShadowScale, v => _peel.LipShadowScale = v, 0f, lipShadowFadeDuration)
                 .SetEase(Ease.OutQuad));
+            var ghost = target.GetComponent<SpriteRenderer>();
+            if (ghost != null) attach.Join(ghost.DOFade(0f, ghostFadeDuration).SetEase(Ease.OutQuad));
             // The ease's long tail is barely visible: sparkle when it reads as down, not when the tween ends.
             attach.InsertCallback(layDuration * sparkleAt, () =>
             {

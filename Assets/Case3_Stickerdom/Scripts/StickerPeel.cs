@@ -37,6 +37,8 @@ namespace RoqCase.Stickerdom
         // the peel direction) and how far it bends (deg, either way).
         public float TipStart { get => _tipStart; set { _tipStart = value; _dirty = true; } }
         public float TipAngle { get => _tipAngle; set { _tipAngle = value; _dirty = true; } }
+        // Multiplier on the flap edge's shadow over the flat part (faded out while laying down).
+        public float LipShadowScale { get => _lipShadowScale; set { _lipShadowScale = value; _dirty = true; } }
         // World-space offset of the drop shadow from the sticker.
         public Vector2 ShadowOffset { get; set; }
         public MeshRenderer Renderer { get; private set; }
@@ -46,10 +48,14 @@ namespace RoqCase.Stickerdom
         private Vector3[] _rest;
         private Vector3[] _bent;
         private Color[] _colors;
+        private float[] _edgeS;
+        private Vector2[] _outline; // the sprite's tight mesh
+        private ushort[] _outlineTris;
         private Vector2 _peelDir = Vector2.up;
         private float _sMin, _sMax;
         private float _tipStart = 1f, _tipAngle;
         private float _progress, _liftAngle;
+        private float _lipShadowScale = 1f;
         private bool _dirty = true;
         private Material _frontMat, _shadowMat;
         private Transform _shadow;
@@ -66,6 +72,9 @@ namespace RoqCase.Stickerdom
             _shadowMat.SetColor("_Tint", shadowColor);
             _shadowMat.SetFloat("_Fill", 1f);
             _shadowMat.SetFloat("_ZWrite", 0f);
+            _shadowMat.SetFloat("_StencilRef", 1f);
+            _shadowMat.SetFloat("_StencilComp", (float)UnityEngine.Rendering.CompareFunction.NotEqual);
+            _shadowMat.SetFloat("_StencilOp", (float)UnityEngine.Rendering.StencilOp.Replace);
             _shadow = ShadowRenderer.transform;
             ShadowOffset = restShadowOffset;
 
@@ -101,6 +110,7 @@ namespace RoqCase.Stickerdom
                 _sMin = Mathf.Min(_sMin, s);
                 _sMax = Mathf.Max(_sMax, s);
             }
+            FindVisibleEdge();
             _dirty = true;
         }
 
@@ -120,9 +130,6 @@ namespace RoqCase.Stickerdom
             var alpha = _liftAngle * Mathf.Deg2Rad;
             var arc = curlRadius * Mathf.Abs(alpha);
             var flapLength = Mathf.Max(line - _sMin - arc, 0.001f);
-            // The flap's free edge: once folded past 90 deg it shades the surface just beyond it.
-            Fold(line, line - _sMin, alpha, out var lipS, out _, out _);
-            var lipWeight = Mathf.Clamp01((Mathf.Abs(alpha) - Mathf.PI * 0.5f) / (Mathf.PI * 0.5f));
             var tipLine = Mathf.Lerp(_sMin, _sMax, _tipStart);
             var tipAlpha = _tipAngle * Mathf.Deg2Rad;
 
@@ -133,8 +140,7 @@ namespace RoqCase.Stickerdom
                 var u = line - s; // distance already peeled past this vertex
                 if (u <= 0f || alpha == 0f)
                 {
-                    var past = s - lipS;
-                    var lip = past > 0f && past < lipShadowWidth ? lipShadow * lipWeight * (1f - past / lipShadowWidth) : 0f;
+                    var lip = LipShade(s, line, _edgeS[i], alpha);
                     var w = s - tipLine; // how far past the tip bend line, on the unpeeled side
                     if (w > 0f && tipAlpha != 0f)
                     {
@@ -164,6 +170,39 @@ namespace RoqCase.Stickerdom
             _mesh.vertices = _bent;
             _mesh.colors = _colors;
             _mesh.RecalculateBounds();
+        }
+
+        // Shadow on the flat part at s from the flap's free edge, which rested at edgeS. It weakens with the
+        // edge's own angle, so it is gone by the time the paper has rolled flat.
+        private float LipShade(float s, float line, float edgeS, float alpha)
+        {
+            if (line <= edgeS) return 0f;
+            Fold(line, line - edgeS, alpha, out var lipS, out _, out var angle);
+            var weight = Mathf.Clamp01((Mathf.Abs(angle) - Mathf.PI * 0.5f) / (Mathf.PI * 0.5f));
+            var past = Mathf.Max(s - lipS, 0f); // under the flap stays dark, so no gap opens at its edge
+            return lipShadow * _lipShadowScale * weight * Mathf.Clamp01(1f - past / Mathf.Max(lipShadowWidth, 0.001f));
+        }
+
+        // For every grid vertex: where the visible outline (not the sprite's transparent corner) starts along
+        // the peel direction, on the line through that vertex.
+        private void FindVisibleEdge()
+        {
+            var side = new Vector2(-_peelDir.y, _peelDir.x);
+            for (var i = 0; i < _rest.Length; i++)
+            {
+                var t = Vector2.Dot(_rest[i], side);
+                var edge = float.MaxValue;
+                for (var k = 0; k < _outlineTris.Length; k++)
+                {
+                    var a = _outline[_outlineTris[k]];
+                    var b = _outline[_outlineTris[k % 3 == 2 ? k - 2 : k + 1]];
+                    var ta = Vector2.Dot(a, side);
+                    var tb = Vector2.Dot(b, side);
+                    if (t < Mathf.Min(ta, tb) || t > Mathf.Max(ta, tb)) continue;
+                    edge = Mathf.Min(edge, Vector2.Dot(Vector2.Lerp(a, b, Mathf.InverseLerp(ta, tb, t)), _peelDir));
+                }
+                _edgeS[i] = edge;
+            }
         }
 
         // Where a point peeled u past the fold line ends up: rolled around the cylinder, then straight at alpha.
@@ -199,6 +238,9 @@ namespace RoqCase.Stickerdom
             _rest = new Vector3[count];
             _bent = new Vector3[count];
             _colors = new Color[count];
+            _edgeS = new float[count];
+            _outline = sprite.vertices;
+            _outlineTris = sprite.triangles;
             var uvs = new Vector2[count];
 
             for (var y = 0; y <= n; y++)

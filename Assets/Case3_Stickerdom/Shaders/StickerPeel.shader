@@ -10,6 +10,10 @@ Shader "RoqCase/StickerPeel"
         _BackColor ("Back (paper) Colour", Color) = (0.9,0.88,0.81,1)
         _Fill ("Fill With Tint", Range(0,1)) = 0
         [Enum(Off,0,On,1)] _ZWrite ("ZWrite", Float) = 1
+        // The shadow sets these so a fold lying over the flat part shades each pixel once, not twice as dark.
+        [IntRange] _StencilRef ("Stencil Ref", Range(0,255)) = 0
+        [Enum(UnityEngine.Rendering.CompareFunction)] _StencilComp ("Stencil Comp", Float) = 8
+        [Enum(UnityEngine.Rendering.StencilOp)] _StencilOp ("Stencil Op", Float) = 0
     }
     SubShader
     {
@@ -18,6 +22,7 @@ Shader "RoqCase/StickerPeel"
         Lighting Off
         ZWrite [_ZWrite]
         Blend SrcAlpha OneMinusSrcAlpha
+        Stencil { Ref [_StencilRef] Comp [_StencilComp] Pass [_StencilOp] }
 
         Pass
         {

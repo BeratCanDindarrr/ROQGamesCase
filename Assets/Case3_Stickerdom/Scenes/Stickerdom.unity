@@ -1068,8 +1068,6 @@ MonoBehaviour:
   peelEase: 8
   liftAngle: 180
   cornerLiftDuration: 0.09
-  tugShake: 2.5
-  tugDuration: 0.05
   yankDuration: 0.12
   yankScale: 1.18
   liftShadowOffset: {x: 0.35, y: -0.45}
@@ -1087,8 +1085,9 @@ MonoBehaviour:
   curlSwing: 0
   flapAtArrival: 0.4
   swayAngle: 0
-  layFoldDuration: 0.18
-  layDuration: 0.7
+  layFoldDuration: 0.36
+  layDuration: 1.4
+  layOverlap: 0.3
   layEase: 4
   sparkleAt: 0.6
   seatFit: 1.02
@@ -1389,8 +1388,6 @@ MonoBehaviour:
   peelEase: 8
   liftAngle: 180
   cornerLiftDuration: 0.09
-  tugShake: 2.5
-  tugDuration: 0.05
   yankDuration: 0.12
   yankScale: 1.18
   liftShadowOffset: {x: 0.35, y: -0.45}
@@ -1408,8 +1405,9 @@ MonoBehaviour:
   curlSwing: 0
   flapAtArrival: 0.4
   swayAngle: 0
-  layFoldDuration: 0.18
-  layDuration: 0.7
+  layFoldDuration: 0.36
+  layDuration: 1.4
+  layOverlap: 0.3
   layEase: 4
   sparkleAt: 0.6
   seatFit: 1.02
@@ -1717,8 +1715,6 @@ MonoBehaviour:
   peelEase: 8
   liftAngle: 180
   cornerLiftDuration: 0.09
-  tugShake: 2.5
-  tugDuration: 0.05
   yankDuration: 0.12
   yankScale: 1.18
   liftShadowOffset: {x: 0.35, y: -0.45}
@@ -1736,8 +1732,9 @@ MonoBehaviour:
   curlSwing: 0
   flapAtArrival: 0.4
   swayAngle: 0
-  layFoldDuration: 0.18
-  layDuration: 0.7
+  layFoldDuration: 0.36
+  layDuration: 1.4
+  layOverlap: 0.3
   layEase: 4
   sparkleAt: 0.6
   seatFit: 1.02
