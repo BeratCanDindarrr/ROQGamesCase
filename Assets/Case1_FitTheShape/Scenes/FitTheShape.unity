@@ -5063,6 +5063,8 @@ MonoBehaviour:
   hoverHeight: 1.1
   hoverHold: 0.06
   hoverScale: 1.12
+  trailPrefab: {fileID: 7489762233428090114, guid: d6cbfad22f2a16e458b667f4a17042c6, type: 3}
+  trailScale: 1
   slideDuration: 0.13
   slideEase: 8
   seatScale: 0.87

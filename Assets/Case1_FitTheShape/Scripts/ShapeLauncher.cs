@@ -75,6 +75,12 @@ namespace RoqCase.FitTheShape
         [Tooltip("Size while hovering, relative to the seated size: the camera looks almost straight down the hole, so the slide-in reads by shrinking into it.")]
         [SerializeField] private float hoverScale = 1.12f;
 
+        [Header("Trail (travel)")]
+        [Tooltip("Drops fading ghosts along the way; it gets the shape's own mesh and colour.")]
+        [SerializeField] private ParticleSystem trailPrefab;
+        [Tooltip("Ghost size relative to the shape at rest.")]
+        [SerializeField] private float trailScale = 1f;
+
         [Header("Slide in (impact)")]
         [SerializeField] private float slideDuration = 0.13f;
         [SerializeField] private Ease slideEase = Ease.InCubic;
@@ -125,6 +131,7 @@ namespace RoqCase.FitTheShape
             var rest = queue.Take(shape);
             shape.GetComponent<Collider>().enabled = false;
             FitTheShapeSfx.Instance?.Hop();
+            AddTrail(shape, rest);
             if (hole == null)
             {
                 Hop(shape, free, rest);
@@ -133,6 +140,19 @@ namespace RoqCase.FitTheShape
             shape.SetParent(transform, true);
             foreach (Transform child in shape) child.gameObject.SetActive(true);
             Launch(shape, NoTrampoline, hole, 0, rest);
+        }
+
+        // Travel: the trail emits per distance moved, so it runs through the hop and the flight and rests while the
+        // shape waits on a trampoline.
+        private void AddTrail(Transform shape, Vector3 rest)
+        {
+            var trail = Instantiate(trailPrefab, shape);
+            trail.GetComponent<ParticleSystemRenderer>().mesh = shape.GetComponent<MeshFilter>().sharedMesh;
+            var main = trail.main;
+            main.startColor = shape.GetComponent<Renderer>().sharedMaterial.color;
+            main.startSizeXMultiplier = rest.x * trailScale;
+            main.startSizeYMultiplier = rest.y * trailScale;
+            main.startSizeZMultiplier = rest.z * trailScale;
         }
 
         // Anticipation: a quick crouch. Action: a half front flip. The shapes look the same from both sides, so each one
@@ -297,7 +317,8 @@ namespace RoqCase.FitTheShape
             sequence.Join(hole.DOLocalMoveY(holeSunkY, slideDuration).SetEase(slideEase).SetLink(hole.gameObject));
             sequence.AppendCallback(() =>
             {
-                // Seated for good: ride along with the drum's wave.
+                // Seated for good: ride along with the drum's wave, leaving no more trail.
+                shape.GetComponentInChildren<ParticleSystem>().Stop();
                 shape.SetParent(segment, true);
                 feedback.Play(segment, shape);
                 FitTheShapeSfx.Instance?.Seat();
