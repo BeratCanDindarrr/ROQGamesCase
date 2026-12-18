@@ -71,6 +71,14 @@ namespace RoqCase.Stickerdom
         [SerializeField, Range(0f, 1f)] private float flapAtArrival = 0.4f;
         [Tooltip("The whole sticker sways around the held corner (deg).")]
         [SerializeField] private float swayAngle = 0f;
+        [Tooltip("Leans into the direction of travel at the top of the arc (deg), level again on arrival.")]
+        [SerializeField] private float bankAngle = 9f;
+
+        [Header("Page (reacts when the sticker lets go)")]
+        [SerializeField] private Transform page;
+        [Tooltip("Paper rebound as the last corner releases (fraction of the page's scale).")]
+        [SerializeField] private float pageRecoil = 0.008f;
+        [SerializeField] private float pageRecoilDuration = 0.18f;
 
         [Header("Lay down (the peel in reverse: folds over, then rolls down from the leading edge)")]
         [Tooltip("Time for the curled half to fold over before rolling down (mirror of the corner lift).")]
@@ -92,10 +100,10 @@ namespace RoqCase.Stickerdom
         [Tooltip("Part of the lay-down at which the shine starts (it reads as stuck before the ease finishes).")]
         [SerializeField, Range(0f, 1f)] private float sparkleAt = 0.6f;
 
-        [Header("Shine (a light band crosses the seated sticker, then the sparkles)")]
+        [Header("Shine (a light band crosses the seated sticker; follow-through after the impact)")]
         [SerializeField] private float shineDuration = 0.7f;
         [SerializeField] private Ease shineEase = Ease.InOutSine;
-        [Tooltip("Seconds from the start of the shine to the sparkles.")]
+        [Tooltip("Seconds from the start of the shine to the impact (sparkles, card, counter). 0 = the reward lands with the sticker.")]
         [SerializeField] private float sparkleDelay = 0.6f;
 
         [Header("Stuck")]
@@ -110,12 +118,25 @@ namespace RoqCase.Stickerdom
         [Tooltip("The starter effects are authored for ~1-unit objects; stickers are ~4 units.")]
         [SerializeField] private float vfxScale = 3f;
 
-        [Header("Card (reacts with the sparkles)")]
+        [Header("Card (pushed back on touch-down, pops with the sparkles)")]
         [SerializeField] private Transform card;
+        [Tooltip("Anticipation: the card sinks to this scale when the sticker touches it and holds there until it is stuck.")]
+        [SerializeField] private float cardPressScale = 0.95f;
+        [SerializeField] private float cardPressDuration = 0.12f;
+        [Tooltip("Impact: once stuck the card springs up to this scale, then settles at 1.")]
+        [SerializeField] private float cardPopScale = 1.1f;
+        [SerializeField] private float cardPunchDuration = 0.5f;
+
+        [Header("Counter (pops and turns to the filled colour)")]
         [SerializeField] private TMP_Text counter;
+        [SerializeField] private SpriteRenderer counterBadge;
         [SerializeField] private string filledCount = "1/1";
-        [SerializeField] private float cardPunch = 0.08f;
-        [SerializeField] private float cardPunchDuration = 0.3f;
+        [SerializeField] private float counterPunch = 0.28f;
+        [SerializeField] private float counterPunchDuration = 0.22f;
+        [SerializeField] private Color filledBadgeColor = new Color(0.18f, 0.62f, 0.36f, 1f);
+
+        [Tooltip("Told when this card is filled; plays the finale once every card is.")]
+        [SerializeField] private StickerFinale finale;
 
         private StickerPeel _peel;
         private Vector2 _peelDir;
@@ -123,6 +144,8 @@ namespace RoqCase.Stickerdom
         private Sequence _sequence;
         private bool _laying;
         private bool _started;
+        private Vector3 _cardRest;
+        private Tween _cardTween;
 
         private void Awake()
         {
@@ -169,6 +192,7 @@ namespace RoqCase.Stickerdom
             {
                 _peel.Renderer.sortingOrder = airborneSortingOrder;
                 _peel.ShadowRenderer.sortingOrder = airborneSortingOrder - 1;
+                ReleasePage();
             });
             if (target == null) return;
             _laying = false;
@@ -211,7 +235,8 @@ namespace RoqCase.Stickerdom
                     var center = a * a * start + 2f * a * e * control + e * e * end;
                     // Lifted towards the camera mid-air, back down to the slot size on arrival.
                     transform.localScale = Vector3.LerpUnclamped(fromScale, toScale, e) * (1f + (yankScale - 1f) * Mathf.Sin(Mathf.PI * e));
-                    transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(startZ, endZ, e));
+                    var baseZ = Mathf.Lerp(startZ, endZ, e) - bankAngle * Mathf.Sign(end.x - start.x) * Mathf.Sin(Mathf.PI * e);
+                    transform.rotation = Quaternion.Euler(0f, 0f, baseZ);
                     transform.position = center;
 
                     // Free end: the open leading half swings like hanging paper until it touches down.
@@ -229,7 +254,7 @@ namespace RoqCase.Stickerdom
                     _peel.TipAngle = flapAngle * strength * swing;
 
                     // Sway around the held corner, a quarter swing behind the free end.
-                    var rotation = Quaternion.Euler(0f, 0f, Mathf.Lerp(startZ, endZ, e) + swayAngle * strength * Mathf.Sin(phase - Mathf.PI * 0.5f));
+                    var rotation = Quaternion.Euler(0f, 0f, baseZ + swayAngle * strength * Mathf.Sin(phase - Mathf.PI * 0.5f));
                     var corner = Vector3.Scale(heldCorner, transform.localScale);
                     transform.position = center + transform.rotation * corner - rotation * corner;
                     transform.rotation = rotation;
@@ -255,6 +280,7 @@ namespace RoqCase.Stickerdom
         {
             var attach = DOTween.Sequence();
             attach.AppendCallback(() => _laying = true);
+            attach.InsertCallback(Mathf.Min(layOverlap, flightDuration), PressCard); // the flight has just put it on the card
             // Fold over and roll down in one motion; the flight still carries it onto the slot meanwhile.
             attach.Append(DOTween.To(() => _peel.LiftAngle, v => _peel.LiftAngle = v, liftAngle, layFoldDuration)
                 .SetEase(Ease.OutSine));
@@ -269,23 +295,64 @@ namespace RoqCase.Stickerdom
             if (ghost != null) attach.Join(ghost.DOFade(0f, ghostFadeDuration).SetEase(Ease.OutQuad));
             // The ease's long tail is barely visible: shine when it reads as down, not when the tween ends.
             var shineAt = layDuration * sparkleAt;
-            attach.Insert(shineAt, DOTween.To(() => _peel.ShineProgress, v => _peel.ShineProgress = v, 1f, shineDuration).SetEase(shineEase));
-            attach.InsertCallback(shineAt + sparkleDelay, () =>
-            {
-                SpawnVfx(attachBurst, target.position);
-                SpawnVfx(sparklePop, target.position);
-                FillCard();
-            });
+            attach.Insert(shineAt, PlayShine());
+            attach.InsertCallback(shineAt + sparkleDelay, FillCard);
             attach.AppendCallback(OnStuck);
             return attach;
         }
 
+        // Follow-through on the page: the paper springs back where the last corner let go.
+        private void ReleasePage()
+        {
+            if (page != null) page.DOPunchScale(-Vector3.one * pageRecoil, pageRecoilDuration, 1, 0f).SetLink(page.gameObject);
+        }
+
+        // Light band across the seated sticker; the finale replays it.
+        public Tween PlayShine() =>
+            DOTween.To(() => _peel.ShineProgress, v => _peel.ShineProgress = v, 1f, shineDuration).From(0f).SetEase(shineEase).SetLink(gameObject);
+
         private void FillCard()
         {
-            if (counter != null) counter.text = filledCount;
+            PopCounter();
+            if (card == null)
+            {
+                Celebrate();
+                return;
+            }
+            _cardTween?.Kill();
+            // The burst waits for the card to land back at rest: it marks the card as complete, not the slap.
+            _cardTween = DOTween.Sequence().SetLink(card.gameObject)
+                .Append(card.DOScale(_cardRest * cardPopScale, cardPunchDuration * 0.45f).SetEase(Ease.InOutSine)) // soft swell, not a snap
+                .Append(card.DOScale(_cardRest, cardPunchDuration * 0.55f).SetEase(Ease.InOutSine))
+                .AppendCallback(Celebrate);
+        }
+
+        private void Celebrate()
+        {
+            SpawnVfx(attachBurst, target.position);
+            SpawnVfx(sparklePop, target.position);
+            if (finale != null) finale.Filled(this);
+        }
+
+        private void PressCard()
+        {
             if (card == null) return;
-            transform.SetParent(card, true); // the stuck sticker bounces with its card
-            card.DOPunchScale(Vector3.one * cardPunch, cardPunchDuration, 1, 0f).SetLink(card.gameObject);
+            _cardRest = card.localScale;
+            transform.SetParent(card, true); // from here the sticker moves with its card
+            _cardTween = card.DOScale(_cardRest * cardPressScale, cardPressDuration).SetEase(Ease.OutQuad).SetLink(card.gameObject);
+        }
+
+        private void PopCounter()
+        {
+            if (counter != null)
+            {
+                counter.text = filledCount;
+                counter.transform.DOPunchScale(counter.transform.localScale * counterPunch, counterPunchDuration, 1, 0f).SetLink(counter.gameObject);
+            }
+            if (counterBadge == null) return;
+            var badge = counterBadge.transform;
+            badge.DOPunchScale(badge.localScale * counterPunch, counterPunchDuration, 1, 0f).SetLink(counterBadge.gameObject);
+            counterBadge.DOColor(filledBadgeColor, counterPunchDuration).SetLink(counterBadge.gameObject);
         }
 
         private void OnStuck()
