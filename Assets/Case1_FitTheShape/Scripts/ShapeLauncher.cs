@@ -5,12 +5,13 @@ using UnityEngine.InputSystem;
 
 namespace RoqCase.FitTheShape
 {
-    // Tap a front shape of the queue: it hops onto a free trampoline with a half front flip. If the drum's front row
-    // has a hole for it, the landing flows straight into the jump: it flies to the hole spinning into line, stops right
-    // above it, slides straight in like a snug fit, then the hole closes. If not, it waits there until the drum turns
-    // to a row it fits.
+    // Tap a front shape of the queue. If the drum's front row has a hole for it, it jumps straight from the queue: it
+    // flies to the hole spinning into line, stops right above it, slides straight in like a snug fit, then the hole
+    // closes. If not, it hops onto a free trampoline with a half front flip and waits there until the drum turns to a
+    // row it fits; the trampoline then throws it the same way.
     public class ShapeLauncher : MonoBehaviour
     {
+        private const int NoTrampoline = -1;
         private const string StarMesh = "Star";
         private const float StarTwist = 36f;
         // Height of a five-pointed star over its outer radius: 1 + cos 36°.
@@ -114,13 +115,23 @@ namespace RoqCase.FitTheShape
 
         public void Tap(Transform shape)
         {
-            var free = System.Array.FindIndex(_occupants, o => o == null);
-            if (free < 0 || !queue.IsFront(shape)) return;
-            _occupants[free] = shape;
+            if (!queue.IsFront(shape)) return;
+            var hole = rows.TakeHole(shape);
+            var free = hole != null ? NoTrampoline : System.Array.FindIndex(_occupants, o => o == null);
+            if (hole == null && free < 0) return;
+            if (free >= 0) _occupants[free] = shape;
             var rest = queue.Take(shape);
             shape.GetComponent<Collider>().enabled = false;
             FitTheShapeSfx.Instance?.Hop();
-            Hop(shape, free, rest);
+            if (hole == null)
+            {
+                Hop(shape, free, rest);
+                return;
+            }
+            shape.SetParent(transform, true);
+            shape.localScale = rest;
+            foreach (Transform child in shape) child.gameObject.SetActive(true);
+            Launch(shape, NoTrampoline, hole);
         }
 
         // Anticipation: a quick crouch. Action: a half front flip. The shapes look the same from both sides, so each one
@@ -205,18 +216,19 @@ namespace RoqCase.FitTheShape
         private Vector3 RestPosition(int index) =>
             _trampolines[index].transform.position + restOffset + _trampolines[index].TopOffset;
 
+        // index: the trampoline that throws it, or NoTrampoline when it jumps from where it stands in the queue.
         // order: how many waiting shapes jumped right before this one.
         private void Launch(Transform shape, int index, Transform hole, int order = 0)
         {
-            var trampoline = _trampolines[index];
+            var trampoline = index == NoTrampoline ? null : _trampolines[index];
             // Finish a landing wobble that is still running, so the jump starts from the true size.
             shape.DOKill(true);
-            DOTween.Kill(trampoline);
+            if (trampoline != null) DOTween.Kill(trampoline);
 
             var segment = hole.parent;
             var normal = segment.up;
             var rest = shape.localScale;
-            var start = RestPosition(index);
+            var start = trampoline != null ? RestPosition(index) : shape.position;
             var startRot = shape.rotation;
             var seatRot = hole.rotation;
             var sunkHole = new Vector3(hole.localPosition.x, holeSunkY, hole.localPosition.z);
@@ -231,8 +243,9 @@ namespace RoqCase.FitTheShape
             var hovering = fit * hoverScale;
             // Anticipation: a jelly crouch, riding the trampoline's top plate down, held a beat.
             sequence.Append(shape.DOScale(squashed, squashDuration).SetEase(Ease.OutQuad));
-            sequence.Join(trampoline.DOLift(-trampolineCompress, squashDuration, Ease.OutQuad)
-                .OnUpdate(() => shape.position = RestPosition(index)));
+            if (trampoline != null)
+                sequence.Join(trampoline.DOLift(-trampolineCompress, squashDuration, Ease.OutQuad)
+                    .OnUpdate(() => shape.position = RestPosition(index)));
             sequence.AppendInterval(squashHold);
             // Action: the trampoline snaps open and the shape leaves it in the same frame, so the push flows straight
             // into the flight with no stop at the top. The plate's spring-back (follow-through) runs on its own.
@@ -240,6 +253,7 @@ namespace RoqCase.FitTheShape
             sequence.AppendCallback(() =>
             {
                 launchFrom = shape.position;
+                if (trampoline == null) return;
                 _occupants[index] = null;
                 FitTheShapeSfx.Instance?.Boing(order);
                 DOTween.Sequence().SetLink(trampoline.gameObject).SetTarget(trampoline)
