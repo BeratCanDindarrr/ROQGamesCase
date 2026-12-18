@@ -4,8 +4,9 @@ using UnityEngine;
 
 namespace RoqCase.Buca
 {
-    // The green blocks. They stand still until the puck hits, then fly apart with real physics;
-    // any that tumble back over the open hole fall into it.
+    // The green blocks, lined up along the puck's way. Each one the puck touches is kicked aside with real physics and
+    // changes colour, and passes that mark on to every block it knocks into; once the hole is open, any that tumble
+    // over it fall in.
     public class BlockCluster : MonoBehaviour
     {
         private const float DestroyBelow = -5f;
@@ -13,22 +14,12 @@ namespace RoqCase.Buca
 
         [SerializeField] private Collider floor;
 
-        [Header("Scatter (impact)")]
-        [Tooltip("Sideways launch speed; blocks near the impact get the most.")]
-        [SerializeField] private Vector2 outwardSpeed = new Vector2(6f, 11f);
-        [SerializeField] private Vector2 upwardSpeed = new Vector2(7f, 12f);
-        [Tooltip("0 = straight away from the middle of the cluster, 1 = straight along the puck's direction.")]
-        [SerializeField, Range(0f, 1f)] private float alongPuck = 0.25f;
-        [Tooltip("Distance from the impact at which a block only gets the weakest push.")]
-        [SerializeField] private float falloffDistance = 3.5f;
+        [Header("Knocked about")]
         [SerializeField] private float spin = 14f;
         [Tooltip("On top of normal gravity, so the blocks feel heavy instead of floating.")]
         [SerializeField] private float extraGravity = 14f;
 
-        [Tooltip("No collisions for this long after the hit: packed this tight they would jam against each other and the wall.")]
-        [SerializeField] private float launchGrace = 0.16f;
-
-        [Header("Shoved by the puck afterwards")]
+        [Header("Shoved by the puck (impact)")]
         [SerializeField] private float blockRadius = 0.35f;
         [SerializeField] private float shoveMinSpeed = 3f;
         [SerializeField] private float shoveLift = 4f;
@@ -62,55 +53,72 @@ namespace RoqCase.Buca
 
         private readonly List<Rigidbody> _blocks = new List<Rigidbody>();
         private readonly HashSet<Rigidbody> _falling = new HashSet<Rigidbody>();
+        private readonly HashSet<Rigidbody> _tinted = new HashSet<Rigidbody>();
         private Vector3 _hole;
-        private bool _scattered;
+        private bool _holeOpen;
         private float _drainFrom;
 
-        public Bounds Bounds { get; private set; }
+        // Every block has changed colour: the puck has touched them all.
+        public bool AllHit => _tinted.Count >= _blocks.Count;
 
         private void Awake()
         {
             GetComponentsInChildren(_blocks);
-            var bounds = _blocks[0].GetComponent<Renderer>().bounds;
-            foreach (var body in _blocks) bounds.Encapsulate(body.GetComponent<Renderer>().bounds);
-            Bounds = bounds;
-        }
-
-        public void Scatter(Vector3 impact, Vector3 puckDirection, Vector3 hole)
-        {
-            _hole = hole;
-            _scattered = true;
-            _drainFrom = Time.time + drainDelay;
             foreach (var body in _blocks)
             {
-                var away = Vector3.ProjectOnPlane(body.position - Bounds.center, Vector3.up).normalized;
-                var heading = Vector3.Lerp(away, puckDirection, alongPuck).normalized;
-                var distance = Vector3.ProjectOnPlane(body.position - impact, Vector3.up).magnitude;
-                var strength = (1f - Mathf.Clamp01(distance / falloffDistance) * 0.7f) * Random.Range(0.7f, 1f);
-
+                // Loose from the start, so a flying block can knock a standing one over.
                 body.isKinematic = false;
-                body.linearVelocity = heading * Mathf.Lerp(outwardSpeed.x, outwardSpeed.y, strength)
-                                      + Vector3.up * Random.Range(upwardSpeed.x, upwardSpeed.y);
-                var hull = body.GetComponent<Collider>();
-                hull.enabled = false;
-                DOVirtual.DelayedCall(launchGrace, () => hull.enabled = true, false).SetLink(body.gameObject);
                 body.maxAngularVelocity = spin;
-                body.angularVelocity = Random.insideUnitSphere * spin;
-
-                var material = body.GetComponent<Renderer>().material;
-                material.SetColor(BaseColor, Color.white);
-                material.DOColor(hitColors[Random.Range(0, hitColors.Length)], BaseColor, colorDuration)
-                    .SetDelay(colorDelay).SetLink(body.gameObject);
+                body.gameObject.AddComponent<Contact>().Cluster = this;
             }
         }
 
-        // The puck is not a physics body; it kicks any block lying in its way aside.
-        public void Shove(Vector3 puck, float radius, Vector3 velocity)
+        // Collision messages only reach the block itself, so each one carries this to report them.
+        private class Contact : MonoBehaviour
         {
+            public BlockCluster Cluster;
+            private Rigidbody _body;
+
+            private void Awake() => _body = GetComponent<Rigidbody>();
+
+            // Stay, not Enter: two blocks may already be leaning on each other when one of them gets hit.
+            private void OnCollisionStay(Collision collision)
+            {
+                var other = collision.rigidbody;
+                if (other != null && Cluster._tinted.Contains(other)) Cluster.Tint(_body);
+            }
+        }
+
+        // White flash, then its hit colour: marks the blocks the puck has touched, directly or through another block.
+        private bool Tint(Rigidbody body)
+        {
+            if (!_tinted.Add(body)) return false;
+            var material = body.GetComponent<Renderer>().material;
+            material.SetColor(BaseColor, Color.white);
+            material.DOColor(hitColors[Random.Range(0, hitColors.Length)], BaseColor, colorDuration)
+                .SetDelay(colorDelay).SetLink(body.gameObject);
+            return true;
+        }
+
+        // From now on blocks that tumble over the hole fall in.
+        public void OpenHole(Vector3 hole)
+        {
+            _hole = hole;
+            _holeOpen = true;
+            _drainFrom = Time.time + drainDelay;
+        }
+
+        // The puck is not a physics body; it kicks any block in its way aside. Returns how many it touched for the
+        // first time.
+        public int Shove(Vector3 puck, float radius, Vector3 velocity)
+        {
+            var fresh = 0;
             foreach (var body in _blocks)
             {
+                var hull = body.GetComponent<Collider>();
                 var away = body.position - puck;
-                if (away.y > radius || !body.GetComponent<Collider>().enabled) continue;
+                // From its underside: a standing block's centre is higher than the puck reaches.
+                if (hull.bounds.min.y - puck.y > radius) continue;
                 away.y = 0f;
                 if (away.magnitude > radius + blockRadius) continue;
                 var kick = away.normalized * Mathf.Max(velocity.magnitude * 0.5f, shoveMinSpeed) + velocity * 0.5f;
@@ -118,7 +126,9 @@ namespace RoqCase.Buca
                 if (Vector3.Dot(body.linearVelocity, kick.normalized) >= kick.magnitude * 0.5f) continue;
                 body.linearVelocity = kick + Vector3.up * shoveLift;
                 body.angularVelocity = Random.insideUnitSphere * spin;
+                if (Tint(body)) fresh++;
             }
+            return fresh;
         }
 
         public void Blow(Vector3 from, Vector3 direction, float turn, float strength)
@@ -140,7 +150,6 @@ namespace RoqCase.Buca
 
         private void FixedUpdate()
         {
-            if (!_scattered) return;
             for (var i = _blocks.Count - 1; i >= 0; i--)
             {
                 var body = _blocks[i];
@@ -150,6 +159,10 @@ namespace RoqCase.Buca
                     Destroy(body.gameObject);
                     continue;
                 }
+
+                // Adding force wakes a body, so let the settled ones sleep.
+                if (!body.IsSleeping()) body.AddForce(Vector3.down * extraGravity, ForceMode.Acceleration);
+                if (!_holeOpen) continue;
 
                 var offset = Vector3.ProjectOnPlane(body.position - _hole, Vector3.up);
                 if (body.position.y < swallowHeight && offset.magnitude < swallowRadius && _falling.Add(body))
@@ -162,9 +175,6 @@ namespace RoqCase.Buca
 
                 if (Time.time >= _drainFrom && body.position.y < swallowHeight && offset.magnitude < drainRadius)
                     body.AddForce(-offset.normalized * drainForce, ForceMode.Acceleration);
-
-                // Adding force wakes a body, so let the settled ones sleep.
-                if (!body.IsSleeping()) body.AddForce(Vector3.down * extraGravity, ForceMode.Acceleration);
             }
         }
     }

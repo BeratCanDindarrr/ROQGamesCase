@@ -6,7 +6,8 @@ using UnityEngine.InputSystem;
 
 namespace RoqCase.Buca
 {
-    // Pull the puck back and let go: it shoots off, banks around the arch and smashes the green blocks apart. That blows
+    // Pull the puck back and let go: it shoots off, banks around the arch, losing speed to the floor and the walls (only
+    // the bumper gives any back), and knocks the green blocks along its way aside. Once it has touched every one of them that blows
     // the lid off the hole where the puck started; once the puck gets back there it rolls round the lip, drops in and the game ends. The spinning arm can swat it away at any time; a shot that
     // misses rolls out, ready for another flick from where it stopped.
     public class PuckSequence : MonoBehaviour
@@ -50,21 +51,35 @@ namespace RoqCase.Buca
         [Header("Shot (action)")]
         [Tooltip("Speed at the weakest and the strongest pull.")]
         [SerializeField] private Vector2 speed = new Vector2(20f, 28f);
-        [SerializeField] private float maxLength = 48f;
-        [Tooltip("A shot that will not reach its target rolls this many seconds' worth of its launch speed.")]
-        [SerializeField] private float rollTime = 1.1f;
+        [Tooltip("Speed the floor takes off the puck every second.")]
+        [SerializeField, Min(0.1f)] private float friction = 5f;
         [SerializeField] private float puckRadius = 0.57f;
         [SerializeField] private float castHeight = 0.3f;
         [SerializeField, Range(0f, 0.6f)] private float flightStretch = 0.28f;
         [SerializeField] private float stretchIn = 0.08f;
 
         [Header("Wall bounce")]
+        [Tooltip("Part of its speed the puck keeps after a wall.")]
+        [SerializeField, Range(0.1f, 1f)] private float wallKeepSpeed = 0.9f;
+        [Tooltip("Meeting a wall at less than this many degrees the puck slides along it instead of bouncing off; that is what carries it round the arch. 0 = always bounce.")]
+        [SerializeField, Range(0f, 60f)] private float slideAngle = 25f;
         [SerializeField, Range(0f, 0.6f)] private float bounceSquash = 0.3f;
         [SerializeField] private float bounceRecover = 0.12f;
         [SerializeField] private float bounceShake = 0.04f;
         [SerializeField] private float bounceShakeDuration = 0.12f;
         [SerializeField] private Color wallFlash = new Color(0.35f, 1f, 1f);
         [SerializeField] private float wallFlashDuration = 0.3f;
+
+        [Header("Bumper (impact)")]
+        [Tooltip("The only thing on the table that speeds the puck up.")]
+        [SerializeField] private Collider bumper;
+        [SerializeField, Min(1f)] private float bumperBoost = 1.5f;
+        [Tooltip("The bumper never pushes the puck past this.")]
+        [SerializeField] private float maxSpeed = 36f;
+        [SerializeField] private float bumperPunch = 0.35f;
+        [SerializeField] private float bumperPunchDuration = 0.3f;
+        [SerializeField] private float bumperHitStop = 0.04f;
+        [SerializeField] private float bumperShake = 0.08f;
 
         [Header("Spinning arm")]
         [Tooltip("Must match the obstacle's animation clip.")]
@@ -88,8 +103,6 @@ namespace RoqCase.Buca
         [SerializeField] private float hitZoom = 0.025f;
         [SerializeField] private float hitZoomDuration = 0.35f;
 
-        [Tooltip("Part of its speed the puck keeps as it ploughs on through the blocks.")]
-        [SerializeField, Range(0.1f, 1f)] private float hitKeepSpeed = 0.85f;
 
         [Header("Round the lip and in")]
         [Tooltip("The open hole catches the puck when its centre comes this close. Must be larger than the puck's radius.")]
@@ -126,7 +139,7 @@ namespace RoqCase.Buca
         private State _state;
         private Camera _camera;
         private Transform _rig;
-        private HashSet<Collider> _walls;
+        private Dictionary<Collider, float> _bounce;
         private Material _wallTrim;
         private Color _wallColor;
         private Vector3 _rest;
@@ -138,7 +151,11 @@ namespace RoqCase.Buca
         private float _assistVelocity;
         private Vector3 _direction;
         private float _speed;
-        private Tween _travel;
+        private PuckPath _flight;
+        private float _distance;
+        private int _nextBounce;
+        private Vector3 _pulled;
+        private bool _blocksHit;
         private bool _holeOpen;
         private float _nextArmFeedback;
         private float _stretch = 1f;
@@ -148,7 +165,7 @@ namespace RoqCase.Buca
         private void Awake()
         {
             _camera = Camera.main;
-            _walls = new HashSet<Collider>(walls);
+            SetBounces();
             _wallTrim = wallRenderer.material;
             _wallColor = _wallTrim.GetColor(BaseColor);
 
@@ -161,8 +178,22 @@ namespace RoqCase.Buca
             trail.emitting = false;
         }
 
+        // Keeps the speeds tunable while playing.
+        private void OnValidate()
+        {
+            if (_bounce != null) SetBounces();
+        }
+
+        private void SetBounces()
+        {
+            _bounce = new Dictionary<Collider, float>();
+            foreach (var wall in walls) _bounce[wall] = wallKeepSpeed;
+            if (bumper != null) _bounce[bumper] = bumperBoost;
+        }
+
         private void Update()
         {
+            if (_state == State.Moving) Travel();
             var pointer = Pointer.current;
             if (pointer == null || _state >= State.Moving || transition.Busy) return;
 
@@ -210,7 +241,7 @@ namespace RoqCase.Buca
             _power = Mathf.InverseLerp(minPull, maxPull, pull.magnitude);
             _path = FindPath(pull.normalized);
             _shownAssist = Mathf.SmoothDamp(_shownAssist, _assist, ref _assistVelocity, assistGlide);
-            aim.Show(Trace(Quaternion.Euler(0f, _shownAssist, 0f) * pull.normalized, maxLength, SightRadius), _power);
+            aim.Show(Trace(Quaternion.Euler(0f, _shownAssist, 0f) * pull.normalized, speed.y, SightRadius), _power);
             // Follows the finger, not the assisted direction, so it never twitches when the assist changes.
             Pose(_rest - pull.normalized * (pullBack * _power), Quaternion.LookRotation(pull), 1f);
         }
@@ -223,72 +254,72 @@ namespace RoqCase.Buca
             _state = State.Idle;
             if (_path == null) return;
             BucaSfx.Instance.Flick();
-            Shoot(_path, Mathf.Lerp(speed.x, speed.y, _power));
+            Shoot(_path);
         }
 
         // Looks for a turn that reaches the target, nearest to the one already in use first, so the beam glides with the
         // finger instead of flickering between equally good turns.
         private PuckPath FindPath(Vector3 direction)
         {
+            var launchSpeed = Mathf.Lerp(speed.x, speed.y, _power);
             for (var change = 0f; change <= assistAngle * 2f; change += assistStep)
             {
                 for (var side = -1; side <= 1; side += 2)
                 {
                     var turn = _assist + change * side;
                     if (Mathf.Abs(turn) > assistAngle) continue;
-                    var path = Trace(Quaternion.Euler(0f, turn, 0f) * direction, maxLength);
+                    var path = Trace(Quaternion.Euler(0f, turn, 0f) * direction, launchSpeed);
                     if (!path.ReachesTarget) continue;
                     _assist = turn;
                     return path;
                 }
             }
             _assist = 0f;
-            return Trace(direction, Mathf.Lerp(speed.x, speed.y, _power) * rollTime);
+            return Trace(direction, launchSpeed);
         }
 
-        private PuckPath Trace(Vector3 direction, float length) =>
-            Trace(direction, length, puckRadius);
+        private PuckPath Trace(Vector3 direction, float launchSpeed) =>
+            Trace(direction, launchSpeed, puckRadius);
 
-        private PuckPath Trace(Vector3 direction, float length, float radius) =>
-            PuckPath.Trace(_rest, direction, length, radius, castHeight, _walls, Target);
+        private PuckPath Trace(Vector3 direction, float launchSpeed, float radius) =>
+            PuckPath.Trace(_rest, direction, launchSpeed, friction, radius, castHeight, _bounce, maxSpeed, slideAngle, Target);
 
-        private Bounds Target => _holeOpen
+        // Until the lid comes off there is nothing to aim at: the puck just has to find the blocks that are still green.
+        private Bounds? Target => _holeOpen
             ? new Bounds(goal.transform.position, Vector3.one * (2f * (captureRadius - puckRadius)))
-            : blocks.Bounds;
+            : (Bounds?)null;
 
-        private void Shoot(PuckPath path, float launchSpeed)
+        private void Shoot(PuckPath path)
         {
             _state = State.Moving;
             _path = null;
+            _flight = path;
+            _distance = 0f;
+            _nextBounce = 1;
+            _speed = path.Corners[0].Speed;
+            _pulled = _rig.position - _rest;
             starTrail.Play();
             if (!trail.emitting) trail.Clear();
             trail.emitting = true;
             StretchTo(1f + flightStretch, stretchIn);
+        }
 
-            // A miss rolls out to a stop; OutQuad starts at twice its average speed, so double the time to launch as fast.
-            var hits = path.ReachesTarget;
-            var duration = path.Length / launchSpeed * (hits ? 1f : 2f);
-            var pulled = _rig.position - _rest;
-            var nextBounce = 1;
-            _travel?.Kill();
-            _travel = DOVirtual.Float(0f, path.Length, duration, distance =>
-                {
-                    var position = path.PointAt(distance, out _direction);
-                    _speed = hits ? launchSpeed : launchSpeed * Mathf.Sqrt(Mathf.Clamp01(1f - distance / path.Length));
-                    // It starts pulled back behind the path; blend that away over the first stretch.
-                    position += pulled * Mathf.Clamp01(1f - distance / (pullBack * 3f));
-                    // Back to round as it slows down.
-                    Pose(position, Quaternion.LookRotation(_direction), Mathf.Lerp(1f, _stretch, _speed / launchSpeed));
-                    while (nextBounce < path.Corners.Count - 1 && path.Corners[nextBounce].Distance <= distance)
-                        Bounce(path.Corners[nextBounce++]);
-                })
-                .SetEase(hits ? Ease.Linear : Ease.OutQuad).SetLink(gameObject)
-                .OnComplete(() =>
-                {
-                    if (!hits) RollOut();
-                    else if (_holeOpen) RollIn(goal.transform.position, _direction, launchSpeed);
-                    else HitBlocks(_direction, launchSpeed);
-                });
+        // Stepped by hand, not tweened: the speed changes along the way with the floor, every wall and the bumper.
+        private void Travel()
+        {
+            _distance = Mathf.Min(_distance + _speed * Time.deltaTime, _flight.Length);
+            var position = _flight.PointAt(_distance, out _direction);
+            _speed = _flight.SpeedAt(_distance);
+            // It starts pulled back behind the path; blend that away over the first stretch.
+            position += _pulled * Mathf.Clamp01(1f - _distance / (pullBack * 3f));
+            // Back to round as it slows down.
+            Pose(position, Quaternion.LookRotation(_direction), Mathf.Lerp(1f, _stretch, _speed / _flight.Corners[0].Speed));
+            while (_nextBounce < _flight.Corners.Count - 1 && _flight.Corners[_nextBounce].Distance <= _distance)
+                Bounce(_flight.Corners[_nextBounce++]);
+
+            if (_distance < _flight.Length) return;
+            if (_flight.ReachesTarget) RollIn(goal.transform.position, _direction, _speed);
+            else RollOut();
         }
 
         // After the Animator has turned the arm this frame.
@@ -296,7 +327,9 @@ namespace RoqCase.Buca
         {
             UpdateTravelGlow();
             if (_state == State.Scoring) return;
-            if (_holeOpen) blocks.Shove(_rig.position, puckRadius, _state == State.Moving ? _direction * _speed : Vector3.zero);
+            if (blocks.Shove(_rig.position, puckRadius, _state == State.Moving ? _direction * _speed : Vector3.zero) > 0)
+                HitBlocks();
+            if (!_holeOpen && blocks.AllHit) OpenHole();
             if (!TouchesArm(_rig.position, out var contact, out var normal)) return;
 
             var spin = Vector3.up * (armDegreesPerSecond * Mathf.Deg2Rad);
@@ -324,7 +357,18 @@ namespace RoqCase.Buca
 
             _rest = new Vector3(contact.x, _rest.y, contact.z) + normal * puckRadius;
             Pose(_rest, Quaternion.LookRotation(velocity), _stretch);
-            Shoot(Trace(velocity.normalized, velocity.magnitude * rollTime), velocity.magnitude);
+            Shoot(Trace(velocity.normalized, velocity.magnitude));
+        }
+
+        private void OpenHole()
+        {
+            _holeOpen = true;
+            goal.Open();
+            blocks.OpenHole(goal.transform.position);
+            if (_state != State.Moving) return;
+            // Still rolling: carry on from here, now with the hole to fall into.
+            _rest = _rig.position;
+            Shoot(Trace(_direction, _speed));
         }
 
         private void UpdateTravelGlow()
@@ -366,34 +410,46 @@ namespace RoqCase.Buca
 
         private void Bounce(PuckPath.Corner corner)
         {
+            // A slide is travel, not an impact: the arch would otherwise fire this on every facet.
+            if (corner.Slide) return;
             _stretch = 1f - bounceSquash;
             StretchTo(1f + flightStretch, bounceRecover);
-            BucaSfx.Instance.Bounce(Mathf.Clamp01(_speed / speed.y));
-            cameraFeedback.Shake(bounceShake, bounceShakeDuration);
+            var kicked = corner.Collider == bumper;
+            BucaSfx.Instance.Bounce(kicked ? 1f : Mathf.Clamp01(_speed / speed.y));
+            cameraFeedback.Shake(kicked ? bumperShake : bounceShake, bounceShakeDuration);
             PlayAt(wallHitVfx, corner.Point - corner.Normal * puckRadius + Vector3.up * castHeight, corner.Normal);
+            if (kicked)
+            {
+                HitStop.Play(bumperHitStop);
+                bumper.transform.DOComplete();
+                bumper.transform.DOPunchScale(Vector3.one * bumperPunch, bumperPunchDuration).SetLink(bumper.gameObject);
+                return;
+            }
 
             _wallTween?.Kill();
             _wallTrim.SetColor(BaseColor, wallFlash);
             _wallTween = _wallTrim.DOColor(_wallColor, BaseColor, wallFlashDuration).SetEase(Ease.InQuad).SetLink(gameObject);
         }
 
-        private void HitBlocks(Vector3 direction, float hitSpeed)
+        // The first block is the big impact; the rest of the row only ticks, or the feedback would drown the run.
+        private void HitBlocks()
         {
-            var at = _rig.position;
+            PlayAt(shatterVfx, _rig.position + _direction * puckRadius + Vector3.up * castHeight, Vector3.up);
+            if (_blocksHit)
+            {
+                BucaSfx.Instance.Bounce(Mathf.Clamp01(_speed / speed.y));
+                cameraFeedback.Shake(bounceShake, bounceShakeDuration);
+                return;
+            }
 
+            _blocksHit = true;
             HitStop.Play(hitStop);
             BucaSfx.Instance.Smash();
             cameraFeedback.Shake(hitShake, hitShakeDuration);
             cameraFeedback.ZoomPunch(hitZoom, hitZoomDuration);
-            PlayAt(shatterVfx, at + direction * puckRadius + Vector3.up * castHeight, Vector3.up);
-            blocks.Scatter(at, direction, goal.transform.position);
-            goal.Open();
-            _holeOpen = true;
-
+            if (_state != State.Moving) return;
             _stretch = 1f - bounceSquash;
-            _rest = at;
-            var keptSpeed = hitSpeed * hitKeepSpeed;
-            Shoot(Trace(direction, keptSpeed * rollTime), keptSpeed);
+            StretchTo(1f + flightStretch, bounceRecover);
         }
 
         // Round the lip, leaning into the hole and sinking, then straight down.
