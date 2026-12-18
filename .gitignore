@@ -8,6 +8,9 @@
 [Uu]serSettings/
 [Mm]emoryCaptures/
 [Rr]ecordings/
+Captures/
+Assets/Screenshots/
+Assets/Screenshots.meta
 
 # IDE / OS
 .idea/
