@@ -35,6 +35,10 @@ namespace RoqCase.Buca
         [SerializeField] private SpriteRenderer travelGlow;
         [SerializeField, Range(0f, 1f)] private float travelGlowAlpha = 0.7f;
         [SerializeField] private float travelGlowFade = 0.15f;
+        [Tooltip("Scratch the puck leaves on the ice. Not a child of the puck: it must not shrink with it.")]
+        [SerializeField] private TrailRenderer iceTrack;
+        [Tooltip("Once the puck is caught by the hole the scratch is drawn in from its far end over this long.")]
+        [SerializeField] private float iceTrackRetract = 0.8f;
 
         [Header("Aim (anticipation)")]
         [Tooltip("Letting go closer than this to where the drag began cancels the shot.")]
@@ -156,6 +160,7 @@ namespace RoqCase.Buca
         private int _nextBounce;
         private Vector3 _pulled;
         private bool _blocksHit;
+        private float _launchedAt;
         private bool _holeOpen;
         private float _nextArmFeedback;
         private float _stretch = 1f;
@@ -254,6 +259,7 @@ namespace RoqCase.Buca
             _state = State.Idle;
             if (_path == null) return;
             BucaSfx.Instance.Flick();
+            _launchedAt = Time.time;
             Shoot(_path);
         }
 
@@ -378,6 +384,7 @@ namespace RoqCase.Buca
             color.a = Mathf.MoveTowards(color.a, target, travelGlowAlpha / travelGlowFade * Time.deltaTime);
             travelGlow.color = color;
             travelGlow.transform.position = new Vector3(_rig.position.x, travelGlow.transform.position.y, _rig.position.z);
+            iceTrack.transform.position = new Vector3(_rig.position.x, iceTrack.transform.position.y, _rig.position.z);
         }
 
         // Worked out from the transform: the collider itself only catches up on the next physics step.
@@ -465,6 +472,11 @@ namespace RoqCase.Buca
             var gust = Mathf.InverseLerp(gustSpeed.x, gustSpeed.y, entrySpeed);
             goal.Whirl(direction, turn, gust);
             blocks.Blow(hole, direction, turn, gust);
+            // Shortening its lifetime eats the scratch up from the oldest end towards the puck. Starting from the age of
+            // this shot, not the full lifetime, or nothing would be seen to happen for the first part.
+            iceTrack.time = Mathf.Min(iceTrack.time, Time.time - _launchedAt);
+            DOTween.To(() => iceTrack.time, v => iceTrack.time = v, 0f, iceTrackRetract)
+                .SetEase(Ease.Linear).SetLink(iceTrack.gameObject);
 
             DOTween.Sequence().SetLink(gameObject)
                 .Append(DOVirtual.Float(0f, 1f, lipDuration, t =>
