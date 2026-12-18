@@ -90,12 +90,18 @@ namespace RoqCase.BlockHole
         [SerializeField] private Transform evenTileTemplate;
         [SerializeField] private Transform oddTileTemplate;
         [SerializeField] private float closeDelay = 0.5f;
-        [SerializeField] private float tilePopDuration = 0.25f;
+        [SerializeField] private float tilePopDuration = 0.45f;
         [Tooltip("OutBack overshoot; 1.70 is DOTween's default, higher pops past full size further before settling.")]
-        [SerializeField] private float tileOvershoot = 3f;
-        [SerializeField] private float tileStagger = 0.04f;
+        [SerializeField] private float tileOvershoot = 1f;
+        [Tooltip("How a tile comes down into place; an Out ease slows into the floor instead of hitting it.")]
+        [SerializeField] private Ease tileDropEase = Ease.OutCubic;
+        [SerializeField] private float tileStagger = 0.08f;
+        [Tooltip("When a tile's sound plays, as a share of its pop. The tile slows into place, so it looks landed well before the tween ends.")]
+        [SerializeField, Range(0f, 1f)] private float tileSoundAt = 0.4f;
         [SerializeField] private float tileDropHeight = 0.6f;
         [SerializeField] private float sinkDepth = 0.6f;
+        [Tooltip("Must not rise first (no Back/Elastic): the hole's rim is level with the tiles and would poke through them.")]
+        [SerializeField] private Ease sinkEase = Ease.InQuad;
 
         private readonly List<Vector3> _cells = new List<Vector3>();
         private Sequence _sequence;
@@ -176,18 +182,14 @@ namespace RoqCase.BlockHole
                 var delay = i * tileStagger;
                 tile.DOScale(template.localScale, tilePopDuration).SetDelay(delay).SetEase(Ease.OutBack, tileOvershoot).SetLink(tile.gameObject);
                 var index = i;
-                tile.DOMove(target, tilePopDuration).SetDelay(delay).SetEase(Ease.InQuad).SetLink(tile.gameObject)
-                    .OnComplete(() => BlockHoleSfx.Instance?.TilePop(index));
+                tile.DOMove(target, tilePopDuration).SetDelay(delay).SetEase(tileDropEase).SetLink(tile.gameObject);
+                DOVirtual.DelayedCall(delay + tilePopDuration * tileSoundAt, () => BlockHoleSfx.Instance?.TilePop(index), false)
+                    .SetLink(tile.gameObject);
             }
 
             var total = (_cells.Count - 1) * tileStagger + tilePopDuration;
-            transform.DOMoveY(restY - sinkDepth, total).SetEase(Ease.InBack).SetLink(gameObject)
-                .OnComplete(() =>
-                {
-                    BlockHoleSfx.Instance?.CloseDone();
-                    gameObject.SetActive(false);
-                });
-        }
+            transform.DOMoveY(restY - sinkDepth, total).SetEase(sinkEase).SetLink(gameObject)
+                .OnComplete(() => gameObject.SetActive(false));        }
 
         // The hole breathes light while it pulls, like the gate glowing in the reference.
         private void SetGlow(bool on)
@@ -366,8 +368,10 @@ namespace RoqCase.BlockHole
             var velocity = ps.velocityOverLifetime;
             velocity.enabled = true;
             velocity.space = ParticleSystemSimulationSpace.Local;
-            velocity.x = new ParticleSystem.MinMaxCurve(0f);
-            velocity.y = new ParticleSystem.MinMaxCurve(0f);
+            // Zero as curves, not constants: Unity wants x, y and z in the same mode, and z below is a curve.
+            var still = AnimationCurve.Constant(0f, 1f, 0f);
+            velocity.x = new ParticleSystem.MinMaxCurve(1f, still);
+            velocity.y = new ParticleSystem.MinMaxCurve(1f, still);
             // The starter vacuum prefab pulls radially to the system's centre: that would gather every streak to the edge's middle.
             velocity.radial = new ParticleSystem.MinMaxCurve(0f);
             velocity.orbitalX = new ParticleSystem.MinMaxCurve(0f);

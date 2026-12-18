@@ -12,6 +12,8 @@ namespace RoqCase.BlockHole
     {
         // The starter block prefabs mark each cell with an "IceExplosion" child.
         private const string CellMarkerPrefix = "IceExplosion";
+        private static readonly int OutlineWidthId = Shader.PropertyToID("_Width");
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] private HoleTarget targetHole;
         [SerializeField] private BlockShatter shatter;
@@ -20,6 +22,12 @@ namespace RoqCase.BlockHole
         [SerializeField] private float liftHeight = 0.7f;
         [SerializeField] private float liftDuration = 0.18f;
         [SerializeField] private Vector3 pickStretch = new Vector3(0.92f, 1.15f, 0.92f);
+
+        [Header("Outline while held")]
+        [SerializeField] private Material outlineMaterial;
+        [SerializeField] private float outlineWidth = 0.06f;
+        [SerializeField] private float outlineOpenDuration = 0.18f;
+        [SerializeField] private float outlineCloseDuration = 0.1f;
 
         [Header("Drag")]
         [SerializeField] private float followSharpness = 25f;
@@ -67,11 +75,16 @@ namespace RoqCase.BlockHole
         private Vector3 _tilt;
         private Vector3 _tiltVelocity;
         private Sequence _sequence;
+        private Material _outline;
+        private Tween _outlineTween;
         private CameraFeedback _cameraFeedback;
 
         private CellWalls _walls;
         private bool _againstWall;
         private Vector2Int _lastCell;
+        // The slot whose cells were last checked for the trail.
+        private Vector3 _trailSlot;
+        private Color _color;
 
         public bool IsDone { get; private set; }
         public float LiftY => _home.y + liftHeight;
@@ -85,6 +98,8 @@ namespace RoqCase.BlockHole
         private void Awake()
         {
             var renderers = GetComponentsInChildren<MeshRenderer>();
+            var body = renderers[0].sharedMaterial;
+            _color = body.HasProperty(BaseColorId) ? body.GetColor(BaseColorId) : Color.white;
             var bounds = renderers[0].bounds;
             foreach (var r in renderers) bounds.Encapsulate(r.bounds);
 
@@ -103,6 +118,31 @@ namespace RoqCase.BlockHole
                 if (r.GetComponent<Collider>() == null) r.gameObject.AddComponent<MeshCollider>();
 
             _cameraFeedback = Camera.main != null ? Camera.main.GetComponent<CameraFeedback>() : null;
+
+            if (outlineMaterial == null) return;
+            // Own copy, so each block opens its border on its own; closed (width 0) the shader draws nothing.
+            _outline = new Material(outlineMaterial);
+            _outline.SetFloat(OutlineWidthId, 0f);
+            foreach (var r in renderers)
+            {
+                var materials = new List<Material>(r.sharedMaterials) { _outline };
+                r.sharedMaterials = materials.ToArray();
+            }
+        }
+
+        private void OnDestroy()
+        {
+            if (_outline != null) Destroy(_outline);
+        }
+
+        private void SetOutline(bool open)
+        {
+            if (_outline == null) return;
+            _outlineTween?.Kill();
+            _outlineTween = open
+                ? _outline.DOFloat(outlineWidth, OutlineWidthId, outlineOpenDuration).SetEase(Ease.OutBack)
+                : _outline.DOFloat(0f, OutlineWidthId, outlineCloseDuration).SetEase(Ease.InQuad);
+            _outlineTween.SetLink(gameObject);
         }
 
         public void Pick(Vector3 pointerOnLiftPlane, CellWalls walls)
@@ -113,8 +153,10 @@ namespace RoqCase.BlockHole
             _tilt = _tiltVelocity = Vector3.zero;
             _againstWall = false;
             _lastCell = CellOf(_pivot.position);
+            _trailSlot = _home;
             targetHole.SetHint(true);
             BlockHoleSfx.Instance?.Pick();
+            SetOutline(true);
 
             _sequence = DOTween.Sequence().SetLink(gameObject)
                 .Append(_pivot.DOMoveY(LiftY, liftDuration).SetEase(Ease.OutBack))
@@ -138,8 +180,10 @@ namespace RoqCase.BlockHole
             var wanted = next;
             if (_walls != null) next = _walls.Slide(current, next, _cellOffsets);
             _pivot.position = next;
-            targetHole.SetHover(FallsIntoHole(NearestSlot()));
+            var slot = NearestSlot();
+            targetHole.SetHover(FallsIntoHole(slot));
             PlayDragSounds(wanted, next);
+            LeaveTrail(slot);
             if (deltaTime <= 0f) return;
 
             // Lean into the motion like something carried; the spring overshoots when the finger stops,
@@ -152,10 +196,12 @@ namespace RoqCase.BlockHole
             _pivot.rotation = Quaternion.Euler(_tilt);
         }
 
-        // Bump once when a wall first stops the block, tick each time it crosses into a new cell.
+        // Bump once when the board's edge first stops the block (holes and other blocks stop it silently),
+        // tick each time it crosses into a new cell.
         private void PlayDragSounds(Vector3 wanted, Vector3 actual)
         {
-            var blocked = Flat(wanted - actual).magnitude > bumpThreshold;
+            var blocked = Flat(wanted - actual).magnitude > bumpThreshold
+                && _walls != null && !_walls.InsideBoard(wanted, _cellOffsets);
             if (blocked && !_againstWall) BlockHoleSfx.Instance?.Bump();
             _againstWall = blocked;
 
@@ -165,10 +211,39 @@ namespace RoqCase.BlockHole
             BlockHoleSfx.Instance?.CellTick();
         }
 
+        // Lights the cells the block has just moved off; the ones it still covers stay dark until it leaves them too.
+        private void LeaveTrail(Vector3 slot)
+        {
+            if (slot == _trailSlot) return;
+            foreach (var offset in _cellOffsets)
+            {
+                var left = _trailSlot + offset;
+                if (!Covers(slot, left) && !OverOpenHole(left)) CellTrail.Instance?.Light(left, _color);
+            }
+            _trailSlot = slot;
+        }
+
+        private bool Covers(Vector3 slot, Vector3 cell)
+        {
+            foreach (var offset in _cellOffsets)
+                if (CellDistance(slot + offset, cell) < 0.5f) return true;
+            return false;
+        }
+
+        // Other holes are walls to this block, so its own hole is the only one it can be over.
+        private bool OverOpenHole(Vector3 cell)
+        {
+            if (!targetHole.IsOpen) return false;
+            foreach (var holeCell in targetHole.Cells)
+                if (CellDistance(cell, holeCell) < 0.5f) return true;
+            return false;
+        }
+
         private static Vector2Int CellOf(Vector3 p) => new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.z));
 
         public void Release()
         {
+            SetOutline(false);
             var slot = NearestSlot();
             if (FallsIntoHole(slot)) DropIntoHole();
             else if (!OverlapsHole(slot) && _walls.IsFree(slot, _cellOffsets)) SettleAt(slot);

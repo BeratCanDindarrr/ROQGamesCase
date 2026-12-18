@@ -32,9 +32,6 @@ namespace RoqCase.BlockHole
         [Tooltip("One-shot when a block first hovers its hole (the loop below proved too distracting).")]
         [SerializeField] private AudioClip hoverCue;
         [SerializeField, Range(0f, 1f)] private float hoverCueVolume = 0.35f;
-        [Tooltip("The hole has closed over completely.")]
-        [SerializeField] private AudioClip closeDone;
-        [SerializeField, Range(0f, 1f)] private float closeDoneVolume = 0.45f;
         [Tooltip("Each closing tile plays this many semitones higher than the one before.")]
         [SerializeField] private float tilePopStepSemitones = 2f;
         [Tooltip("Soft suction bed that loops while a block hovers over its hole.")]
@@ -106,7 +103,6 @@ namespace RoqCase.BlockHole
         public void SuckIn() => Play(suckIn, suckInVolume, 1f);
         public void Swallow(int index) =>
             Play(swallow, swallowVolume, Mathf.Pow(2f, Mathf.Min(index * swallowStepSemitones, swallowMaxSemitones) / 12f) * Jitter());
-        public void CloseDone() => Play(closeDone, closeDoneVolume, 1f);
         public void CellTick() => Play(cellTick, cellTickVolume, Jitter());
         public void Bump() => Play(bump, bumpVolume, Jitter());
         public void Slam() => Play(slam, slamVolume, 1f);
