@@ -16,6 +16,8 @@ namespace RoqCase.FitTheShape
         private const float StarTwist = 36f;
         // Height of a five-pointed star over its outer radius: 1 + cos 36°.
         private const float StarHeightPerRadius = 1.809f;
+        private const string TriangleMesh = "Triangle";
+        private const float TriangleTwist = 180f;
 
         [SerializeField] private Transform deck;
         [SerializeField] private ShapeQueue queue;
@@ -129,9 +131,8 @@ namespace RoqCase.FitTheShape
                 return;
             }
             shape.SetParent(transform, true);
-            shape.localScale = rest;
             foreach (Transform child in shape) child.gameObject.SetActive(true);
-            Launch(shape, NoTrampoline, hole);
+            Launch(shape, NoTrampoline, hole, 0, rest);
         }
 
         // Anticipation: a quick crouch. Action: a half front flip. The shapes look the same from both sides, so each one
@@ -150,6 +151,8 @@ namespace RoqCase.FitTheShape
                 twist = StarTwist;
                 centre.z = mesh.bounds.max.z - mesh.bounds.size.z / StarHeightPerRadius;
             }
+            // The triangle too; it takes half a turn.
+            else if (mesh.name == TriangleMesh) twist = TriangleTwist;
 
             DOTween.Sequence().SetLink(shape.gameObject)
                 .Append(shape.DOScale(squashed, hopCrouchDuration).SetEase(Ease.OutQuad))
@@ -218,7 +221,8 @@ namespace RoqCase.FitTheShape
 
         // index: the trampoline that throws it, or NoTrampoline when it jumps from where it stands in the queue.
         // order: how many waiting shapes jumped right before this one.
-        private void Launch(Transform shape, int index, Transform hole, int order = 0)
+        // restSize: its size at rest on a trampoline, when it is not standing on one; in the queue it is drawn larger.
+        private void Launch(Transform shape, int index, Transform hole, int order = 0, Vector3? restSize = null)
         {
             var trampoline = index == NoTrampoline ? null : _trampolines[index];
             // Finish a landing wobble that is still running, so the jump starts from the true size.
@@ -227,7 +231,7 @@ namespace RoqCase.FitTheShape
 
             var segment = hole.parent;
             var normal = segment.up;
-            var rest = shape.localScale;
+            var rest = restSize ?? shape.localScale;
             var start = trampoline != null ? RestPosition(index) : shape.position;
             var startRot = shape.rotation;
             var seatRot = hole.rotation;
@@ -238,15 +242,22 @@ namespace RoqCase.FitTheShape
             var fit = rest * seatScale;
 
             var sequence = DOTween.Sequence().SetLink(shape.gameObject);
-            var squashed = Shape(rest, squash);
+            var squashed = Shape(shape.localScale, squash);
             var stretched = Shape(rest, stretch);
             var hovering = fit * hoverScale;
-            // Anticipation: a jelly crouch, riding the trampoline's top plate down, held a beat.
-            sequence.Append(shape.DOScale(squashed, squashDuration).SetEase(Ease.OutQuad));
             if (trampoline != null)
+            {
+                // Anticipation: a jelly crouch, riding the trampoline's top plate down, held a beat.
+                sequence.Append(shape.DOScale(squashed, squashDuration).SetEase(Ease.OutQuad));
                 sequence.Join(trampoline.DOLift(-trampolineCompress, squashDuration, Ease.OutQuad)
                     .OnUpdate(() => shape.position = RestPosition(index)));
-            sequence.AppendInterval(squashHold);
+                sequence.AppendInterval(squashHold);
+            }
+            else
+            {
+                // From the queue: the same quick crouch as the hop onto a trampoline, and off with no hold.
+                sequence.Append(shape.DOScale(squashed, hopCrouchDuration).SetEase(Ease.OutQuad));
+            }
             // Action: the trampoline snaps open and the shape leaves it in the same frame, so the push flows straight
             // into the flight with no stop at the top. The plate's spring-back (follow-through) runs on its own.
             var launchFrom = start;
@@ -267,9 +278,14 @@ namespace RoqCase.FitTheShape
             {
                 var travel = DOVirtual.EasedValue(0f, 1f, t, flightEase);
                 shape.position = Bezier(launchFrom, control, over, travel);
-                shape.localScale = t < pushShare
-                    ? Vector3.LerpUnclamped(squashed, stretched, DOVirtual.EasedValue(0f, 1f, t / pushShare, Ease.OutQuad))
-                    : JellyScale(t - pushShare, travel, rest, stretched, hovering);
+                if (trampoline == null)
+                    // From the queue nothing pushes it: the crouch eases back out at the hop's pace, with no stretch.
+                    shape.localScale = Vector3.Lerp(squashed, JellyScale(relaxBy, travel, rest, stretched, hovering),
+                        Mathf.Clamp01(t * flightDuration / hopDuration));
+                else
+                    shape.localScale = t < pushShare
+                        ? Vector3.LerpUnclamped(squashed, stretched, DOVirtual.EasedValue(0f, 1f, t / pushShare, Ease.OutQuad))
+                        : JellyScale(t - pushShare, travel, rest, stretched, hovering);
                 var spin = Mathf.Clamp01(travel / spinBy);
                 shape.rotation = Quaternion.Slerp(startRot, seatRot, spin) * Quaternion.AngleAxis(360f * spinTurns * spin, Vector3.up);
             }).SetEase(Ease.Linear));

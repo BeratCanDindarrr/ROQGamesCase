@@ -5,7 +5,7 @@ using UnityEngine;
 namespace RoqCase.FitTheShape
 {
     // Supply under the trampolines. Each child is a column, its children are the cells from front to back, and each cell
-    // starts with one shape in it. Taking a front shape slides its column up and a random one pops in behind, until the
+    // starts with one shape in it, of a different kind each within a column. Taking a front shape slides its column up and a random one pops in behind, until the
     // column has handed out its share.
     public class ShapeQueue : MonoBehaviour
     {
@@ -23,6 +23,8 @@ namespace RoqCase.FitTheShape
         [SerializeField] private float slideStagger = 0.05f;
         [Tooltip("How far behind the last cell a new shape appears, in cell spacings.")]
         [SerializeField] private float spawnOffset = 0.8f;
+        [Tooltip("How fast the ground shadow of a taken shape fades out.")]
+        [SerializeField] private float shadowFadeDuration = 0.12f;
 
         private class Column
         {
@@ -44,8 +46,12 @@ namespace RoqCase.FitTheShape
                 foreach (Transform cell in columnRoot)
                 {
                     column.Cells.Add(cell);
+                    var shadow = cell.GetComponentInChildren<SpriteRenderer>();
                     foreach (Transform child in cell)
                         if (child.name.StartsWith(ShapePrefix)) column.Shapes.Add(child);
+                    // The ground shadow belongs to the shape from here on: it slides up and grows with it, and the
+                    // copies made from the templates bring their own.
+                    shadow.transform.SetParent(column.Shapes[column.Shapes.Count - 1], true);
                 }
                 column.Left = shapesPerColumn - column.Shapes.Count;
                 _columns.Add(column);
@@ -63,6 +69,10 @@ namespace RoqCase.FitTheShape
                     template.gameObject.SetActive(false);
                     _templates.Add(template);
                 }
+
+            // The shapes a column shows are the start of its first round; the kinds it doesn't show complete it.
+            foreach (var column in _columns)
+                column.Bag.AddRange(_templates.FindAll(t => !column.Shapes.Exists(s => s.name == t.name)));
         }
 
         public bool IsFront(Transform shape) => FindByFront(shape) != null;
@@ -76,9 +86,12 @@ namespace RoqCase.FitTheShape
             var column = FindByFront(shape);
             shape.DOKill();
             column.Shapes.RemoveAt(0);
+            // Its ground shadow stays behind and fades as the shape leaves the floor.
+            var shadow = shape.GetComponentInChildren<SpriteRenderer>();
+            shadow.transform.SetParent(transform, true);
+            shadow.DOFade(0f, shadowFadeDuration).SetLink(shadow.gameObject).OnComplete(() => Destroy(shadow.gameObject));
 
             if (column.Left > 0) Add(column);
-            else column.Cells[column.Shapes.Count].GetComponentInChildren<SpriteRenderer>().DOFade(0f, slideDuration).SetLink(gameObject);
 
             for (var i = 0; i < column.Shapes.Count; i++)
             {
@@ -107,7 +120,7 @@ namespace RoqCase.FitTheShape
         }
 
         // Random order, but every kind comes once per round of a column. A drum row also needs one of each, so at most
-        // two shapes per column can be left waiting and the five trampolines never fill up for good.
+        // one shape of each kind can be left waiting and the five trampolines never fill up for good.
         private Transform Draw(Column column)
         {
             if (column.Bag.Count == 0) column.Bag.AddRange(_templates);
