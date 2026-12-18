@@ -138,6 +138,19 @@ namespace RoqCase.Stickerdom
         [Tooltip("Told when this card is filled; plays the finale once every card is.")]
         [SerializeField] private StickerFinale finale;
 
+        [Header("Sound (one AudioSource per sticker: its pitch is set per shot)")]
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField] private AudioClip peelClip;
+        [SerializeField, Range(0f, 1f)] private float peelVolume = 0.7f;
+        [SerializeField] private AudioClip touchClip;
+        [SerializeField, Range(0f, 1f)] private float touchVolume = 0.8f;
+        [SerializeField] private AudioClip stuckClip;
+        [SerializeField, Range(0f, 1f)] private float stuckVolume = 1f;
+        [Tooltip("Pitch of the stuck note for the 1st, 2nd, 3rd filled card (semitones): a major triad, so overlapping notes stay consonant.")]
+        [SerializeField] private float[] stuckSemitones = { 0f, 4f, 7f };
+        [Tooltip("Random pitch spread on the paper sounds (peel, touch); the note is never detuned.")]
+        [SerializeField] private float pitchJitter = 0.05f;
+
         private StickerPeel _peel;
         private Vector2 _peelDir;
         private Camera _camera;
@@ -171,6 +184,7 @@ namespace RoqCase.Stickerdom
             _peelDir = PeelDirectionForTarget();
             _peel.SetPeelDirection(_peelDir);
             _peel.Progress = _peel.VisibleStart;
+            PlaySound(peelClip, peelVolume, 1f + Random.Range(-pitchJitter, pitchJitter));
 
             var rest = transform.localScale;
             _sequence = DOTween.Sequence().SetLink(gameObject);
@@ -314,6 +328,8 @@ namespace RoqCase.Stickerdom
         private void FillCard()
         {
             PopCounter();
+            var note = finale != null && stuckSemitones.Length > 0 ? stuckSemitones[finale.NextStuckIndex() % stuckSemitones.Length] : 0f;
+            PlaySound(stuckClip, stuckVolume, Mathf.Pow(2f, note / 12f));
             if (card == null)
             {
                 Celebrate();
@@ -339,6 +355,7 @@ namespace RoqCase.Stickerdom
             if (card == null) return;
             _cardRest = card.localScale;
             transform.SetParent(card, true); // from here the sticker moves with its card
+            PlaySound(touchClip, touchVolume, 1f + Random.Range(-pitchJitter, pitchJitter));
             _cardTween = card.DOScale(_cardRest * cardPressScale, cardPressDuration).SetEase(Ease.OutQuad).SetLink(card.gameObject);
         }
 
@@ -363,6 +380,13 @@ namespace RoqCase.Stickerdom
             _peel.ShadowRenderer.sortingOrder = seatedSortingOrder - 1;
             var ghost = target.GetComponent<SpriteRenderer>();
             if (ghost != null) ghost.enabled = false;
+        }
+
+        private void PlaySound(AudioClip clip, float volume, float pitch)
+        {
+            if (audioSource == null || clip == null) return;
+            audioSource.pitch = pitch;
+            audioSource.PlayOneShot(clip, volume);
         }
 
         private void SpawnVfx(ParticleSystem prefab, Vector3 position)

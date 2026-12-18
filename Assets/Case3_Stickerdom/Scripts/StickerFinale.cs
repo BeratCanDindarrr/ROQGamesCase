@@ -29,10 +29,19 @@ namespace RoqCase.Stickerdom
         [SerializeField, Range(0f, 1f)] private float pageDim = 0.8f;
         [SerializeField] private float pageDuration = 0.4f;
 
+        [Header("Sound")]
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField] private AudioClip finaleClip;
+        [SerializeField, Range(0f, 1f)] private float finaleVolume = 1f;
+
+        private int _stuck;
         private readonly List<StickerSequence> _filled = new List<StickerSequence>();
         private Sequence _sequence;
 
         private void OnDestroy() => _sequence?.Kill();
+
+        // Order in which cards got stuck (0, 1, 2): the stickers pitch their note by it.
+        public int NextStuckIndex() => _stuck++;
 
         public void Filled(StickerSequence sticker)
         {
@@ -55,6 +64,7 @@ namespace RoqCase.Stickerdom
 
             _sequence.InsertCallback(startDelay + (cards.Length - 1) * stagger, () =>
             {
+                if (audioSource != null && finaleClip != null) audioSource.PlayOneShot(finaleClip, finaleVolume);
                 if (confetti == null) return;
                 var fx = Instantiate(confetti, transform.position + confettiOffset, confetti.transform.rotation);
                 fx.Play(true);
