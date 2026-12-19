@@ -4878,6 +4878,10 @@ MonoBehaviour:
   slideDuration: 0.3
   slideEase: 27
   slideStagger: 0.05
+  slinkyDuration: 0.42
+  slinkyHeight: 0.55
+  slinkySlices: 10
+  slinkySpread: 0.2
   spawnOffset: 0.8
   shadowFadeDuration: 0.12
 --- !u!4 &1083969507
@@ -5042,6 +5046,8 @@ MonoBehaviour:
   hopCrouchDuration: 0.09
   hopDuration: 0.42
   hopHeight: 1.6
+  slinkySlices: 10
+  slinkySpread: 0.12
   restOffset: {x: 0, y: 0.54, z: 0.09}
   settleDuration: 0.7
   waitingStagger: 0.18
@@ -5065,6 +5071,12 @@ MonoBehaviour:
   hoverScale: 1.12
   trailPrefab: {fileID: 7489762233428090114, guid: d6cbfad22f2a16e458b667f4a17042c6, type: 3}
   trailScale: 1
+  spinStreakPrefab: {fileID: 4292371440966967696, guid: 58a6471ef0a2e5649a27450dc0202518, type: 3}
+  spinStreaks: 3
+  spinStreakRadius: 1.35
+  spinStreakArc: 95
+  spinStreakExtraTurns: 0.75
+  spinStreakLighten: 0.6
   slideDuration: 0.13
   slideEase: 8
   seatScale: 0.87

@@ -12,12 +12,6 @@ namespace RoqCase.FitTheShape
     public class ShapeLauncher : MonoBehaviour
     {
         private const int NoTrampoline = -1;
-        private const string StarMesh = "Star";
-        private const float StarTwist = 36f;
-        // Height of a five-pointed star over its outer radius: 1 + cos 36°.
-        private const float StarHeightPerRadius = 1.809f;
-        private const string TriangleMesh = "Triangle";
-        private const float TriangleTwist = 180f;
 
         [SerializeField] private Transform deck;
         [SerializeField] private ShapeQueue queue;
@@ -29,6 +23,8 @@ namespace RoqCase.FitTheShape
         [SerializeField] private float hopCrouchDuration = 0.09f;
         [SerializeField] private float hopDuration = 0.46f;
         [SerializeField] private float hopHeight = 1.6f;
+        [Tooltip("Part of the hop the base leaves after the top: more stretches and leans it more; 0 moves it as a rigid block.")]
+        [SerializeField, Range(0f, 0.9f)] private float slinkySpread = 0.12f;
         [Tooltip("Where a shape rests, from the trampoline's pivot.")]
         [SerializeField] private Vector3 restOffset = new Vector3(0f, 0.54f, 0.09f);
         [Tooltip("Time for the jelly to settle when the shape stays on the trampoline.")]
@@ -80,6 +76,19 @@ namespace RoqCase.FitTheShape
         [SerializeField] private ParticleSystem trailPrefab;
         [Tooltip("Ghost size relative to the shape at rest.")]
         [SerializeField] private float trailScale = 1f;
+
+        [Header("Spin lines (travel)")]
+        [Tooltip("Cartoon speed arcs around the shape, so the spin reads even on a round one. They take its colour.")]
+        [SerializeField] private LineRenderer spinStreakPrefab;
+        [SerializeField] private int spinStreaks = 3;
+        [Tooltip("Distance from the shape's axis, relative to its half width.")]
+        [SerializeField] private float spinStreakRadius = 1.35f;
+        [Tooltip("How much of the circle each arc covers, in degrees; it tapers toward its tail.")]
+        [SerializeField, Range(10f, 180f)] private float spinStreakArc = 95f;
+        [Tooltip("Extra turns the arcs make around the shape during the flight, on top of the shape's own spin.")]
+        [SerializeField] private float spinStreakExtraTurns = 0.75f;
+        [Tooltip("How far the arc colour is pulled toward white, so it stands off the shape.")]
+        [SerializeField, Range(0f, 1f)] private float spinStreakLighten = 0.6f;
 
         [Header("Slide in (impact)")]
         [SerializeField] private float slideDuration = 0.13f;
@@ -155,40 +164,13 @@ namespace RoqCase.FitTheShape
             main.startSizeZMultiplier = rest.z * trailScale;
         }
 
-        // Anticipation: a quick crouch. Action: a half front flip. The shapes look the same from both sides, so each one
-        // starts the flip upside down, unnoticed, and lands upright.
+        // Anticipation: a quick crouch. Action: it tips over onto the trampoline like a slinky toy.
         private void Hop(Transform shape, int index, Vector3 rest)
         {
             shape.SetParent(transform, true);
-            var start = shape.position;
-            var squashed = Shape(shape.localScale, squash);
-            var mesh = shape.GetComponent<MeshFilter>().sharedMesh;
-            var centre = mesh.bounds.center;
-            var twist = 0f;
-            if (mesh.name == StarMesh)
-            {
-                // Upside down the star points the other way; a tenth of a turn around its true centre hides that.
-                twist = StarTwist;
-                centre.z = mesh.bounds.max.z - mesh.bounds.size.z / StarHeightPerRadius;
-            }
-            // The triangle too; it takes half a turn.
-            else if (mesh.name == TriangleMesh) twist = TriangleTwist;
-
             DOTween.Sequence().SetLink(shape.gameObject)
-                .Append(shape.DOScale(squashed, hopCrouchDuration).SetEase(Ease.OutQuad))
-                .Append(DOVirtual.Float(0f, 1f, hopDuration, t =>
-                {
-                    var left = 1f - DOVirtual.EasedValue(0f, 1f, t, Ease.InOutSine);
-                    var scale = Vector3.Lerp(squashed, rest, t);
-                    var rotation = Quaternion.AngleAxis(-180f * left, Vector3.right) * Quaternion.AngleAxis(twist * left, Vector3.up);
-                    // The path carries the centre, so the shape turns around its middle and not around its base.
-                    var from = start + Vector3.Scale(squashed, centre);
-                    var to = RestPosition(index) + Vector3.Scale(rest, centre);
-                    var middle = Vector3.Lerp(from, to, t) + Vector3.up * (4f * hopHeight * t * (1f - t));
-                    shape.localScale = scale;
-                    shape.rotation = rotation;
-                    shape.position = middle - rotation * Vector3.Scale(scale, centre);
-                }).SetEase(Ease.Linear))
+                .Append(shape.DOScale(Shape(shape.localScale, squash), hopCrouchDuration).SetEase(Ease.OutQuad))
+                .Append(Slinky.Hop(shape, () => RestPosition(index), rest, hopHeight, hopDuration, slinkySpread, true))
                 .OnComplete(() => Land(shape, index));
         }
 
@@ -284,6 +266,7 @@ namespace RoqCase.FitTheShape
             sequence.AppendCallback(() =>
             {
                 launchFrom = shape.position;
+                AddSpinStreaks(shape);
                 if (trampoline == null) return;
                 _occupants[index] = null;
                 FitTheShapeSfx.Instance?.Boing(order);
@@ -327,6 +310,35 @@ namespace RoqCase.FitTheShape
             // Settle: the hole closes over the seated shape.
             sequence.AppendInterval(closeDelay);
             sequence.AppendCallback(() => CloseHole(segment, hole, shape));
+        }
+
+        // Travel: arcs around the shape's rim, thick at the head and thin at the tail, turning with it and a bit
+        // faster. They fade in with the launch and are gone by the time the spin ends.
+        private void AddSpinStreaks(Transform shape)
+        {
+            if (spinStreakPrefab == null) return;
+            var bounds = shape.GetComponent<MeshFilter>().sharedMesh.bounds;
+            var color = Color.Lerp(shape.GetComponent<Renderer>().sharedMaterial.color, Color.white, spinStreakLighten);
+            for (var i = 0; i < spinStreaks; i++)
+            {
+                var streak = Instantiate(spinStreakPrefab, shape);
+                // Alternate heights, so the arcs read as separate rings and not one disc.
+                var centre = bounds.center + Vector3.up * (bounds.extents.y * (i % 2 == 0 ? 0.5f : -0.5f));
+                var head = 360f * i / spinStreaks;
+                for (var k = 0; k < streak.positionCount; k++)
+                {
+                    var angle = head - spinStreakArc * k / (streak.positionCount - 1);
+                    var arm = Quaternion.AngleAxis(angle, Vector3.up) * Vector3.right;
+                    streak.SetPosition(k, centre + arm * (bounds.extents.x * spinStreakRadius));
+                }
+                DOVirtual.Float(0f, 1f, flightDuration * spinBy, t =>
+                {
+                    var faded = new Color(color.r, color.g, color.b, Mathf.Sin(Mathf.PI * t));
+                    streak.startColor = faded;
+                    streak.endColor = faded;
+                    streak.transform.localRotation = Quaternion.AngleAxis(360f * spinStreakExtraTurns * t, Vector3.up);
+                }).SetEase(Ease.Linear).SetLink(streak.gameObject).OnComplete(() => Destroy(streak.gameObject));
+            }
         }
 
         // The cap grows over the seated shape; once it is shut, the shape is gone and the hole under it switched off.

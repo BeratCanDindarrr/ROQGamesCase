@@ -21,6 +21,12 @@ namespace RoqCase.FitTheShape
         [SerializeField] private Ease slideEase = Ease.OutBack;
         [Tooltip("Extra delay per cell further back, so the column follows like a chain.")]
         [SerializeField] private float slideStagger = 0.05f;
+        [Header("Slinky step (the shapes already in the column)")]
+        [SerializeField] private float slinkyDuration = 0.42f;
+        [SerializeField] private float slinkyHeight = 0.55f;
+        [Tooltip("Part of the step the base leaves after the top: more stretches and bends it more; 0 moves it as a rigid block.")]
+        [SerializeField, Range(0f, 0.9f)] private float slinkySpread = 0.2f;
+
         [Tooltip("How far behind the last cell a new shape appears, in cell spacings.")]
         [SerializeField] private float spawnOffset = 0.8f;
         [Tooltip("How fast the ground shadow of a taken shape fades out.")]
@@ -99,8 +105,16 @@ namespace RoqCase.FitTheShape
                 moving.DOKill();
                 moving.SetParent(column.Cells[i], true);
                 var delay = slideDelay + i * slideStagger;
-                moving.DOLocalMove(Vector3.zero, slideDuration).SetEase(slideEase).SetDelay(delay).SetLink(moving.gameObject);
-                moving.DOScale(_templates[0].localScale, slideDuration).SetEase(slideEase).SetDelay(delay).SetLink(moving.gameObject);
+                if (moving.localScale == Vector3.zero)
+                {
+                    // The new one pops in at the back.
+                    moving.DOLocalMove(Vector3.zero, slideDuration).SetEase(slideEase).SetDelay(delay).SetLink(moving.gameObject);
+                    moving.DOScale(_templates[0].localScale, slideDuration).SetEase(slideEase).SetDelay(delay).SetLink(moving.gameObject);
+                    continue;
+                }
+                var cell = column.Cells[i];
+                Slinky.Hop(moving, () => cell.position, _templates[0].localScale, slinkyHeight, slinkyDuration, slinkySpread, false)
+                    .SetDelay(delay);
             }
             return _templates[0].localScale;
         }
