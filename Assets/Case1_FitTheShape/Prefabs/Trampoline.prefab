@@ -48,6 +48,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: -2859109400176981367, guid: fa6e382b0af2a0742a7264af2bae979c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 56e96df7b9f57974eb39279c2ab0c38a, type: 2}
+    - target: {fileID: -895306380916907690, guid: fa6e382b0af2a0742a7264af2bae979c, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 56e96df7b9f57974eb39279c2ab0c38a, type: 2}
     - target: {fileID: 919132149155446097, guid: fa6e382b0af2a0742a7264af2bae979c, type: 3}
       propertyPath: m_Name
       value: Trampoline

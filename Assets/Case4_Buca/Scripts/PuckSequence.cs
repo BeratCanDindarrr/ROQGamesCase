@@ -101,7 +101,6 @@ namespace RoqCase.Buca
         [SerializeField] private float armShakeDuration = 0.2f;
 
         [Header("Block hit (impact)")]
-        [SerializeField] private float hitStop = 0.07f;
         [SerializeField] private float hitShake = 0.15f;
         [SerializeField] private float hitShakeDuration = 0.35f;
         [SerializeField] private float hitZoom = 0.025f;
@@ -450,7 +449,6 @@ namespace RoqCase.Buca
             }
 
             _blocksHit = true;
-            HitStop.Play(hitStop);
             BucaSfx.Instance.Smash();
             cameraFeedback.Shake(hitShake, hitShakeDuration);
             cameraFeedback.ZoomPunch(hitZoom, hitZoomDuration);

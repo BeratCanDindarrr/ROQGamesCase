@@ -8,17 +8,17 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: BLUE
-  m_Shader: {fileID: 4800000, guid: 933532a4fcc9baf4fa0491de14d08ed7, type: 3}
+  m_Shader: {fileID: 4800000, guid: 45a06d644919c5d44bc0e1c021122188, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
-  m_InvalidKeywords: []
+  m_InvalidKeywords:
+  - _TILE_ON
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
-  stringTagMap:
-    RenderType: Opaque
+  stringTagMap: {}
   disabledShaderPasses:
   - MOTIONVECTORS
   m_LockedProperties: 
@@ -90,12 +90,15 @@ Material:
     - _Blend: 0
     - _BlendModePreserveSpecular: 1
     - _BumpScale: 1
+    - _CapHighlight: 0.48
+    - _CapRadius: 0.43
     - _ClearCoatMask: 0
     - _ClearCoatSmoothness: 0
     - _Cull: 2
     - _Cutoff: 0.5
     - _DetailAlbedoMapScale: 1
     - _DetailNormalMapScale: 1
+    - _DrumShade: 0.35
     - _DstBlend: 0
     - _DstBlendAlpha: 0
     - _EnvironmentReflections: 1
@@ -107,25 +110,36 @@ Material:
     - _Parallax: 0.005
     - _QueueOffset: 0
     - _ReceiveShadows: 1
-    - _Smoothness: 0.15
+    - _RimIntensity: 0.03
+    - _ShadowSmoothness: 0.08
+    - _ShadowThreshold: 0.44
+    - _Smoothness: 0.62
     - _SmoothnessTextureChannel: 0
+    - _SpecEdge: 0.975
+    - _SpecIntensity: 0.1
     - _SpecularHighlights: 1
     - _SrcBlend: 1
     - _SrcBlendAlpha: 1
     - _Surface: 0
+    - _Tile: 1
     - _UseAmbient: 1
     - _UseSpecular: 1
     - _WorkflowMode: 1
     - _XRMotionVectorsPass: 1
     - _ZWrite: 1
     m_Colors:
-    - _BaseColor: {r: 0.070588216, g: 0.5105804, b: 0.7294118, a: 1}
-    - _Color: {r: 0.07058818, g: 0.5105804, b: 0.7294118, a: 1}
+    - _BaseColor: {r: 0, g: 0.40433785, b: 0.8961, a: 1}
+    - _Color: {r: 0.059999965, g: 0.41999996, b: 0.97999996, a: 1}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _HColor: {r: 0, g: 0.532712, b: 1, a: 1}
+    - _HighlightColor: {r: 0.31299996, g: 0.6350002, b: 0.97999996, a: 1}
+    - _RightAxisOS: {r: 1, g: 0, b: 0, a: 0}
     - _SColor: {r: 0, g: 0.066666625, b: 0.83137256, a: 1}
+    - _ShadowColor: {r: 0, g: 0.18167736, b: 0.56319994, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
     - _SpecularColor: {r: 0.6462264, g: 0.900111, b: 1, a: 1}
+    - _TileHalfSize: {r: 0.807, g: 0.4215, b: 0, a: 0}
+    - _UpAxisOS: {r: 0, g: 0, b: 1, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
 --- !u!114 &1786038066449513017

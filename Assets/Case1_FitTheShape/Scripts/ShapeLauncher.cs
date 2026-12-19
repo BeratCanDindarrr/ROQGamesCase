@@ -133,6 +133,8 @@ namespace RoqCase.FitTheShape
         public void Tap(Transform shape)
         {
             if (!queue.IsFront(shape)) return;
+            // Still stepping forward: let it reach its place first, fast, and take the tap then.
+            if (queue.Hurry(shape, () => Tap(shape))) return;
             var hole = rows.TakeHole(shape);
             var free = hole != null ? NoTrampoline : System.Array.FindIndex(_occupants, o => o == null);
             if (hole == null && free < 0) return;

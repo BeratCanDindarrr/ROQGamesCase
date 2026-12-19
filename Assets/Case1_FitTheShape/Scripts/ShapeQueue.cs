@@ -27,6 +27,9 @@ namespace RoqCase.FitTheShape
         [Tooltip("Part of the step the base leaves after the top: more stretches and bends it more; 0 moves it as a rigid block.")]
         [SerializeField, Range(0f, 0.9f)] private float slinkySpread = 0.2f;
 
+        [Tooltip("A tap on a column that is still stepping forward plays the rest of the step this many times faster.")]
+        [SerializeField] private float hurryTimeScale = 4f;
+
         [Tooltip("How far behind the last cell a new shape appears, in cell spacings.")]
         [SerializeField] private float spawnOffset = 0.8f;
         [Tooltip("How fast the ground shadow of a taken shape fades out.")]
@@ -38,6 +41,8 @@ namespace RoqCase.FitTheShape
             public readonly List<Transform> Shapes = new List<Transform>();
             public readonly List<Transform> Bag = new List<Transform>();
             public int Left;
+            // The column's shapes stepping forward after the last take.
+            public Sequence Step;
         }
 
         private readonly List<Column> _columns = new List<Column>();
@@ -85,12 +90,21 @@ namespace RoqCase.FitTheShape
 
         private Column FindByFront(Transform shape) => _columns.Find(c => c.Shapes.Count > 0 && c.Shapes[0] == shape);
 
-        // Hands the front shape over from wherever it is on its way up and refills the column behind it. Returns the
-        // shape's size at rest on a trampoline.
+        // The shape's column is still stepping forward: the rest of that step plays fast and then runs when it is done.
+        // False if the column is at rest.
+        public bool Hurry(Transform shape, System.Action then)
+        {
+            var step = FindByFront(shape)?.Step;
+            if (step == null || !step.IsActive() || step.IsComplete()) return false;
+            step.timeScale = hurryTimeScale;
+            step.OnComplete(() => then());
+            return true;
+        }
+
+        // Hands the front shape over and refills the column behind it. Returns the shape's size at rest on a trampoline.
         public Vector3 Take(Transform shape)
         {
             var column = FindByFront(shape);
-            shape.DOKill();
             column.Shapes.RemoveAt(0);
             // Its ground shadow stays behind and fades as the shape leaves the floor.
             var shadow = shape.GetComponentInChildren<SpriteRenderer>();
@@ -99,22 +113,22 @@ namespace RoqCase.FitTheShape
 
             if (column.Left > 0) Add(column);
 
+            column.Step = DOTween.Sequence().SetLink(gameObject);
             for (var i = 0; i < column.Shapes.Count; i++)
             {
                 var moving = column.Shapes[i];
-                moving.DOKill();
                 moving.SetParent(column.Cells[i], true);
                 var delay = slideDelay + i * slideStagger;
                 if (moving.localScale == Vector3.zero)
                 {
                     // The new one pops in at the back.
-                    moving.DOLocalMove(Vector3.zero, slideDuration).SetEase(slideEase).SetDelay(delay).SetLink(moving.gameObject);
-                    moving.DOScale(_templates[0].localScale, slideDuration).SetEase(slideEase).SetDelay(delay).SetLink(moving.gameObject);
+                    column.Step.Insert(delay, moving.DOLocalMove(Vector3.zero, slideDuration).SetEase(slideEase));
+                    column.Step.Insert(delay, moving.DOScale(_templates[0].localScale, slideDuration).SetEase(slideEase));
                     continue;
                 }
                 var cell = column.Cells[i];
-                Slinky.Hop(moving, () => cell.position, _templates[0].localScale, slinkyHeight, slinkyDuration, slinkySpread, false)
-                    .SetDelay(delay);
+                column.Step.Insert(delay,
+                    Slinky.Hop(moving, () => cell.position, _templates[0].localScale, slinkyHeight, slinkyDuration, slinkySpread, false));
             }
             return _templates[0].localScale;
         }
