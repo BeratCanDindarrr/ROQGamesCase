@@ -6,12 +6,15 @@ using UnityEngine.InputSystem;
 namespace RoqCase.Stickerdom
 {
     // Tap a waiting sticker: it is pressed down, peels off from the edge facing away from its slot,
-    // snaps free and lifts, flutters along an arc to its category card, sticks there and fills the card's counter.
+    // snaps free and lifts, flutters along an arc to the first empty card, sticks there and fills the card's counter;
+    // the card then peels its surface off with the sticker on it (StickerCard).
     [RequireComponent(typeof(StickerPeel))]
     public class StickerSequence : MonoBehaviour
     {
-        [Tooltip("The spot in the card this sticker sticks onto; its sprite bounds set the landed size.")]
+        [Tooltip("This sticker's silhouette; it moves to whichever card the sticker claims, and its sprite bounds set the landed size.")]
         [SerializeField] private Transform target;
+        [Tooltip("Name the claimed card's label unrolls with.")]
+        [SerializeField] private string category = "Stickers";
 
         [Header("Press (anticipation)")]
         [SerializeField] private float pressScale = 0.94f;
@@ -119,7 +122,6 @@ namespace RoqCase.Stickerdom
         [SerializeField] private float vfxScale = 3f;
 
         [Header("Card (pushed back on touch-down, pops with the sparkles)")]
-        [SerializeField] private Transform card;
         [Tooltip("Anticipation: the card sinks to this scale when the sticker touches it and holds there until it is stuck.")]
         [SerializeField] private float cardPressScale = 0.95f;
         [SerializeField] private float cardPressDuration = 0.12f;
@@ -128,14 +130,11 @@ namespace RoqCase.Stickerdom
         [SerializeField] private float cardPunchDuration = 0.5f;
 
         [Header("Counter (pops and turns to the filled colour)")]
-        [SerializeField] private TMP_Text counter;
-        [SerializeField] private SpriteRenderer counterBadge;
-        [SerializeField] private string filledCount = "1/1";
         [SerializeField] private float counterPunch = 0.28f;
         [SerializeField] private float counterPunchDuration = 0.22f;
         [SerializeField] private Color filledBadgeColor = new Color(0.18f, 0.62f, 0.36f, 1f);
 
-        [Tooltip("Told when this card is filled; plays the finale once every card is.")]
+        [Tooltip("Knows the cards: hands out the first empty one, and plays the finale once every card has been cleared.")]
         [SerializeField] private StickerFinale finale;
 
         [Header("Sound (one AudioSource per sticker: its pitch is set per shot)")]
@@ -159,11 +158,19 @@ namespace RoqCase.Stickerdom
         private bool _started;
         private Vector3 _cardRest;
         private Tween _cardTween;
+        // The card claimed on tap, and its parts.
+        private StickerCard _slot;
+        private bool _complete;
+        private Transform _card;
+        private TMP_Text _counter;
+        private SpriteRenderer _counterBadge;
+        private SpriteRenderer _ghost;
 
         private void Awake()
         {
             _peel = GetComponent<StickerPeel>();
             _camera = Camera.main;
+            _ghost = target != null ? target.GetComponent<SpriteRenderer>() : null;
         }
 
         private void OnDestroy() => _sequence?.Kill();
@@ -178,6 +185,19 @@ namespace RoqCase.Stickerdom
 
         public void Play()
         {
+            var slot = finale != null && target != null ? finale.FreeCard(category) : null;
+            if (slot == null) return; // every card is taken: the tap waits for one to clear
+            _slot = slot;
+            // The card counts every sticker of this category in the scene.
+            var total = 0;
+            foreach (var sticker in FindObjectsByType<StickerSequence>(FindObjectsSortMode.None))
+                if (sticker.category == category) total++;
+            _slot.Claim(category, total);
+            _card = _slot.transform;
+            _counter = _slot.Counter;
+            _counterBadge = _slot.CounterBadge;
+            target.SetParent(_card, false); // the landing spot sits at the same place in every card
+
             _started = true;
             _sequence?.Kill();
             // Same fold direction for peel, flight and lay-down: the flat leading part is also the part that sticks first.
@@ -208,7 +228,6 @@ namespace RoqCase.Stickerdom
                 _peel.ShadowRenderer.sortingOrder = airborneSortingOrder - 1;
                 ReleasePage();
             });
-            if (target == null) return;
             _laying = false;
             _sequence.Append(BuildFlight());
             _sequence.Join(DOTween.To(() => _peel.ShadowOffset, v => _peel.ShadowOffset = v, liftShadowOffset, yankDuration)
@@ -305,8 +324,7 @@ namespace RoqCase.Stickerdom
                 .SetEase(layShadowEase));
             attach.Insert(lipShadowFadeDelay, DOTween.To(() => _peel.LipShadowScale, v => _peel.LipShadowScale = v, 0f, lipShadowFadeDuration)
                 .SetEase(Ease.OutQuad));
-            var ghost = target.GetComponent<SpriteRenderer>();
-            if (ghost != null) attach.Join(ghost.DOFade(0f, ghostFadeDuration).SetEase(Ease.OutQuad));
+            if (_ghost != null) attach.Join(_ghost.DOFade(0f, ghostFadeDuration).SetEase(Ease.OutQuad));
             // The ease's long tail is barely visible: shine when it reads as down, not when the tween ends.
             var shineAt = layDuration * sparkleAt;
             attach.Insert(shineAt, PlayShine());
@@ -321,8 +339,8 @@ namespace RoqCase.Stickerdom
             if (page != null) page.DOPunchScale(-Vector3.one * pageRecoil, pageRecoilDuration, 1, 0f).SetLink(page.gameObject);
         }
 
-        // Light band across the seated sticker; the finale replays it.
-        public Tween PlayShine() =>
+        // Light band across the seated sticker.
+        private Tween PlayShine() =>
             DOTween.To(() => _peel.ShineProgress, v => _peel.ShineProgress = v, 1f, shineDuration).From(0f).SetEase(shineEase).SetLink(gameObject);
 
         private void FillCard()
@@ -330,16 +348,16 @@ namespace RoqCase.Stickerdom
             PopCounter();
             var note = finale != null && stuckSemitones.Length > 0 ? stuckSemitones[finale.NextStuckIndex() % stuckSemitones.Length] : 0f;
             PlaySound(stuckClip, stuckVolume, Mathf.Pow(2f, note / 12f));
-            if (card == null)
+            if (_card == null)
             {
                 Celebrate();
                 return;
             }
             _cardTween?.Kill();
             // The burst waits for the card to land back at rest: it marks the card as complete, not the slap.
-            _cardTween = DOTween.Sequence().SetLink(card.gameObject)
-                .Append(card.DOScale(_cardRest * cardPopScale, cardPunchDuration * 0.45f).SetEase(Ease.InOutSine)) // soft swell, not a snap
-                .Append(card.DOScale(_cardRest, cardPunchDuration * 0.55f).SetEase(Ease.InOutSine))
+            _cardTween = DOTween.Sequence().SetLink(_card.gameObject)
+                .Append(_card.DOScale(_cardRest * cardPopScale, cardPunchDuration * 0.45f).SetEase(Ease.InOutSine)) // soft swell, not a snap
+                .Append(_card.DOScale(_cardRest, cardPunchDuration * 0.55f).SetEase(Ease.InOutSine))
                 .AppendCallback(Celebrate);
         }
 
@@ -347,29 +365,30 @@ namespace RoqCase.Stickerdom
         {
             SpawnVfx(attachBurst, target.position);
             SpawnVfx(sparklePop, target.position);
-            if (finale != null) finale.Filled(this);
+            if (_complete) _slot.Clear(finale.Cleared); // the particles play over the card clearing itself
         }
 
         private void PressCard()
         {
-            if (card == null) return;
-            _cardRest = card.localScale;
-            transform.SetParent(card, true); // from here the sticker moves with its card
+            if (_card == null) return;
+            _cardRest = _card.localScale;
+            transform.SetParent(_card, true); // from here the sticker moves with its card
+            _slot.Unroll();
             PlaySound(touchClip, touchVolume, 1f + Random.Range(-pitchJitter, pitchJitter));
-            _cardTween = card.DOScale(_cardRest * cardPressScale, cardPressDuration).SetEase(Ease.OutQuad).SetLink(card.gameObject);
+            _cardTween = _card.DOScale(_cardRest * cardPressScale, cardPressDuration).SetEase(Ease.OutQuad).SetLink(_card.gameObject);
         }
 
         private void PopCounter()
         {
-            if (counter != null)
+            _complete = _slot.Fill(_peel);
+            if (_counter != null)
             {
-                counter.text = filledCount;
-                counter.transform.DOPunchScale(counter.transform.localScale * counterPunch, counterPunchDuration, 1, 0f).SetLink(counter.gameObject);
+                _counter.transform.DOPunchScale(_counter.transform.localScale * counterPunch, counterPunchDuration, 1, 0f).SetLink(_counter.gameObject);
             }
-            if (counterBadge == null) return;
-            var badge = counterBadge.transform;
-            badge.DOPunchScale(badge.localScale * counterPunch, counterPunchDuration, 1, 0f).SetLink(counterBadge.gameObject);
-            counterBadge.DOColor(filledBadgeColor, counterPunchDuration).SetLink(counterBadge.gameObject);
+            if (_counterBadge == null) return;
+            var badge = _counterBadge.transform;
+            badge.DOPunchScale(badge.localScale * counterPunch, counterPunchDuration, 1, 0f).SetLink(_counterBadge.gameObject);
+            if (_complete) _counterBadge.DOColor(filledBadgeColor, counterPunchDuration).SetLink(_counterBadge.gameObject);
         }
 
         private void OnStuck()
@@ -378,8 +397,7 @@ namespace RoqCase.Stickerdom
             _peel.LiftAngle = 0f;
             _peel.Renderer.sortingOrder = seatedSortingOrder;
             _peel.ShadowRenderer.sortingOrder = seatedSortingOrder - 1;
-            var ghost = target.GetComponent<SpriteRenderer>();
-            if (ghost != null) ghost.enabled = false;
+            if (_ghost != null) _ghost.enabled = false;
         }
 
         private void PlaySound(AudioClip clip, float volume, float pitch)

@@ -219,6 +219,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 171885745}
+  - component: {fileID: 171885746}
   m_Layer: 0
   m_Name: Card_Cars
   m_TagString: Untagged
@@ -249,6 +250,56 @@ Transform:
   - {fileID: 2053240399}
   m_Father: {fileID: 847039038}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &171885746
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 171885744}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f40de07ecfb57b4088ac4e40ec68ae3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerCard
+  peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
+  bakePixelsPerUnit: 140
+  labelResolution: 96
+  sheetResolution: 32
+  titleTab: {fileID: 892899435}
+  title: {fileID: 1640076112}
+  rollRadius: 0.16
+  labelPopFrom: {x: -0.7, y: -0.5}
+  labelPopJump: 0.9
+  labelPopDuration: 0.35
+  labelUnrollDuration: 0.8
+  labelUnrollEase: 4
+  labelRollDuration: 0.65
+  labelRollEase: 5
+  labelHopOffset: {x: -0.7, y: 0}
+  labelHopHeight: 0.45
+  labelHopDuration: 0.5
+  labelBackShade: 0.82
+  surface: {fileID: 1345440811}
+  counter: {fileID: 874131139}
+  counterBadge: {fileID: 943706454}
+  sheetPeelDirection: {x: 1, y: 1}
+  sheetCurlRadius: 0.45
+  sheetLiftAngle: 175
+  sheetCornerDuration: 0.09
+  sheetPeelProgress: 1
+  sheetPeelDuration: 0.65
+  sheetPeelEase: 5
+  flyOverlap: 0.12
+  flyOffset: {x: 3, y: 11}
+  flyDuration: 0.6
+  flyEase: 3
+  flyTilt: -70
+  flyProgress: 0.8
+  flyLiftAngle: 140
+  flyShadowOffset: {x: 0.35, y: -0.45}
+  sheetSortingOrder: 45
+  airborneSortingOrder: 100
 --- !u!1 &210597623
 GameObject:
   m_ObjectHideFlags: 0
@@ -621,6 +672,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 278672468}
+  - component: {fileID: 278672469}
   m_Layer: 0
   m_Name: Card_Fruits
   m_TagString: Untagged
@@ -651,6 +703,56 @@ Transform:
   - {fileID: 48519240}
   m_Father: {fileID: 847039038}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &278672469
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 278672467}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f40de07ecfb57b4088ac4e40ec68ae3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerCard
+  peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
+  bakePixelsPerUnit: 140
+  labelResolution: 96
+  sheetResolution: 32
+  titleTab: {fileID: 1894394004}
+  title: {fileID: 210597625}
+  rollRadius: 0.16
+  labelPopFrom: {x: -0.7, y: -0.5}
+  labelPopJump: 0.9
+  labelPopDuration: 0.35
+  labelUnrollDuration: 0.8
+  labelUnrollEase: 4
+  labelRollDuration: 0.65
+  labelRollEase: 5
+  labelHopOffset: {x: -0.7, y: 0}
+  labelHopHeight: 0.45
+  labelHopDuration: 0.5
+  labelBackShade: 0.82
+  surface: {fileID: 612683014}
+  counter: {fileID: 1412432220}
+  counterBadge: {fileID: 1390676886}
+  sheetPeelDirection: {x: 0, y: 1}
+  sheetCurlRadius: 0.45
+  sheetLiftAngle: 175
+  sheetCornerDuration: 0.09
+  sheetPeelProgress: 1
+  sheetPeelDuration: 0.65
+  sheetPeelEase: 5
+  flyOverlap: 0.12
+  flyOffset: {x: 0, y: 11}
+  flyDuration: 0.6
+  flyEase: 3
+  flyTilt: 25
+  flyProgress: 0.8
+  flyLiftAngle: 140
+  flyShadowOffset: {x: 0.35, y: -0.45}
+  sheetSortingOrder: 45
+  airborneSortingOrder: 100
 --- !u!1 &309475241
 GameObject:
   m_ObjectHideFlags: 0
@@ -1432,6 +1534,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 508091803}
+  - component: {fileID: 508091804}
   m_Layer: 0
   m_Name: Card_Dogs
   m_TagString: Untagged
@@ -1462,6 +1565,56 @@ Transform:
   - {fileID: 1772276732}
   m_Father: {fileID: 847039038}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &508091804
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 508091802}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8f40de07ecfb57b4088ac4e40ec68ae3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerCard
+  peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
+  bakePixelsPerUnit: 140
+  labelResolution: 96
+  sheetResolution: 32
+  titleTab: {fileID: 1805608583}
+  title: {fileID: 441509682}
+  rollRadius: 0.16
+  labelPopFrom: {x: -0.7, y: -0.5}
+  labelPopJump: 0.9
+  labelPopDuration: 0.35
+  labelUnrollDuration: 0.8
+  labelUnrollEase: 4
+  labelRollDuration: 0.65
+  labelRollEase: 5
+  labelHopOffset: {x: -0.7, y: 0}
+  labelHopHeight: 0.45
+  labelHopDuration: 0.5
+  labelBackShade: 0.82
+  surface: {fileID: 1758714658}
+  counter: {fileID: 309475243}
+  counterBadge: {fileID: 852045008}
+  sheetPeelDirection: {x: -1, y: 1}
+  sheetCurlRadius: 0.45
+  sheetLiftAngle: 175
+  sheetCornerDuration: 0.09
+  sheetPeelProgress: 1
+  sheetPeelDuration: 0.65
+  sheetPeelEase: 5
+  flyOverlap: 0.12
+  flyOffset: {x: -3, y: 11}
+  flyDuration: 0.6
+  flyEase: 3
+  flyTilt: 70
+  flyProgress: 0.8
+  flyLiftAngle: 140
+  flyShadowOffset: {x: 0.35, y: -0.45}
+  sheetSortingOrder: 45
+  airborneSortingOrder: 100
 --- !u!1 &548803014
 GameObject:
   m_ObjectHideFlags: 0
@@ -2893,6 +3046,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerSequence
   target: {fileID: 2053240399}
+  category: Cars
   pressScale: 0.94
   pressDuration: 0.07
   peelDirection: {x: 1, y: 1}
@@ -2946,14 +3100,10 @@ MonoBehaviour:
   vfxSortingOrder: 120
   vfxZ: -1
   vfxScale: 2.2
-  card: {fileID: 171885745}
   cardPressScale: 0.95
   cardPressDuration: 0.12
   cardPopScale: 1.1
   cardPunchDuration: 0.5
-  counter: {fileID: 874131139}
-  counterBadge: {fileID: 943706454}
-  filledCount: 1/1
   counterPunch: 0.28
   counterPunchDuration: 0.22
   filledBadgeColor: {r: 0.18, g: 0.62, b: 0.36, a: 1}
@@ -3993,6 +4143,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerSequence
   target: {fileID: 48519240}
+  category: Fruits
   pressScale: 0.94
   pressDuration: 0.07
   peelDirection: {x: 1, y: 1}
@@ -4046,14 +4197,10 @@ MonoBehaviour:
   vfxSortingOrder: 120
   vfxZ: -1
   vfxScale: 2.2
-  card: {fileID: 278672468}
   cardPressScale: 0.95
   cardPressDuration: 0.12
   cardPopScale: 1.1
   cardPunchDuration: 0.5
-  counter: {fileID: 1412432220}
-  counterBadge: {fileID: 1390676886}
-  filledCount: 1/1
   counterPunch: 0.28
   counterPunchDuration: 0.22
   filledBadgeColor: {r: 0.18, g: 0.62, b: 0.36, a: 1}
@@ -4912,6 +5059,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerSequence
   target: {fileID: 1772276732}
+  category: Dogs
   pressScale: 0.94
   pressDuration: 0.07
   peelDirection: {x: 1, y: 1}
@@ -4965,14 +5113,10 @@ MonoBehaviour:
   vfxSortingOrder: 120
   vfxZ: -1
   vfxScale: 2.2
-  card: {fileID: 508091803}
   cardPressScale: 0.95
   cardPressDuration: 0.12
   cardPopScale: 1.1
   cardPunchDuration: 0.5
-  counter: {fileID: 309475243}
-  counterBadge: {fileID: 852045008}
-  filledCount: 1/1
   counterPunch: 0.28
   counterPunchDuration: 0.22
   filledBadgeColor: {r: 0.18, g: 0.62, b: 0.36, a: 1}

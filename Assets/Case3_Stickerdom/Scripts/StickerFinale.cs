@@ -1,11 +1,10 @@
-using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 
 namespace RoqCase.Stickerdom
 {
-    // Once every card is filled: the cards hop in a wave with a shine, confetti rises from the card row
-    // and the empty page steps back so the finished cards hold the frame.
+    // Once every sticker has been carried off its card: the emptied cards hop in a wave, confetti rises
+    // from the card row and the empty page steps back.
     public class StickerFinale : MonoBehaviour
     {
         [Tooltip("Left to right; the wave runs in this order.")]
@@ -35,7 +34,7 @@ namespace RoqCase.Stickerdom
         [SerializeField, Range(0f, 1f)] private float finaleVolume = 1f;
 
         private int _stuck;
-        private readonly List<StickerSequence> _filled = new List<StickerSequence>();
+        private int _cleared;
         private Sequence _sequence;
 
         private void OnDestroy() => _sequence?.Kill();
@@ -43,10 +42,25 @@ namespace RoqCase.Stickerdom
         // Order in which cards got stuck (0, 1, 2): the stickers pitch their note by it.
         public int NextStuckIndex() => _stuck++;
 
-        public void Filled(StickerSequence sticker)
+        // The card already collecting this category, else the leftmost empty one; null while all are taken.
+        public StickerCard FreeCard(string category)
         {
-            _filled.Add(sticker);
-            if (_filled.Count == cards.Length) Play();
+            StickerCard empty = null;
+            foreach (var card in cards)
+            {
+                var slot = card.GetComponent<StickerCard>();
+                if (slot == null) continue;
+                if (slot.Accepts(category)) return slot;
+                if (empty == null && !slot.Occupied) empty = slot;
+            }
+            return empty;
+        }
+
+        // A card's surface has flown off with its sticker.
+        // shortcut: assumes as many categories as cards; count the scene's categories if that changes.
+        public void Cleared()
+        {
+            if (++_cleared == cards.Length) Play();
         }
 
         private void Play()
@@ -58,8 +72,6 @@ namespace RoqCase.Stickerdom
                 var at = startDelay + i * stagger;
                 _sequence.Insert(at, card.DOPunchPosition(Vector3.up * hopHeight, hopDuration, 1, 0f));
                 _sequence.Insert(at, card.DOPunchScale(Vector3.one * hopScale, hopDuration, 1, 0f));
-                var sticker = _filled.Find(s => s.transform.parent == card);
-                if (sticker != null) _sequence.Insert(at, sticker.PlayShine());
             }
 
             _sequence.InsertCallback(startDelay + (cards.Length - 1) * stagger, () =>

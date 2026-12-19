@@ -43,6 +43,20 @@ namespace RoqCase.Stickerdom
         public float LipShadowScale { get => _lipShadowScale; set { _lipShadowScale = value; _dirty = true; } }
         // Light band crossing the front: 0 and 1 are both off the sticker. Width and strength are on the material.
         public float ShineProgress { get => _frontMat.GetFloat(ShineProgressId); set => _frontMat.SetFloat(ShineProgressId, value); }
+        // Colour of the paper's back, seen where it is folded or rolled over.
+        public Color BackColor { set => _frontMat.SetColor("_BackColor", value); }
+        // Fades the paper and its drop shadow together.
+        public float Alpha
+        {
+            get => _frontMat.GetColor("_Tint").a;
+            set
+            {
+                _frontMat.SetColor("_Tint", new Color(1f, 1f, 1f, value));
+                // See-through paper must not hide its own folds behind the depth buffer (it shows as stripes).
+                _frontMat.SetFloat("_ZWrite", value < 1f ? 0f : 1f);
+                _shadowMat.SetColor("_Tint", new Color(shadowColor.r, shadowColor.g, shadowColor.b, shadowColor.a * value));
+            }
+        }
         // World-space offset of the drop shadow from the sticker.
         public Vector2 ShadowOffset { get; set; }
         public MeshRenderer Renderer { get; private set; }
@@ -65,6 +79,22 @@ namespace RoqCase.Stickerdom
         private bool _dirty = true;
         private Material _frontMat, _shadowMat;
         private Transform _shadow;
+
+        // A peelable sheet made at runtime (e.g. from a baked sprite); built inactive so Awake sees its sprite and material.
+        public static StickerPeel Create(string objectName, Sprite sprite, Material material, int sortingOrder, Vector3 position, int resolution)
+        {
+            var go = new GameObject(objectName);
+            go.SetActive(false);
+            go.transform.position = position;
+            var renderer = go.AddComponent<SpriteRenderer>();
+            renderer.sprite = sprite;
+            renderer.sortingOrder = sortingOrder;
+            var peel = go.AddComponent<StickerPeel>();
+            peel.peelMaterial = material;
+            peel.gridResolution = resolution;
+            go.SetActive(true);
+            return peel;
+        }
 
         private void Awake()
         {
