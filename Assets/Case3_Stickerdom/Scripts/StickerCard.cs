@@ -11,9 +11,6 @@ namespace RoqCase.Stickerdom
     // peels off with the stickers on it and flies out, leaving the card empty again.
     public class StickerCard : MonoBehaviour
     {
-        // Unused layer the parts sit on only for the one render that bakes them into a sprite.
-        private const int BakeLayer = 31;
-
         [SerializeField] private Material peelMaterial;
         [Tooltip("Resolution of the baked label and surface (the screen shows ~70 px per unit).")]
         [SerializeField] private float bakePixelsPerUnit = 140f;
@@ -239,67 +236,13 @@ namespace RoqCase.Stickerdom
             roll.Alpha = 1f - Mathf.Pow(1f - opacity, 1f / layers);
         }
 
-        // Renders the parts as they look right now into one sprite over area and wraps it in a peelable mesh,
-        // so separate sprites and text bend as a single piece of paper.
         private StickerPeel Bake(string bakedName, Renderer[] parts, Bounds area, Vector2 pivot, Color edge, int sortingOrder, int resolution)
         {
-            var width = Mathf.CeilToInt(area.size.x * bakePixelsPerUnit);
-            var height = Mathf.CeilToInt(area.size.y * bakePixelsPerUnit);
-            var rt = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
-            var cam = new GameObject("BakeCamera").AddComponent<Camera>();
-            cam.enabled = false;
-            cam.orthographic = true;
-            cam.orthographicSize = area.extents.y;
-            cam.aspect = (float)width / height;
-            cam.nearClipPlane = 0.1f;
-            cam.farClipPlane = 20f;
-            cam.transform.position = new Vector3(area.center.x, area.center.y, area.center.z - 10f);
-            cam.allowHDR = false; // an HDR target has no alpha channel
-            cam.allowMSAA = false;
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = new Color(edge.r, edge.g, edge.b, 0f); // soft edges blend toward their own colour, not black
-            cam.cullingMask = 1 << BakeLayer;
-            cam.targetTexture = rt;
-
-            var layers = new int[parts.Length];
-            var shown = new bool[parts.Length];
-            for (var i = 0; i < parts.Length; i++)
-            {
-                layers[i] = parts[i].gameObject.layer;
-                shown[i] = parts[i].enabled;
-                parts[i].gameObject.layer = BakeLayer;
-                parts[i].enabled = true;
-            }
-            cam.Render();
-            for (var i = 0; i < parts.Length; i++)
-            {
-                parts[i].gameObject.layer = layers[i];
-                parts[i].enabled = shown[i];
-            }
-
-            var previous = RenderTexture.active;
-            RenderTexture.active = rt;
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            texture.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
-            texture.Apply();
-            RenderTexture.active = previous;
-            cam.targetTexture = null;
-            RenderTexture.ReleaseTemporary(rt);
-            Destroy(cam.gameObject);
-
-            var sprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), pivot, bakePixelsPerUnit, 0, SpriteMeshType.FullRect);
-            var position = new Vector3(Mathf.Lerp(area.min.x, area.max.x, pivot.x), Mathf.Lerp(area.min.y, area.max.y, pivot.y), parts[0].transform.position.z);
-            var peel = StickerPeel.Create(bakedName, sprite, peelMaterial, sortingOrder, position, resolution);
+            var peel = StickerPeel.Bake(bakedName, parts, area, pivot, edge, peelMaterial, sortingOrder, resolution, bakePixelsPerUnit);
             peel.transform.SetParent(transform, true); // moves with the card's press and pop
             return peel;
         }
 
-        private static void Discard(StickerPeel peel)
-        {
-            var sprite = peel.GetComponent<SpriteRenderer>().sprite;
-            Destroy(sprite.texture);
-            Destroy(sprite);
-            Destroy(peel.gameObject);
-        }
+        private static void Discard(StickerPeel peel) => peel.Discard();
     }
 }

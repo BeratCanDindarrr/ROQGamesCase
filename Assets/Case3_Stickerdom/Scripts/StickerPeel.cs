@@ -96,6 +96,72 @@ namespace RoqCase.Stickerdom
             return peel;
         }
 
+        // Unused layer the parts sit on only for the one render that bakes them into a sprite.
+        private const int BakeLayer = 31;
+
+        // Renders the parts as they look right now into one sprite over area and wraps it in a peelable mesh,
+        // so separate sprites and text bend as a single piece of paper. Remove it with Discard.
+        public static StickerPeel Bake(string bakedName, Renderer[] parts, Bounds area, Vector2 pivot, Color edge,
+            Material material, int sortingOrder, int resolution, float pixelsPerUnit)
+        {
+            var width = Mathf.CeilToInt(area.size.x * pixelsPerUnit);
+            var height = Mathf.CeilToInt(area.size.y * pixelsPerUnit);
+            var rt = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
+            var cam = new GameObject("BakeCamera").AddComponent<Camera>();
+            cam.enabled = false;
+            cam.orthographic = true;
+            cam.orthographicSize = area.extents.y;
+            cam.aspect = (float)width / height;
+            cam.nearClipPlane = 0.1f;
+            cam.farClipPlane = 20f;
+            cam.transform.position = new Vector3(area.center.x, area.center.y, area.center.z - 10f);
+            cam.allowHDR = false; // an HDR target has no alpha channel
+            cam.allowMSAA = false;
+            cam.clearFlags = CameraClearFlags.SolidColor;
+            cam.backgroundColor = new Color(edge.r, edge.g, edge.b, 0f); // soft edges blend toward their own colour, not black
+            cam.cullingMask = 1 << BakeLayer;
+            cam.targetTexture = rt;
+
+            var layers = new int[parts.Length];
+            var shown = new bool[parts.Length];
+            for (var i = 0; i < parts.Length; i++)
+            {
+                layers[i] = parts[i].gameObject.layer;
+                shown[i] = parts[i].enabled;
+                parts[i].gameObject.layer = BakeLayer;
+                parts[i].enabled = true;
+            }
+            cam.Render();
+            for (var i = 0; i < parts.Length; i++)
+            {
+                parts[i].gameObject.layer = layers[i];
+                parts[i].enabled = shown[i];
+            }
+
+            var previous = RenderTexture.active;
+            RenderTexture.active = rt;
+            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            texture.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
+            texture.Apply();
+            RenderTexture.active = previous;
+            cam.targetTexture = null;
+            RenderTexture.ReleaseTemporary(rt);
+            Destroy(cam.gameObject);
+
+            var sprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), pivot, pixelsPerUnit, 0, SpriteMeshType.FullRect);
+            var position = new Vector3(Mathf.Lerp(area.min.x, area.max.x, pivot.x), Mathf.Lerp(area.min.y, area.max.y, pivot.y), parts[0].transform.position.z);
+            return Create(bakedName, sprite, material, sortingOrder, position, resolution);
+        }
+
+        // Destroys a baked sheet together with the sprite and texture made for it.
+        public void Discard()
+        {
+            var sprite = GetComponent<SpriteRenderer>().sprite;
+            Destroy(sprite.texture);
+            Destroy(sprite);
+            Destroy(gameObject);
+        }
+
         private void Awake()
         {
             var sprite = GetComponent<SpriteRenderer>();

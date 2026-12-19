@@ -2,6 +2,7 @@ using DG.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Serialization;
 
 namespace RoqCase.Stickerdom
 {
@@ -134,8 +135,9 @@ namespace RoqCase.Stickerdom
         [SerializeField] private float counterPunchDuration = 0.22f;
         [SerializeField] private Color filledBadgeColor = new Color(0.18f, 0.62f, 0.36f, 1f);
 
-        [Tooltip("Knows the cards: hands out the first empty one, and plays the finale once every card has been cleared.")]
-        [SerializeField] private StickerFinale finale;
+        [Tooltip("Knows the cards: hands out the first empty one once the book is open, and closes the book once every card has been cleared.")]
+        [FormerlySerializedAs("finale")]
+        [SerializeField] private StickerBook book;
 
         [Header("Sound (one AudioSource per sticker: its pitch is set per shot)")]
         [SerializeField] private AudioSource audioSource;
@@ -185,7 +187,7 @@ namespace RoqCase.Stickerdom
 
         public void Play()
         {
-            var slot = finale != null && target != null ? finale.FreeCard(category) : null;
+            var slot = book != null && target != null ? book.FreeCard(category) : null;
             if (slot == null) return; // every card is taken: the tap waits for one to clear
             _slot = slot;
             // The card counts every sticker of this category in the scene.
@@ -346,7 +348,7 @@ namespace RoqCase.Stickerdom
         private void FillCard()
         {
             PopCounter();
-            var note = finale != null && stuckSemitones.Length > 0 ? stuckSemitones[finale.NextStuckIndex() % stuckSemitones.Length] : 0f;
+            var note = book != null && stuckSemitones.Length > 0 ? stuckSemitones[book.NextStuckIndex() % stuckSemitones.Length] : 0f;
             PlaySound(stuckClip, stuckVolume, Mathf.Pow(2f, note / 12f));
             if (_card == null)
             {
@@ -365,7 +367,7 @@ namespace RoqCase.Stickerdom
         {
             SpawnVfx(attachBurst, target.position);
             SpawnVfx(sparklePop, target.position);
-            if (_complete) _slot.Clear(finale.Cleared); // the particles play over the card clearing itself
+            if (_complete) _slot.Clear(book.Cleared); // the particles play over the card clearing itself
         }
 
         private void PressCard()

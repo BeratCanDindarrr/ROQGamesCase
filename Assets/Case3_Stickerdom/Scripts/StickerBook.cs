@@ -1,0 +1,227 @@
+using DG.Tweening;
+using RoqCase.Common;
+using UnityEngine;
+
+namespace RoqCase.Stickerdom
+{
+    // The sticker sheet is a page in a book. Intro: the closed book slides in from the right, its cover and one blank leaf turn
+    // to the left onto the sticker page while the cards drop in from the left. Once every card has been cleared
+    // the leaf and cover turn back shut as the cards leave from the right, the shut book gets its impact
+    // (camera punch, confetti), then is picked up by its bottom-left corner and thrown out to the left, and the scene
+    // starts over with a fresh book.
+    public class StickerBook : MonoBehaviour
+    {
+        [Tooltip("Left to right; they drop in in this order and leave in the reverse.")]
+        [SerializeField] private Transform[] cards;
+        [Tooltip("Everything that travels with the book: the page and the stickers waiting on it.")]
+        [SerializeField] private Transform[] bookRoots;
+
+        [Header("Cover and leaf (baked into bendable sheets on start)")]
+        [SerializeField] private Material peelMaterial;
+        [Tooltip("The cover's sprites and text; hidden once baked. The first one sets the cover's area.")]
+        [SerializeField] private Renderer[] coverParts;
+        [Tooltip("The sticker page: a blank copy of it is the leaf that turns after the cover.")]
+        [SerializeField] private SpriteRenderer pageSheet;
+        [SerializeField] private float bakePixelsPerUnit = 100f;
+        [SerializeField] private int sheetResolution = 40;
+        [Tooltip("Inside of the cover, seen once it is turned over.")]
+        [SerializeField] private Color coverInside = new Color(0.93f, 0.88f, 0.78f, 1f);
+        [Tooltip("Bend radius while turning: large for the stiff cover, smaller for the leaf.")]
+        [SerializeField] private float coverCurlRadius = 2.6f;
+        [SerializeField] private float leafCurlRadius = 1.3f;
+        [Tooltip("Bend radius once turned over: the fold tightens into the gutter so it does not lie over the page.")]
+        [SerializeField] private float flatCurlRadius = 0.12f;
+        [Tooltip("Depth of the cover, in front of the stickers (which write depth at z = 0).")]
+        [SerializeField] private float coverZ = -0.6f;
+        [SerializeField] private int coverSortingOrder = 60;
+
+        [Header("Intro (anticipation: book arrives; action: cover and leaf turn, cards drop)")]
+        [SerializeField] private Vector2 enterOffset = new Vector2(20f, 0f);
+        [SerializeField] private float enterDuration = 0.55f;
+        [SerializeField] private Ease enterEase = Ease.OutCubic;
+        [SerializeField] private float openDelay = 0.12f;
+        [SerializeField] private float coverTurnDuration = 0.7f;
+        [SerializeField] private Ease turnEase = Ease.InOutSine;
+        [Tooltip("The leaf starts turning this long after the cover.")]
+        [SerializeField] private float leafDelay = 0.28f;
+        [SerializeField] private float leafTurnDuration = 0.6f;
+        [Tooltip("Cards wait above the screen by this much.")]
+        [SerializeField] private float cardDropHeight = 9f;
+        [SerializeField] private float cardDropDuration = 0.5f;
+        [SerializeField] private float cardStagger = 0.1f;
+        [Tooltip("The first card drops this long after the cover starts to turn.")]
+        [SerializeField] private float cardDropDelay = 0.35f;
+
+        [Header("Ending (action: book shuts, cards leave; impact: slam; follow-through: book is picked up and thrown)")]
+        [Tooltip("Wait after the last card's surface is gone.")]
+        [SerializeField] private float startDelay = 0.1f;
+        [SerializeField] private float cardExitDuration = 0.4f;
+        [Tooltip("The shut book dips to this scale and springs back.")]
+        [SerializeField] private float slamPunch = 0.04f;
+        [SerializeField] private float slamDuration = 0.3f;
+        [SerializeField] private float zoomPunch = 0.03f;
+        [SerializeField] private float zoomDuration = 0.3f;
+        [SerializeField] private CameraFeedback cameraFeedback;
+        [SerializeField] private ParticleSystem confetti;
+        [SerializeField] private Vector3 confettiOffset = new Vector3(0f, 0.5f, -1f);
+        [Tooltip("The shut book rests this long before it leaves.")]
+        [SerializeField] private float holdDuration = 0.45f;
+        [Tooltip("Pick-up and throw are one accelerating move about the bottom-left corner: the path bends through liftOffset and ends throwOffset further on.")]
+        [SerializeField] private Vector2 liftOffset = new Vector2(-1.2f, 1.6f);
+        [SerializeField] private Vector2 throwOffset = new Vector2(-24f, 7f);
+        [Tooltip("Turn by the time it is gone; it passes 30-40 degrees while still on the desk.")]
+        [SerializeField] private float throwSpin = 90f;
+        [SerializeField] private float throwDuration = 0.8f;
+        [SerializeField] private Ease throwEase = Ease.InQuad;
+
+        [Header("Sound")]
+        [SerializeField] private AudioSource audioSource;
+        [SerializeField] private AudioClip finaleClip;
+        [SerializeField, Range(0f, 1f)] private float finaleVolume = 1f;
+
+        private int _stuck;
+        private int _cleared;
+        private bool _open;
+        private StickerPeel _cover, _leaf;
+        private Vector3[] _cardRest, _rootRest;
+        private Sequence _sequence;
+
+        // Start, not Awake: the bake renders the cover and page, which needs the scene fully set up.
+        private void Start()
+        {
+            var book = bookRoots[0];
+            _leaf = BakeSheet("Leaf", new Renderer[] { pageSheet }, pageSheet.bounds, pageSheet.color, coverSortingOrder - 2, leafCurlRadius, coverZ + 0.1f, book);
+            var cover = coverParts[0];
+            var coverColor = cover is SpriteRenderer sprite ? sprite.color : Color.clear;
+            _cover = BakeSheet("Cover", coverParts, cover.bounds, coverColor, coverSortingOrder, coverCurlRadius, coverZ, book);
+            _cover.BackColor = coverInside;
+            foreach (var part in coverParts) part.enabled = false;
+
+            _rootRest = new Vector3[bookRoots.Length];
+            for (var i = 0; i < bookRoots.Length; i++)
+            {
+                _rootRest[i] = bookRoots[i].position;
+                bookRoots[i].position += (Vector3)enterOffset;
+            }
+            _cardRest = new Vector3[cards.Length];
+            for (var i = 0; i < cards.Length; i++)
+            {
+                _cardRest[i] = cards[i].position;
+                cards[i].position += Vector3.up * cardDropHeight;
+            }
+            PlayIntro();
+        }
+
+        private void OnDestroy() => _sequence?.Kill();
+
+        // Order in which cards got stuck (0, 1, 2): the stickers pitch their note by it.
+        public int NextStuckIndex() => _stuck++;
+
+        // The card already collecting this category, else the leftmost empty one; null while all are taken
+        // or the book is not open yet.
+        public StickerCard FreeCard(string category)
+        {
+            if (!_open) return null;
+            StickerCard empty = null;
+            foreach (var card in cards)
+            {
+                var slot = card.GetComponent<StickerCard>();
+                if (slot == null) continue;
+                if (slot.Accepts(category)) return slot;
+                if (empty == null && !slot.Occupied) empty = slot;
+            }
+            return empty;
+        }
+
+        // A card's surface has flown off with its sticker.
+        // shortcut: assumes as many categories as cards; count the scene's categories if that changes.
+        public void Cleared()
+        {
+            if (++_cleared == cards.Length) PlayEnding();
+        }
+
+        // A sheet hinged on its left edge: progress 0 lies shut over the page, 1 is turned over to the left.
+        private StickerPeel BakeSheet(string sheetName, Renderer[] parts, Bounds area, Color edge, int sortingOrder, float curlRadius, float z, Transform parent)
+        {
+            var sheet = StickerPeel.Bake(sheetName, parts, area, new Vector2(0.5f, 0.5f), edge, peelMaterial, sortingOrder, sheetResolution, bakePixelsPerUnit);
+            var position = sheet.transform.position;
+            sheet.transform.position = new Vector3(position.x, position.y, z);
+            sheet.transform.SetParent(parent, true);
+            sheet.GetComponent<Collider>().enabled = false; // taps are for the stickers under it
+            sheet.SetPeelDirectionLocal(Vector2.left);
+            sheet.CurlRadius = curlRadius;
+            sheet.LiftAngle = 180f;
+            sheet.Progress = 0f;
+            return sheet;
+        }
+
+        // The bend is wide mid-turn and tightens toward the turned-over end.
+        private Tween Turn(StickerPeel sheet, float curlRadius, float to, float duration, Ease ease) =>
+            DOTween.To(() => sheet.Progress, v =>
+            {
+                sheet.Progress = v;
+                sheet.CurlRadius = Mathf.Lerp(curlRadius, flatCurlRadius, v * v);
+            }, to, duration).SetEase(ease);
+
+        private void PlayIntro()
+        {
+            _sequence = DOTween.Sequence().SetLink(gameObject);
+            for (var i = 0; i < bookRoots.Length; i++)
+                _sequence.Insert(0f, bookRoots[i].DOMove(_rootRest[i], enterDuration).SetEase(enterEase));
+
+            var openAt = enterDuration + openDelay;
+            _sequence.Insert(openAt, Turn(_cover, coverCurlRadius, 1f, coverTurnDuration, turnEase));
+            _sequence.Insert(openAt + leafDelay, Turn(_leaf, leafCurlRadius, 1f, leafTurnDuration, turnEase));
+            for (var i = 0; i < cards.Length; i++)
+                _sequence.Insert(openAt + cardDropDelay + i * cardStagger, cards[i].DOMove(_cardRest[i], cardDropDuration).SetEase(Ease.OutBack));
+            _sequence.AppendCallback(() => _open = true);
+        }
+
+        private void PlayEnding()
+        {
+            _open = false;
+            _sequence?.Kill();
+            _sequence = DOTween.Sequence().SetLink(gameObject).AppendInterval(startDelay);
+
+            // The leaf comes back first, the cover lands on it: the intro in reverse.
+            _sequence.Insert(startDelay, Turn(_leaf, leafCurlRadius, 0f, leafTurnDuration, turnEase));
+            var shutAt = startDelay + leafDelay + coverTurnDuration;
+            _sequence.Insert(startDelay + leafDelay, Turn(_cover, coverCurlRadius, 0f, coverTurnDuration, Ease.InQuad)); // accelerates into the slam
+            for (var i = 0; i < cards.Length; i++)
+            {
+                var card = cards[cards.Length - 1 - i];
+                _sequence.Insert(startDelay + i * cardStagger, card.DOMoveY(card.position.y + cardDropHeight, cardExitDuration).SetEase(Ease.InBack));
+            }
+
+            _sequence.InsertCallback(shutAt, Slam);
+            _sequence.Insert(shutAt, bookRoots[0].DOPunchScale(-Vector3.one * slamPunch, slamDuration, 1, 0f));
+
+            // The hand holds the bottom-left corner: everything swings and travels about that point.
+            var grip = new GameObject("BookGrip").transform;
+            grip.SetParent(transform, false);
+            grip.position = pageSheet.bounds.min;
+            var liftAt = shutAt + slamDuration + holdDuration;
+            _sequence.InsertCallback(liftAt, () => { foreach (var root in bookRoots) root.SetParent(grip, true); });
+            var from = grip.position;
+            var lifted = from + (Vector3)liftOffset;
+            var gone = lifted + (Vector3)throwOffset;
+            // One tween, so the swing flows into the throw without a stop in between.
+            _sequence.Insert(liftAt, DOVirtual.Float(0f, 1f, throwDuration, t =>
+            {
+                grip.position = Vector3.Lerp(Vector3.Lerp(from, lifted, t), Vector3.Lerp(lifted, gone, t), t);
+                grip.rotation = Quaternion.Euler(0f, 0f, throwSpin * t);
+            }).SetEase(throwEase));
+            _sequence.AppendCallback(SceneReplay.Replay); // a fresh book slides in
+        }
+
+        private void Slam()
+        {
+            if (cameraFeedback != null) cameraFeedback.ZoomPunch(zoomPunch, zoomDuration);
+            if (audioSource != null && finaleClip != null) audioSource.PlayOneShot(finaleClip, finaleVolume);
+            if (confetti == null) return;
+            var fx = Instantiate(confetti, _cover.transform.position + confettiOffset, confetti.transform.rotation);
+            fx.Play(true);
+            Destroy(fx.gameObject, fx.main.duration + fx.main.startLifetime.constantMax);
+        }
+    }
+}
