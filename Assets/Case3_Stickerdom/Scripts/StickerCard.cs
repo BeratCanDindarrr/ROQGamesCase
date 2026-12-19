@@ -66,6 +66,24 @@ namespace RoqCase.Stickerdom
         [SerializeField] private int sheetSortingOrder = 45;
         [SerializeField] private int airborneSortingOrder = 100;
 
+        [Header("Pixel ghost (the stickers stay behind as square pixels: pop forward, linger faintly, drift up and fade)")]
+        [Tooltip("Particle system that only renders: every pixel is emitted from code. Its colour over lifetime does the fade.")]
+        [SerializeField] private ParticleSystem pixelGhost;
+        [Tooltip("Side of one pixel, in world units.")]
+        [SerializeField] private float pixelSize = 0.08f;
+        [Tooltip("How much of its cell a pixel fills; below 1 leaves a grid of gaps.")]
+        [SerializeField, Range(0.3f, 1f)] private float pixelFill = 0.86f;
+        [SerializeField, Range(0f, 1f)] private float pixelAlpha = 0.85f;
+        [Tooltip("Anticipation: the picture pops toward the camera to this scale.")]
+        [SerializeField] private float pixelPop = 1.3f;
+        [SerializeField] private float pixelPopDuration = 0.18f;
+        [SerializeField] private float pixelHold = 0.25f;
+        [Tooltip("Follow-through: it drifts away by this much while the particle system fades and scatters it.")]
+        [SerializeField] private Vector2 pixelRise = new Vector2(0f, 3.2f);
+        [SerializeField] private float pixelRiseDuration = 0.55f;
+        [Tooltip("In front of the peeling surface, which writes depth.")]
+        [SerializeField] private float pixelZ = -1.5f;
+
         public bool Occupied { get; private set; }
         public TMP_Text Counter => counter;
         public SpriteRenderer CounterBadge => counterBadge;
@@ -162,7 +180,7 @@ namespace RoqCase.Stickerdom
             return _stickers.Count == _total;
         }
 
-        // The label rolls up, hops and fades while the surface peels off carrying the stickers; cleared runs once both are gone.
+        // The label rolls up, hops and fades while the surface peels off and the stickers dissolve into pixels; cleared runs once the surface is gone.
         public void Clear(System.Action cleared)
         {
             _labelTween?.Kill(true);
@@ -170,13 +188,10 @@ namespace RoqCase.Stickerdom
             var label = _label;
             var area = surface.bounds;
             area.Encapsulate(counterBadge.bounds);
-            var parts = new List<Renderer> { surface, counterBadge, _counterRenderer };
-            foreach (var sticker in _stickers)
-            {
-                parts.Add(sticker.ShadowRenderer);
-                parts.Add(sticker.Renderer);
-            }
-            var sheet = Bake("Sheet", parts.ToArray(), area, new Vector2(0.5f, 0.5f), surface.color, sheetSortingOrder, sheetResolution);
+            SpawnPixels();
+            // Only the surface peels away: the stickers were left behind as pixels.
+            var parts = new Renderer[] { surface, counterBadge, _counterRenderer };
+            var sheet = Bake("Sheet", parts, area, new Vector2(0.5f, 0.5f), surface.color, sheetSortingOrder, sheetResolution);
             sheet.SetPeelDirection(sheetPeelDirection);
             sheet.CurlRadius = sheetCurlRadius;
             sheet.ShadowOffset = Vector2.zero;
@@ -227,6 +242,47 @@ namespace RoqCase.Stickerdom
                 Discard(sheet);
                 cleared?.Invoke();
             });
+        }
+
+        // Bakes the stuck stickers at one texel per pixel (the bake does the pixelating) and emits a square for every
+        // opaque texel into a particle system that then pops, lingers and drifts away as one picture.
+        private void SpawnPixels()
+        {
+            if (pixelGhost == null || _stickers.Count == 0) return;
+            var parts = new Renderer[_stickers.Count];
+            var area = _stickers[0].Renderer.bounds;
+            for (var i = 0; i < parts.Length; i++)
+            {
+                parts[i] = _stickers[i].Renderer;
+                area.Encapsulate(parts[i].bounds);
+            }
+            var baked = StickerPeel.Bake("Pixels", parts, area, new Vector2(0.5f, 0.5f), Color.clear, peelMaterial, 0, 2, 1f / pixelSize);
+            baked.gameObject.SetActive(false);
+            var texture = baked.GetComponent<SpriteRenderer>().sprite.texture;
+            var colors = texture.GetPixels32();
+            int width = texture.width, height = texture.height;
+            baked.Discard();
+
+            var ghost = Instantiate(pixelGhost, new Vector3(area.center.x, area.center.y, pixelZ), Quaternion.identity);
+            var life = pixelPopDuration + pixelHold + pixelRiseDuration;
+            var emit = new ParticleSystem.EmitParams { startLifetime = life, startSize = pixelSize * pixelFill };
+            var alpha = (byte)(255f * pixelAlpha);
+            for (var y = 0; y < height; y++)
+            for (var x = 0; x < width; x++)
+            {
+                var c = colors[y * width + x];
+                if (c.a < 128) continue;
+                emit.position = new Vector3(((x + 0.5f) / width - 0.5f) * area.size.x, ((y + 0.5f) / height - 0.5f) * area.size.y, 0f);
+                emit.startColor = new Color32(c.r, c.g, c.b, alpha);
+                ghost.Emit(emit, 1);
+            }
+
+            var body = ghost.transform;
+            DOTween.Sequence().SetLink(ghost.gameObject)
+                .Append(body.DOScale(pixelPop, pixelPopDuration).SetEase(Ease.OutBack))
+                .AppendInterval(pixelHold)
+                .Append(body.DOMove(body.position + (Vector3)pixelRise, pixelRiseDuration).SetEase(Ease.InSine));
+            Destroy(ghost.gameObject, life + 0.1f);
         }
 
         // The roll's turns are drawn over each other, so each one gets the alpha that adds up to the wanted opacity.

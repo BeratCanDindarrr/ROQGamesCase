@@ -300,6 +300,16 @@ MonoBehaviour:
   flyShadowOffset: {x: 0.35, y: -0.45}
   sheetSortingOrder: 45
   airborneSortingOrder: 100
+  pixelGhost: {fileID: 7643282576356010841, guid: 6ddec22c9e550e945bd8a7cbdd4e1acf, type: 3}
+  pixelSize: 0.08
+  pixelFill: 0.86
+  pixelAlpha: 0.85
+  pixelPop: 1.3
+  pixelPopDuration: 0.18
+  pixelHold: 0.25
+  pixelRise: {x: 0, y: 3.2}
+  pixelRiseDuration: 0.55
+  pixelZ: -1.5
 --- !u!1 &210597623
 GameObject:
   m_ObjectHideFlags: 0
@@ -753,6 +763,16 @@ MonoBehaviour:
   flyShadowOffset: {x: 0.35, y: -0.45}
   sheetSortingOrder: 45
   airborneSortingOrder: 100
+  pixelGhost: {fileID: 7643282576356010841, guid: 6ddec22c9e550e945bd8a7cbdd4e1acf, type: 3}
+  pixelSize: 0.08
+  pixelFill: 0.86
+  pixelAlpha: 0.85
+  pixelPop: 1.3
+  pixelPopDuration: 0.18
+  pixelHold: 0.25
+  pixelRise: {x: 0, y: 3.2}
+  pixelRiseDuration: 0.55
+  pixelZ: -1.5
 --- !u!1 &309475241
 GameObject:
   m_ObjectHideFlags: 0
@@ -1633,6 +1653,16 @@ MonoBehaviour:
   flyShadowOffset: {x: 0.35, y: -0.45}
   sheetSortingOrder: 45
   airborneSortingOrder: 100
+  pixelGhost: {fileID: 7643282576356010841, guid: 6ddec22c9e550e945bd8a7cbdd4e1acf, type: 3}
+  pixelSize: 0.08
+  pixelFill: 0.86
+  pixelAlpha: 0.85
+  pixelPop: 1.3
+  pixelPopDuration: 0.18
+  pixelHold: 0.25
+  pixelRise: {x: 0, y: 3.2}
+  pixelRiseDuration: 0.55
+  pixelZ: -1.5
 --- !u!1 &548803014
 GameObject:
   m_ObjectHideFlags: 0
