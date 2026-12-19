@@ -17,6 +17,13 @@ namespace RoqCase.Stickerdom
         [Tooltip("Name the claimed card's label unrolls with.")]
         [SerializeField] private string category = "Stickers";
 
+        [Header("Covered (a sticker lying on top of this one blocks the tap)")]
+        [SerializeField] private Color coveredTint = new Color(0.55f, 0.55f, 0.6f, 1f);
+        [Tooltip("How much of the two stickers' boxes must overlap to count as covered (1 = the boxes merely touch).")]
+        [SerializeField, Range(0.3f, 1f)] private float coverReach = 0.75f;
+        [Tooltip("Follow-through: time for the colour to come back once the sticker on top is taken.")]
+        [SerializeField] private float revealDuration = 0.35f;
+
         [Header("Press (anticipation)")]
         [SerializeField] private float pressScale = 0.94f;
         [SerializeField] private float pressDuration = 0.07f;
@@ -152,7 +159,14 @@ namespace RoqCase.Stickerdom
         [Tooltip("Random pitch spread on the paper sounds (peel, touch); the note is never detuned.")]
         [SerializeField] private float pitchJitter = 0.05f;
 
+        public string Category => category;
+        public Sprite Sprite => GetComponent<SpriteRenderer>().sprite;
+        public Sprite Silhouette => target.GetComponent<SpriteRenderer>().sprite;
+
         private StickerPeel _peel;
+        private StickerSequence[] _stickers;
+        private int _layer;
+        private bool _covered;
         private Vector2 _peelDir;
         private Camera _camera;
         private Sequence _sequence;
@@ -173,20 +187,50 @@ namespace RoqCase.Stickerdom
             _peel = GetComponent<StickerPeel>();
             _camera = Camera.main;
             _ghost = target != null ? target.GetComponent<SpriteRenderer>() : null;
+            _layer = GetComponent<SpriteRenderer>().sortingOrder;
+        }
+
+        private void Start()
+        {
+            _stickers = FindObjectsByType<StickerSequence>(FindObjectsSortMode.None);
+            _covered = IsCovered();
+            if (_covered) _peel.Tint = coveredTint;
+        }
+
+        // Under a waiting sticker of a higher sorting order; it is free as soon as that one starts to peel.
+        private bool IsCovered()
+        {
+            var mine = _peel.Renderer.bounds;
+            foreach (var other in _stickers)
+            {
+                if (other == this || other._started || other._layer <= _layer) continue;
+                var theirs = other._peel.Renderer.bounds;
+                var gap = theirs.center - mine.center;
+                var reach = (theirs.extents + mine.extents) * coverReach;
+                if (Mathf.Abs(gap.x) < reach.x && Mathf.Abs(gap.y) < reach.y) return true;
+            }
+            return false;
         }
 
         private void OnDestroy() => _sequence?.Kill();
 
         private void Update()
         {
+            if (_started) return;
+            if (_covered && !IsCovered())
+            {
+                _covered = false;
+                DOTween.To(() => _peel.Tint, v => _peel.Tint = v, Color.white, revealDuration).SetEase(Ease.OutQuad).SetLink(gameObject);
+            }
             var pointer = Pointer.current;
-            if (_started || pointer == null || !pointer.press.wasPressedThisFrame) return;
+            if (_covered || pointer == null || !pointer.press.wasPressedThisFrame) return;
             var ray = _camera.ScreenPointToRay(pointer.position.ReadValue());
             if (Physics.Raycast(ray, out var hit, 100f) && hit.transform == transform) Play();
         }
 
         public void Play()
         {
+            if (_covered) return;
             var slot = book != null && target != null ? book.FreeCard(category) : null;
             if (slot == null) return; // every card is taken: the tap waits for one to clear
             _slot = slot;

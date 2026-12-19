@@ -44,6 +44,8 @@ namespace RoqCase.Stickerdom
         // Light band crossing the front: 0 and 1 are both off the sticker. Width and strength are on the material.
         public float ShineProgress { get => _frontMat.GetFloat(ShineProgressId); set => _frontMat.SetFloat(ShineProgressId, value); }
         // Colour of the paper's back, seen where it is folded or rolled over.
+        // Multiplies the front's colour (dark = a sticker lying under another one).
+        public Color Tint { get => _frontMat.GetColor("_Tint"); set => _frontMat.SetColor("_Tint", value); }
         public Color BackColor { set => _frontMat.SetColor("_BackColor", value); }
         // Fades the paper and its drop shadow together.
         public float Alpha

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using DG.Tweening;
 using RoqCase.Common;
 using UnityEngine;
@@ -64,8 +65,19 @@ namespace RoqCase.Stickerdom
         [SerializeField] private CameraFeedback cameraFeedback;
         [SerializeField] private ParticleSystem confetti;
         [SerializeField] private Vector3 confettiOffset = new Vector3(0f, 0.5f, -1f);
+        [Tooltip("Impact: the collected stickers, placed over the cover's silhouettes; hidden until the book shuts, then they slap on one by one.")]
+        [SerializeField] private SpriteRenderer[] coverStickers;
+        [Tooltip("They come in from this many times their size, as if pressed on from above.")]
+        [SerializeField] private float slapFrom = 2.4f;
+        [SerializeField] private float slapDuration = 0.16f;
+        [SerializeField] private float slapDelay = 0.06f;
+        [SerializeField] private float slapStagger = 0.11f;
+        [Tooltip("Squash on contact, as a fraction of the sticker's size (wider and flatter, then back).")]
+        [SerializeField] private float slapSquash = 0.16f;
+        [SerializeField] private float slapSettle = 0.22f;
+        [SerializeField] private ParticleSystem slapBurst;
         [Tooltip("The shut book rests this long before it leaves.")]
-        [SerializeField] private float holdDuration = 0.45f;
+        [SerializeField] private float holdDuration = 1.3f;
         [Tooltip("Pick-up and throw are one accelerating move about the bottom-left corner: the path bends through liftOffset and ends throwOffset further on.")]
         [SerializeField] private Vector2 liftOffset = new Vector2(-1.2f, 1.6f);
         [SerializeField] private Vector2 throwOffset = new Vector2(-24f, 7f);
@@ -79,6 +91,14 @@ namespace RoqCase.Stickerdom
         [SerializeField] private AudioClip finaleClip;
         [SerializeField, Range(0f, 1f)] private float finaleVolume = 1f;
 
+        [Header("Levels")]
+        [Tooltip("One root per level, holding that level's waiting stickers; each ending moves on to the next, then round again.")]
+        [SerializeField] private GameObject[] levels;
+        [Tooltip("The cover's grey silhouettes, one per cover sticker; both show the current level's first stickers.")]
+        [SerializeField] private SpriteRenderer[] coverEmblems;
+
+        private static int _level; // survives the scene reload between rounds
+        private int _categories;
         private int _stuck;
         private int _cleared;
         private bool _open;
@@ -86,9 +106,36 @@ namespace RoqCase.Stickerdom
         private Vector3[] _cardRest, _rootRest;
         private Sequence _sequence;
 
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetLevel() => _level = 0;
+
+        private void Awake()
+        {
+            if (levels.Length == 0) return;
+            for (var i = 0; i < levels.Length; i++) levels[i].SetActive(i == _level % levels.Length);
+            var stickers = levels[_level % levels.Length].GetComponentsInChildren<StickerSequence>();
+            for (var i = 0; i < coverStickers.Length && i < coverEmblems.Length && i < stickers.Length; i++)
+            {
+                Show(coverStickers[i], stickers[i].Sprite);
+                Show(coverEmblems[i], stickers[i].Silhouette);
+            }
+        }
+
+        // Swaps the picture and fits it inside the box the old one took on the cover, so neighbours never overlap.
+        private static void Show(SpriteRenderer renderer, Sprite sprite)
+        {
+            var before = renderer.sprite.bounds.size;
+            var after = sprite.bounds.size;
+            renderer.transform.localScale *= Mathf.Min(before.x / after.x, before.y / after.y);
+            renderer.sprite = sprite;
+        }
+
         // Start, not Awake: the bake renders the cover and page, which needs the scene fully set up.
         private void Start()
         {
+            var categories = new HashSet<string>();
+            foreach (var sticker in FindObjectsByType<StickerSequence>(FindObjectsSortMode.None)) categories.Add(sticker.Category);
+            _categories = categories.Count;
             var book = bookRoots[0];
             _leaf = BakeSheet("Leaf", new Renderer[] { pageSheet }, pageSheet.bounds, pageSheet.color, coverSortingOrder - 2, leafCurlRadius, coverZ + 0.1f, book);
             var cover = coverParts[0];
@@ -96,6 +143,11 @@ namespace RoqCase.Stickerdom
             _cover = BakeSheet("Cover", coverParts, cover.bounds, coverColor, coverSortingOrder, coverCurlRadius, coverZ, book);
             _cover.BackColor = coverInside;
             foreach (var part in coverParts) part.enabled = false;
+            foreach (var sticker in coverStickers)
+            {
+                sticker.enabled = false;
+                sticker.color = new Color(1f, 1f, 1f, 0f);
+            }
 
             _rootRest = new Vector3[bookRoots.Length];
             for (var i = 0; i < bookRoots.Length; i++)
@@ -133,11 +185,10 @@ namespace RoqCase.Stickerdom
             return empty;
         }
 
-        // A card's surface has flown off with its sticker.
-        // shortcut: assumes as many categories as cards; count the scene's categories if that changes.
+        // A card's surface has flown off: that category is done.
         public void Cleared()
         {
-            if (++_cleared == cards.Length) PlayEnding();
+            if (++_cleared == _categories) PlayEnding();
         }
 
         // A sheet hinged on its left edge: progress 0 lies shut over the page, 1 is turned over to the left.
@@ -194,6 +245,18 @@ namespace RoqCase.Stickerdom
             }
 
             _sequence.InsertCallback(shutAt, Slam);
+            for (var i = 0; i < coverStickers.Length; i++)
+            {
+                var sticker = coverStickers[i];
+                var body = sticker.transform;
+                var rest = body.localScale;
+                var at = shutAt + slapDelay + i * slapStagger;
+                _sequence.InsertCallback(at, () => sticker.enabled = true);
+                _sequence.Insert(at, body.DOScale(rest, slapDuration).From(rest * slapFrom).SetEase(Ease.InQuad)); // accelerates into the cover
+                _sequence.Insert(at, sticker.DOFade(1f, slapDuration * 0.5f));
+                _sequence.InsertCallback(at + slapDuration, () => Slap(sticker));
+                _sequence.Insert(at + slapDuration, body.DOPunchScale(new Vector3(rest.x * slapSquash, -rest.y * slapSquash, 0f), slapSettle, 1, 0.5f));
+            }
             _sequence.Insert(shutAt, bookRoots[0].DOPunchScale(-Vector3.one * slamPunch, slamDuration, 1, 0f));
 
             // The hand holds the bottom-left corner: everything swings and travels about that point.
@@ -211,7 +274,19 @@ namespace RoqCase.Stickerdom
                 grip.position = Vector3.Lerp(Vector3.Lerp(from, lifted, t), Vector3.Lerp(lifted, gone, t), t);
                 grip.rotation = Quaternion.Euler(0f, 0f, throwSpin * t);
             }).SetEase(throwEase));
-            _sequence.AppendCallback(SceneReplay.Replay); // a fresh book slides in
+            _sequence.AppendCallback(() =>
+            {
+                _level++;
+                SceneReplay.Replay(); // a fresh book slides in with the next level's stickers
+            });
+        }
+
+        private void Slap(SpriteRenderer sticker)
+        {
+            if (slapBurst == null) return;
+            var fx = Instantiate(slapBurst, sticker.transform.position, slapBurst.transform.rotation);
+            fx.Play(true);
+            Destroy(fx.gameObject, fx.main.duration + fx.main.startLifetime.constantMax);
         }
 
         private void Slam()
@@ -220,6 +295,7 @@ namespace RoqCase.Stickerdom
             if (audioSource != null && finaleClip != null) audioSource.PlayOneShot(finaleClip, finaleVolume);
             if (confetti == null) return;
             var fx = Instantiate(confetti, _cover.transform.position + confettiOffset, confetti.transform.rotation);
+            DontDestroyOnLoad(fx.gameObject); // keeps falling over the next book instead of vanishing with the scene
             fx.Play(true);
             Destroy(fx.gameObject, fx.main.duration + fx.main.startLifetime.constantMax);
         }

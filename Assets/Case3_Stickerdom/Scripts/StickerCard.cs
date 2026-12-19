@@ -67,13 +67,13 @@ namespace RoqCase.Stickerdom
         [SerializeField] private int airborneSortingOrder = 100;
 
         [Header("Pixel ghost (the stickers stay behind as square pixels: pop forward, linger faintly, drift up and fade)")]
-        [Tooltip("Particle system that only renders: every pixel is emitted from code. Its colour over lifetime does the fade.")]
+        [Tooltip("Particle system that only renders: every pixel is emitted from code. Its colour over lifetime does the fade. Its first child layer is tinted with the sticker's colour.")]
         [SerializeField] private ParticleSystem pixelGhost;
         [Tooltip("Side of one pixel, in world units.")]
         [SerializeField] private float pixelSize = 0.08f;
         [Tooltip("How much of its cell a pixel fills; below 1 leaves a grid of gaps.")]
         [SerializeField, Range(0.3f, 1f)] private float pixelFill = 0.86f;
-        [SerializeField, Range(0f, 1f)] private float pixelAlpha = 0.85f;
+        [SerializeField, Range(0f, 1f)] private float pixelAlpha = 1f;
         [Tooltip("Anticipation: the picture pops toward the camera to this scale.")]
         [SerializeField] private float pixelPop = 1.3f;
         [SerializeField] private float pixelPopDuration = 0.18f;
@@ -83,6 +83,8 @@ namespace RoqCase.Stickerdom
         [SerializeField] private float pixelRiseDuration = 0.55f;
         [Tooltip("In front of the peeling surface, which writes depth.")]
         [SerializeField] private float pixelZ = -1.5f;
+
+        private const int HueBins = 12;
 
         public bool Occupied { get; private set; }
         public TMP_Text Counter => counter;
@@ -264,6 +266,10 @@ namespace RoqCase.Stickerdom
             baked.Discard();
 
             var ghost = Instantiate(pixelGhost, new Vector3(area.center.x, area.center.y, pixelZ), Quaternion.identity);
+            // The first wave opens in the sticker's own colour; the later layers keep the prefab's sun colours.
+            var first = ghost.transform.GetChild(0).GetComponent<ParticleSystem>().main;
+            first.startColor = StickerColor(colors, first.startColor.color.a);
+            ghost.Play(true); // starts those layers; the pixels themselves are emitted below
             var life = pixelPopDuration + pixelHold + pixelRiseDuration;
             var emit = new ParticleSystem.EmitParams { startLifetime = life, startSize = pixelSize * pixelFill };
             var alpha = (byte)(255f * pixelAlpha);
@@ -282,7 +288,29 @@ namespace RoqCase.Stickerdom
                 .Append(body.DOScale(pixelPop, pixelPopDuration).SetEase(Ease.OutBack))
                 .AppendInterval(pixelHold)
                 .Append(body.DOMove(body.position + (Vector3)pixelRise, pixelRiseDuration).SetEase(Ease.InSine));
-            Destroy(ghost.gameObject, life + 0.1f);
+            Destroy(ghost.gameObject, life + 1f); // the prefab's sparkle layers outlive the pixels a little
+        }
+
+        // The picture's dominant colour: the average of its most common hue (white outline and dark lines are skipped).
+        private static Color StickerColor(Color32[] texels, float alpha)
+        {
+            var sums = new Vector3[HueBins];
+            var counts = new int[HueBins];
+            foreach (var texel in texels)
+            {
+                if (texel.a < 128) continue;
+                Color.RGBToHSV(texel, out var hue, out var saturation, out var value);
+                if (saturation < 0.35f || value < 0.35f) continue;
+                var bin = Mathf.RoundToInt(hue * HueBins) % HueBins; // rounding keeps red, which wraps around 0, in one bin
+                sums[bin] += new Vector3(texel.r, texel.g, texel.b) / 255f;
+                counts[bin]++;
+            }
+            var best = 0;
+            for (var i = 1; i < HueBins; i++)
+                if (counts[i] > counts[best]) best = i;
+            if (counts[best] == 0) return new Color(1f, 1f, 1f, alpha);
+            var mean = sums[best] / counts[best];
+            return new Color(mean.x, mean.y, mean.z, alpha);
         }
 
         // The roll's turns are drawn over each other, so each one gets the alpha that adds up to the wanted opacity.
