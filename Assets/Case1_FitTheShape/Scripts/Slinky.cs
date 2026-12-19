@@ -10,11 +10,11 @@ namespace RoqCase.FitTheShape
     public static class Slinky
     {
         private const string StarMesh = "Star";
-        private const float StarTwist = 36f;
+        private const float StarMirror = 36f;
         // Height of a five-pointed star over its outer radius: 1 + cos 36°.
         private const float StarHeightPerRadius = 1.809f;
         private const string TriangleMesh = "Triangle";
-        private const float TriangleTwist = 180f;
+        private const float TriangleMirror = 180f;
 
         // to: where the shape's base ends up, read every frame (a trampoline can still be moving).
         // spread: part of the time the base leaves after the top; 0 moves it as one rigid block.
@@ -28,15 +28,16 @@ namespace RoqCase.FitTheShape
             var renderer = shape.GetComponent<Renderer>();
             var mesh = shape.GetComponent<MeshFilter>().sharedMesh;
             var centre = mesh.bounds.center;
-            var twist = 0f;
+            // Upside down the star and the triangle point the other way. They don't turn in the air to hide that: they
+            // tip over rigidly and land as their own mirror image, which is this turn around the centre, and stay so.
+            var mirror = Quaternion.identity;
             if (mesh.name == StarMesh)
             {
-                // Upside down the star points the other way; a tenth of a turn around its true centre hides that.
-                twist = StarTwist;
+                mirror = Quaternion.AngleAxis(StarMirror, Vector3.up);
+                // The star's true centre is not the middle of its bounds.
                 centre.z = mesh.bounds.max.z - mesh.bounds.size.z / StarHeightPerRadius;
             }
-            // The triangle too; it takes half a turn.
-            else if (mesh.name == TriangleMesh) twist = TriangleTwist;
+            else if (mesh.name == TriangleMesh) mirror = Quaternion.AngleAxis(TriangleMirror, Vector3.up);
 
             spread = Mathf.Clamp(spread, 0f, 0.9f);
             var bounds = mesh.bounds;
@@ -78,7 +79,9 @@ namespace RoqCase.FitTheShape
                 UnityEngine.Object.Destroy(body);
                 UnityEngine.Object.Destroy(bent);
                 body = null;
-                if (renderer != null) renderer.enabled = true;
+                if (renderer == null) return;
+                renderer.enabled = true;
+                shape.rotation = baseRotation * mirror;
             }
 
             return DOVirtual.Float(0f, 1f, duration, t =>
@@ -92,7 +95,8 @@ namespace RoqCase.FitTheShape
                 var lead = DOVirtual.EasedValue(0f, 1f, Mathf.Clamp01(t / (1f - spread)), Ease.InOutSine);
                 var tail = DOVirtual.EasedValue(0f, 1f, Mathf.Clamp01((t - spread) / (1f - spread)), Ease.InOutSine);
                 var fromCentre = from + baseRotation * Vector3.Scale(fromSize, offCentre);
-                var toCentre = target + baseRotation * Vector3.Scale(size, offCentre);
+                // Where the centre of the real shape is once it has taken the mirrored rotation.
+                var toCentre = target + baseRotation * mirror * Vector3.Scale(size, offCentre);
                 var leadAt = Vector3.Lerp(fromCentre + Vector3.up * (bounds.size.y * fromSize.y), toCentre, lead)
                     + Vector3.up * (4f * height * lead * (1f - lead));
                 var tailAt = Vector3.Lerp(fromCentre, toCentre + Vector3.up * (bounds.size.y * size.y), tail)
@@ -114,7 +118,7 @@ namespace RoqCase.FitTheShape
             }).SetEase(Ease.Linear).SetTarget(shape).SetLink(shape.gameObject).OnComplete(End).OnKill(End);
 
             Quaternion Turn(float left) =>
-                Quaternion.AngleAxis(-180f * left, axis) * baseRotation * Quaternion.AngleAxis(twist * left, Vector3.up);
+                Quaternion.AngleAxis(-180f * left, axis) * baseRotation * mirror;
         }
     }
 }
