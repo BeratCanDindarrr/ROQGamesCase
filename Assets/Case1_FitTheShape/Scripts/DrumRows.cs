@@ -8,7 +8,7 @@ namespace RoqCase.FitTheShape
 {
     // The drum's rows: which holes are open in the front row, and the turn to the next row once they are all filled.
     // Columns turn one after another, left to right, each snapping a step down and easing out. The rows to come each get
-    // one hole of each kind the front row starts with. When the last row is full the columns spin on like slot reels.
+    // one hole of each kind the front row starts with. The last row spins and locks into a line of stars.
     public class DrumRows : MonoBehaviour
     {
         private const string HoleSuffix = "-Hole";
@@ -36,10 +36,17 @@ namespace RoqCase.FitTheShape
         [SerializeField] private float openHoleY = 1.53f;
 
         [Header("Finale: slot-machine spin")]
-        [Tooltip("Seconds from the first reel starting until the scene restarts.")]
-        [SerializeField, Min(0.1f)] private float finaleDuration = 4f;
-        [Tooltip("Seconds per full turn, at a constant speed that never lets up.")]
-        [SerializeField] private float spinDuration = 0.9f;
+        [SerializeField, Min(0.1f)] private float spinDuration = 0.9f;
+        [SerializeField, Min(1)] private int finalTurns = 2;
+        [SerializeField] private Ease spinEase = Ease.InOutQuad;
+        [SerializeField] private Transform[] rewards = Array.Empty<Transform>();
+        [SerializeField] private Transform queueRails;
+        [SerializeField, Range(0f, 0.18f)] private float finaleShift = 0.16f;
+        [SerializeField, Min(0.1f)] private float reframeDuration = 0.78f;
+        [SerializeField] private Ease reframeEase = Ease.InOutSine;
+        [SerializeField, Min(0.01f)] private float rewardDuration = 0.32f;
+        [SerializeField] private Ease rewardEase = Ease.OutBack;
+        [SerializeField, Min(0f)] private float rewardHold = 1.1f;
         [Tooltip("Delay between neighbouring columns, left to right.")]
         [SerializeField] private float spinStagger = 0.1f;
         [Tooltip("Degrees of the first turn over which the raised front row sinks back into the ring.")]
@@ -116,22 +123,43 @@ namespace RoqCase.FitTheShape
         // The reels own the replay timing even when no audio is assigned.
         private void Finish()
         {
-            FitTheShapeSfx.Instance?.Finale(turnDelay, finaleDuration);
-            DOTween.Sequence().SetLink(gameObject)
-                .AppendInterval(turnDelay + finaleDuration)
-                .OnComplete(RoqCase.Common.SceneReplay.Replay);
+            var duration = finalTurns * spinDuration;
+            var spinTime = duration + (columnCount - 1) * spinStagger;
+            FitTheShapeSfx.Instance?.Finale(turnDelay, spinTime);
+            var finale = DOTween.Sequence().SetLink(gameObject);
+            var camera = Camera.main;
+            if (camera && queueRails)
+            {
+                var shift = camera.lensShift;
+                var depth = camera.WorldToViewportPoint(queueRails.position).z;
+                var exit = camera.ViewportToWorldPoint(new Vector3(0.5f, -0.25f, depth));
+                finale.Insert(turnDelay, queueRails.DOMove(exit, reframeDuration).SetEase(reframeEase));
+                finale.Insert(turnDelay, DOVirtual.Float(0f, finaleShift, reframeDuration,
+                    offset => camera.lensShift = shift + Vector2.up * offset).SetEase(reframeEase));
+            }
+            var degrees = 360f * finalTurns;
             for (var c = 0; c < columnCount; c++)
             {
                 var column = c;
-                var sink = 0f;
-                DOVirtual.Float(0f, 360f, spinDuration, angle =>
+                var start = turnDelay + c * spinStagger;
+                finale.InsertCallback(start, () => StopWave(column));
+                finale.Insert(start, DOVirtual.Float(0f, degrees, duration, angle =>
                     {
-                        sink = Mathf.Max(sink, Mathf.Clamp01(angle / sinkAngle));
+                        var sink = Mathf.Clamp01(Mathf.Min(angle, degrees - angle) / sinkAngle);
                         SpinColumn(column, angle, sink);
-                    })
-                    .SetEase(Ease.Linear).SetDelay(turnDelay + c * spinStagger).SetLoops(-1).SetLink(gameObject)
-                    .OnStart(() => StopWave(column));
+                    }).SetEase(spinEase));
+                if (c >= rewards.Length || !rewards[c]) continue;
+                var star = rewards[c];
+                var size = star.localScale;
+                star.localScale = Vector3.zero;
+                finale.InsertCallback(start + duration, () =>
+                {
+                    star.gameObject.SetActive(true);
+                    FitTheShapeSfx.Instance?.Tick(column);
+                });
+                finale.Insert(start + duration, star.DOScale(size, rewardDuration).SetEase(rewardEase));
             }
+            finale.AppendInterval(rewardHold).OnComplete(RoqCase.Common.SceneReplay.Replay);
         }
 
         // The turns set absolute poses, so a wave still running through the column has to let go of its cubes first.

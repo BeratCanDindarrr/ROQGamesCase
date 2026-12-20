@@ -103,6 +103,8 @@ Shader "RoqCase/FitTheShape/ToyToon"
                     half groove = smoothstep(0.86, 1.0, max(across, -along)) * 0.45;
                     half lip = smoothstep(0.74, 0.96, along) * 0.48;
                     color = lerp(color, _ShadowColor.rgb * 0.82, groove * face);
+                    half edgeShade = smoothstep(0.55, 1.0, max(across, -along));
+                    color = lerp(color, _ShadowColor.rgb, 0.19 * edgeShade * face);
                     color = lerp(color, _HighlightColor.rgb, lip * face);
                     // Rows curving away dim a little instead of dropping into full shadow.
                     half wrap = smoothstep(-0.65, 0.25, dot(normalWS, light));
@@ -126,6 +128,11 @@ Shader "RoqCase/FitTheShape/ToyToon"
                     color = lerp(_ShadowColor.rgb, _BaseColor.rgb, saturate(topMask + (1.0 - topMask) * sideForm));
                     color = lerp(color, _ShadowColor.rgb, capDark);
                     color = lerp(color, _HighlightColor.rgb, capLight);
+                    // A broad diffuse gradient keeps the top readable as the piece rolls.
+                    half sideShade = saturate(0.5 + normalWS.x * 0.5);
+                    color *= 1.0 - 0.16 * sideShade * (1.0 - topMask);
+                    color = lerp(color, _ShadowColor.rgb, topMask * 0.32 * (1.0 - far));
+                    color = lerp(color, _HighlightColor.rgb, topMask * 0.15 * far * far);
                 }
 
                 return half4(color, 1.0);

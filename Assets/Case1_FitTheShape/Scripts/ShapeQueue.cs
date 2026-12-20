@@ -4,9 +4,7 @@ using UnityEngine;
 
 namespace RoqCase.FitTheShape
 {
-    // Supply under the trampolines. Each child is a column, its children are the cells from front to back, and each cell
-    // starts with one shape in it, of a different kind each within a column. Taking a front shape slides its column up and a random one pops in behind, until the
-    // column has handed out its share.
+    // Cells run front to back. Each take advances the column and feeds a new shape from below the screen.
     public class ShapeQueue : MonoBehaviour
     {
         private const string ShapePrefix = "Shape_";
@@ -17,11 +15,9 @@ namespace RoqCase.FitTheShape
         [Header("Slide up (follow-through)")]
         [Tooltip("Wait after a tap, so the column only moves up once the front shape has cleared its place.")]
         [SerializeField] private float slideDelay = 0.26f;
-        [SerializeField] private float slideDuration = 0.3f;
-        [SerializeField] private Ease slideEase = Ease.OutBack;
         [Tooltip("Extra delay per cell further back, so the column follows like a chain.")]
         [SerializeField] private float slideStagger = 0.05f;
-        [Header("Slinky step (the shapes already in the column)")]
+        [Header("Slinky step")]
         [SerializeField] private float slinkyDuration = 0.42f;
         [SerializeField] private float slinkyHeight = 0.55f;
         [Tooltip("Part of the step the base leaves after the top: more stretches and bends it more; 0 moves it as a rigid block.")]
@@ -30,8 +26,8 @@ namespace RoqCase.FitTheShape
         [Tooltip("A tap on a column that is still stepping forward plays the rest of the step this many times faster.")]
         [SerializeField] private float hurryTimeScale = 4f;
 
-        [Tooltip("How far behind the last cell a new shape appears, in cell spacings.")]
-        [SerializeField] private float spawnOffset = 0.8f;
+        [Tooltip("Extra clearance below the camera's bottom edge, measured in cell spacings.")]
+        [SerializeField, Min(0f)] private float spawnOffset = 0.8f;
         [Tooltip("How fast the ground shadow of a taken shape fades out.")]
         [SerializeField] private float shadowFadeDuration = 0.12f;
 
@@ -46,11 +42,13 @@ namespace RoqCase.FitTheShape
         }
 
         private readonly List<Column> _columns = new List<Column>();
+        private Camera _camera;
         // One switched-off copy per kind of shape; new shapes are cloned from these.
         private readonly List<Transform> _templates = new List<Transform>();
 
         private void Awake()
         {
+            _camera = Camera.main;
             foreach (Transform columnRoot in transform)
             {
                 var column = new Column();
@@ -119,13 +117,6 @@ namespace RoqCase.FitTheShape
                 var moving = column.Shapes[i];
                 moving.SetParent(column.Cells[i], true);
                 var delay = slideDelay + i * slideStagger;
-                if (moving.localScale == Vector3.zero)
-                {
-                    // The new one pops in at the back.
-                    column.Step.Insert(delay, moving.DOLocalMove(Vector3.zero, slideDuration).SetEase(slideEase));
-                    column.Step.Insert(delay, moving.DOScale(_templates[0].localScale, slideDuration).SetEase(slideEase));
-                    continue;
-                }
                 var cell = column.Cells[i];
                 column.Step.Insert(delay,
                     Slinky.Hop(moving, () => cell.position, _templates[0].localScale, slinkyHeight, slinkyDuration, slinkySpread, false));
@@ -140,9 +131,15 @@ namespace RoqCase.FitTheShape
             var template = Draw(column);
             var added = Instantiate(template, lastCell);
             added.name = template.name;
-            added.position = lastCell.position + (lastCell.position - column.Cells[column.Cells.Count - 2].position) * spawnOffset;
+            var step = lastCell.position - column.Cells[column.Cells.Count - 2].position;
+            var direction = step.normalized;
+            var bottom = _camera.ViewportPointToRay(new Vector3(0.5f, 0f, 0f));
+            var floor = new Plane(Vector3.up, lastCell.position);
+            var distance = floor.Raycast(bottom, out var hit)
+                ? Vector3.Dot(bottom.GetPoint(hit) - lastCell.position, direction)
+                : step.magnitude;
+            added.position = lastCell.position + direction * Mathf.Max(0f, distance) + step * spawnOffset;
             added.localRotation = Quaternion.identity;
-            added.localScale = Vector3.zero;
             added.gameObject.SetActive(true);
             column.Shapes.Add(added);
         }
