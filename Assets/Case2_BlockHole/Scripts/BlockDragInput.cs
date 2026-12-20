@@ -12,10 +12,14 @@ namespace RoqCase.BlockHole
         [Tooltip("Inside of the board frame on the ground plane: x = world x, y = world z.")]
         [SerializeField] private Rect boardArea = new Rect(0f, 0.5f, 7f, 8f);
 
+        // Read by the shatter, which keeps its shards inside the frame.
+        public static Rect BoardArea { get; private set; }
+
         private DraggableBlock _held;
 
         private void Awake()
         {
+            BoardArea = boardArea;
             if (viewCamera == null) viewCamera = Camera.main;
         }
 

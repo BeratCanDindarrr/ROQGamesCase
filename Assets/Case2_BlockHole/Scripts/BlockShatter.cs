@@ -29,6 +29,8 @@ namespace RoqCase.BlockHole
         [SerializeField] private float burstDistance = 0.3f;
         [SerializeField] private float burstLift = 0.25f;
         [SerializeField] private float burstDuration = 0.08f;
+        [Tooltip("How far inside the board frame the shards stay when the hole sits at the edge.")]
+        [SerializeField] private float frameMargin = 0.3f;
         [SerializeField] private float suckSpinDegrees = 300f;
         // Seen from almost straight above, a fall barely moves on screen; shrinking is what reads as depth.
         [SerializeField, Range(0f, 1f)] private float shrinkStart = 0.35f;
@@ -44,6 +46,7 @@ namespace RoqCase.BlockHole
         [SerializeField] private ParticleSystem chipsVfx;
         [SerializeField] private int chipsPerCell = 7;
         [SerializeField] private Vector2 chipSpeed = new Vector2(1.5f, 3.5f);
+        [SerializeField, Range(0f, 1f)] private float chipBounce = 0.3f;
         [SerializeField] private ParticleSystem dustVfx;
         [SerializeField] private ParticleSystem sparkVfx;
         [Tooltip("How far the tint of dust and sparks is lifted toward white, so additive particles stay readable on the light board.")]
@@ -60,6 +63,7 @@ namespace RoqCase.BlockHole
 
         private float _lastSwallow = -1f;
         private int _swallows;
+        private static Transform[] _framePlanes;
 
         private Material _blockMaterial;
         private Color _tint;
@@ -119,8 +123,39 @@ namespace RoqCase.BlockHole
             main.startSpeed = new ParticleSystem.MinMaxCurve(chipSpeed.x, chipSpeed.y);
             main.startColor = Color.white;
             fx.emission.SetBurst(0, new ParticleSystem.Burst(0f, (short)chipsPerCell));
+            if (BlockDragInput.BoardArea.width > 0f)
+            {
+                // Chips bounce off the inside of the frame instead of flying out over it.
+                var collision = fx.collision;
+                collision.enabled = true;
+                collision.type = ParticleSystemCollisionType.Planes;
+                foreach (var plane in FramePlanes()) collision.AddPlane(plane);
+                collision.bounce = chipBounce;
+                collision.lifetimeLoss = 0f;
+            }
             fx.Play(true);
             Destroy(fx.gameObject, main.duration + main.startLifetime.constantMax + 0.5f);
+        }
+
+        // One inward-facing plane per side of the board, shared by every shatter in the scene.
+        private static Transform[] FramePlanes()
+        {
+            if (_framePlanes != null && _framePlanes[0] != null) return _framePlanes;
+            var area = BlockDragInput.BoardArea;
+            var inward = new[] { Vector3.right, Vector3.left, Vector3.forward, Vector3.back };
+            var at = new[]
+            {
+                new Vector3(area.xMin, 0f, area.center.y), new Vector3(area.xMax, 0f, area.center.y),
+                new Vector3(area.center.x, 0f, area.yMin), new Vector3(area.center.x, 0f, area.yMax)
+            };
+            _framePlanes = new Transform[at.Length];
+            for (var i = 0; i < at.Length; i++)
+            {
+                _framePlanes[i] = new GameObject("FramePlane").transform;
+                _framePlanes[i].position = at[i];
+                _framePlanes[i].up = inward[i];
+            }
+            return _framePlanes;
         }
 
         private void Tint(ParticleSystem fx, float alpha)
@@ -161,6 +196,12 @@ namespace RoqCase.BlockHole
                 var burst = start + (outward.normalized + Random.insideUnitSphere * 0.5f) * (burstDistance * Random.Range(0.6f, 1f) * (1f + waitDrift * order))
                             + Vector3.up * (burstLift * Random.Range(0.5f, 1f));
                 burst.y = Mathf.Max(burst.y, start.y);
+                var area = BlockDragInput.BoardArea;
+                if (area.width > 0f)
+                {
+                    burst.x = Mathf.Clamp(burst.x, area.xMin + frameMargin, area.xMax - frameMargin);
+                    burst.z = Mathf.Clamp(burst.z, area.yMin + frameMargin, area.yMax - frameMargin);
+                }
                 var end = Vector3.Lerp(burst, new Vector3(centre.x, burst.y, centre.z), suckInward) + Vector3.down * suckDepth;
                 var drift = burstDuration + delay;
 

@@ -14,6 +14,7 @@ namespace RoqCase.BlockHole
         private const string CellMarkerPrefix = "IceExplosion";
         private static readonly int OutlineWidthId = Shader.PropertyToID("_Width");
         private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+        private static readonly Vector3[] Sides = { Vector3.forward, Vector3.back, Vector3.right, Vector3.left };
 
         [SerializeField] private HoleTarget targetHole;
         [SerializeField] private BlockShatter shatter;
@@ -64,6 +65,15 @@ namespace RoqCase.BlockHole
         [Tooltip("Quick sideways shiver on a wrong drop, before it flies home.")]
         [SerializeField] private float rejectShake = 0.08f;
         [SerializeField] private float rejectShakeDuration = 0.08f;
+
+        [Header("Drop in at the start of a level")]
+        [SerializeField] private float dropInDuration = 0.22f;
+        [Tooltip("Puffs of smoke each open side of the block's outline blows out as it lands.")]
+        [SerializeField] private int dustPerEdge = 2;
+        [Tooltip("How fast the smoke spreads out from under the block, in board units a second.")]
+        [SerializeField] private float dustSpeed = 1.1f;
+        [Tooltip("How far a puff may veer from straight out of its side, against its speed.")]
+        [SerializeField] private float dustFan = 0.4f;
 
         private readonly List<Vector3> _cellOffsets = new List<Vector3>();
         private Transform _pivot;
@@ -143,6 +153,46 @@ namespace RoqCase.BlockHole
                 ? _outline.DOFloat(outlineWidth, OutlineWidthId, outlineOpenDuration).SetEase(Ease.OutBack)
                 : _outline.DOFloat(0f, OutlineWidthId, outlineCloseDuration).SetEase(Ease.InQuad);
             _outlineTween.SetLink(gameObject);
+        }
+
+        // Entry: stays away until its turn, then drops from above onto its cell, lands with the put-down punch
+        // and blows smoke out from under its outline.
+        public void DropIn(float height, float delay, ParticleSystem dust)
+        {
+            _sequence?.Kill();
+            _pivot.position = _home + Vector3.up * height;
+            _pivot.gameObject.SetActive(false);
+            _sequence = DOTween.Sequence().SetLink(gameObject)
+                .AppendInterval(delay)
+                .AppendCallback(() => _pivot.gameObject.SetActive(true))
+                .Append(_pivot.DOMove(_home, dropInDuration).SetEase(Ease.InQuad))
+                .AppendCallback(() =>
+                {
+                    BlockHoleSfx.Instance?.Bump();
+                    LandDust(dust);
+                })
+                .Append(_pivot.DOPunchScale(new Vector3(landPunch, -landPunch, landPunch), landPunchDuration, 6, 0.5f));
+        }
+
+        // Out of every side of a cell that has no other cell of the block against it, anywhere along that side,
+        // blown out across the floor.
+        private void LandDust(ParticleSystem dust)
+        {
+            if (dust == null) return;
+            var puff = new ParticleSystem.EmitParams();
+            foreach (var offset in _cellOffsets)
+                foreach (var way in Sides)
+                {
+                    if (Covers(_home, _home + offset + way)) continue;
+                    var along = Vector3.Cross(Vector3.up, way);
+                    for (var n = 0; n < dustPerEdge; n++)
+                    {
+                        // A little over the floor, so it does not cut the puff in half.
+                        puff.position = _home + offset + way * 0.5f + along * Random.Range(-0.5f, 0.5f) + Vector3.up * 0.25f;
+                        puff.velocity = (way + along * Random.Range(-dustFan, dustFan)).normalized * dustSpeed;
+                        dust.Emit(puff, 1);
+                    }
+                }
         }
 
         public void Pick(Vector3 pointerOnLiftPlane, CellWalls walls)
