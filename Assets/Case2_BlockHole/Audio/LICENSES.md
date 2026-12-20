@@ -1,7 +1,9 @@
 # Block Hole audio
 
-All clips were generated locally with Stable Audio Open 1.0 (Stability AI) and then trimmed and normalised with ffmpeg.
-License: Stability AI Community License (free commercial use under USD 1M annual revenue).
+BH_TilePop.wav was generated locally with Stable Audio Open 1.0 (Stability AI) and then trimmed and normalised with
+ffmpeg. License: Stability AI Community License (free commercial use under USD 1M annual revenue).
+All other clips are own work: synthesized with a numpy script (sines, filtered noise and envelopes, C major pentatonic),
+no samples or third-party audio.
 
 | File | Used for |
 |------|----------|
@@ -14,5 +16,5 @@ License: Stability AI Community License (free commercial use under USD 1M annual
 | BH_Reject.wav | wrong drop: block refuses and flies home |
 | BH_HoverCue.wav | block first hovers its matching hole |
 | BH_CloseDone.wav | hole has closed over completely |
-| BH_SuckIn.wav | shards sucked down into the hole (cut from the vacuum loop) |
+| BH_SuckIn.wav | shards sucked down into the hole |
 | BH_Swallow.wav | each shard gulped down the hole (pitched up per shard) |

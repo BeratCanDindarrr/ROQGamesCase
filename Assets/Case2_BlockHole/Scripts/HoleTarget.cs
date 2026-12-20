@@ -13,6 +13,10 @@ namespace RoqCase.BlockHole
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
         private static readonly Vector3[] Sides = { Vector3.forward, Vector3.back, Vector3.right, Vector3.left };
 
+        [Header("Depth shading")]
+        [Tooltip("How far down the wall gradient one cell goes, counted down the screen from the hole's far edge, so the cells of one row share a shade.")]
+        [SerializeField, Range(0f, 0.5f)] private float shadePerCell = 0.2f;
+
         [Header("Effects (children of the hole prefab)")]
         [SerializeField] private GameObject hintFx;
         [SerializeField] private GameObject hoverFx;
@@ -114,6 +118,32 @@ namespace RoqCase.BlockHole
         public bool IsOpen { get; private set; } = true;
         public IReadOnlyList<Vector3> Cells => _cells;
 
+        // The mesh's own UVs shade by wall depth, which leaves the long arm of a cross darker than its short arms.
+        private void ShadeByScreenRow()
+        {
+            var filter = GetComponent<MeshFilter>();
+            var cam = Camera.main;
+            if (filter == null || filter.sharedMesh == null || !filter.sharedMesh.isReadable || cam == null) return;
+
+            var mesh = filter.mesh;
+            var bounds = GetComponent<MeshRenderer>().bounds;
+            var forward = cam.transform.forward;
+            var slant = forward.z / Mathf.Max(0.01f, -forward.y); // how far a deeper point slides down the screen
+            var vertices = mesh.vertices;
+            var normals = mesh.normals;
+            var uv = mesh.uv;
+            var top = 0f;
+            foreach (var u in uv) top = Mathf.Max(top, u.y);
+            for (var i = 0; i < uv.Length; i++)
+            {
+                if (Mathf.Abs(transform.TransformDirection(normals[i]).y) > 0.5f) continue; // the rim keeps its colour
+                var point = transform.TransformPoint(vertices[i]);
+                var row = bounds.max.z - point.z + (bounds.max.y - point.y) * slant;
+                uv[i].y = Mathf.Max(0.02f, top - shadePerCell * row);
+            }
+            mesh.uv = uv;
+        }
+
         private void Awake()
         {
             var sum = Vector3.zero;
@@ -127,6 +157,7 @@ namespace RoqCase.BlockHole
 
             _material = GetComponent<MeshRenderer>().material;
             _color = _material.GetColor(BaseColor);
+            ShadeByScreenRow();
             if (hoverFx != null) TuneVacuum(hoverFx.transform);
 
             SetActive(hintFx, false);

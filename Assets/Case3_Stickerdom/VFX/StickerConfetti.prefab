@@ -27,7 +27,7 @@ Transform:
   m_GameObject: {fileID: 1433704797148196809}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.4, y: -12.5, z: 0}
+  m_LocalPosition: {x: -7.8, y: -8.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -169,8 +169,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 35
-      minScalar: 29
+      scalar: 38
+      minScalar: 32
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -671,7 +671,7 @@ ParticleSystem:
     radiusThickness: 1
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
-    m_Rotation: {x: 0, y: 0, z: 75}
+    m_Rotation: {x: 0, y: 0, z: 50}
     m_Scale: {x: 1, y: 1, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
@@ -808,7 +808,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
     arc:
-      value: 12
+      value: 18
       mode: 0
       spread: 0
       speed:
@@ -1034,7 +1034,7 @@ ParticleSystem:
       repeatInterval: 0.01
       probability: 1
     - serializedVersion: 2
-      time: 0.1
+      time: 0.025
       countCurve:
         serializedVersion: 2
         minMaxState: 0
@@ -1103,7 +1103,7 @@ ParticleSystem:
         m_Curve:
         - serializedVersion: 3
           time: 0
-          value: 0.3
+          value: 0.75
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -1111,8 +1111,8 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.1
-          value: 1.1
+          time: 0.025
+          value: 1.15
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -1120,7 +1120,7 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.2
+          time: 0.07
           value: 1
           inSlope: 0
           outSlope: 0
@@ -4997,7 +4997,7 @@ Transform:
   m_GameObject: {fileID: 2542066514286842612}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.4, y: -12.5, z: 0}
+  m_LocalPosition: {x: -7.8, y: -8.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5139,8 +5139,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 35
-      minScalar: 29
+      scalar: 38
+      minScalar: 32
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -5641,7 +5641,7 @@ ParticleSystem:
     radiusThickness: 1
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
-    m_Rotation: {x: 0, y: 0, z: 75}
+    m_Rotation: {x: 0, y: 0, z: 50}
     m_Scale: {x: 1, y: 1, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
@@ -5778,7 +5778,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
     arc:
-      value: 12
+      value: 18
       mode: 0
       spread: 0
       speed:
@@ -6004,7 +6004,7 @@ ParticleSystem:
       repeatInterval: 0.01
       probability: 1
     - serializedVersion: 2
-      time: 0.1
+      time: 0.025
       countCurve:
         serializedVersion: 2
         minMaxState: 0
@@ -6073,7 +6073,7 @@ ParticleSystem:
         m_Curve:
         - serializedVersion: 3
           time: 0
-          value: 0.3
+          value: 0.75
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -6081,8 +6081,8 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.1
-          value: 1.1
+          time: 0.025
+          value: 1.15
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -6090,7 +6090,7 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.2
+          time: 0.07
           value: 1
           inSlope: 0
           outSlope: 0
@@ -9967,7 +9967,7 @@ Transform:
   m_GameObject: {fileID: 2878535346641027893}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.4, y: -12.5, z: 0}
+  m_LocalPosition: {x: 7.8, y: -8.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -10109,8 +10109,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 36
-      minScalar: 20
+      scalar: 44
+      minScalar: 28
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -10611,7 +10611,7 @@ ParticleSystem:
     radiusThickness: 1
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
-    m_Rotation: {x: 0, y: 0, z: 88}
+    m_Rotation: {x: 0, y: 0, z: 106}
     m_Scale: {x: 1, y: 1, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
@@ -10748,7 +10748,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
     arc:
-      value: 24
+      value: 32
       mode: 0
       spread: 0
       speed:
@@ -10974,7 +10974,7 @@ ParticleSystem:
       repeatInterval: 0.01
       probability: 1
     - serializedVersion: 2
-      time: 0.1
+      time: 0.025
       countCurve:
         serializedVersion: 2
         minMaxState: 0
@@ -14919,7 +14919,7 @@ Transform:
   m_GameObject: {fileID: 2889846334918800232}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.4, y: -12.5, z: 0}
+  m_LocalPosition: {x: 7.8, y: -8.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -15061,8 +15061,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 35
-      minScalar: 29
+      scalar: 38
+      minScalar: 32
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -15563,7 +15563,7 @@ ParticleSystem:
     radiusThickness: 1
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
-    m_Rotation: {x: 0, y: 0, z: 93}
+    m_Rotation: {x: 0, y: 0, z: 112}
     m_Scale: {x: 1, y: 1, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
@@ -15700,7 +15700,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
     arc:
-      value: 12
+      value: 18
       mode: 0
       spread: 0
       speed:
@@ -15926,7 +15926,7 @@ ParticleSystem:
       repeatInterval: 0.01
       probability: 1
     - serializedVersion: 2
-      time: 0.1
+      time: 0.025
       countCurve:
         serializedVersion: 2
         minMaxState: 0
@@ -15995,7 +15995,7 @@ ParticleSystem:
         m_Curve:
         - serializedVersion: 3
           time: 0
-          value: 0.3
+          value: 0.75
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -16003,8 +16003,8 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.1
-          value: 1.1
+          time: 0.025
+          value: 1.15
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -16012,7 +16012,7 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.2
+          time: 0.07
           value: 1
           inSlope: 0
           outSlope: 0
@@ -19889,7 +19889,7 @@ Transform:
   m_GameObject: {fileID: 2937405327660363936}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.4, y: -12.5, z: 0}
+  m_LocalPosition: {x: -7.8, y: -8.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -20031,8 +20031,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 36
-      minScalar: 20
+      scalar: 44
+      minScalar: 28
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -20533,7 +20533,7 @@ ParticleSystem:
     radiusThickness: 1
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
-    m_Rotation: {x: 0, y: 0, z: 68}
+    m_Rotation: {x: 0, y: 0, z: 42}
     m_Scale: {x: 1, y: 1, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
@@ -20670,7 +20670,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
     arc:
-      value: 24
+      value: 32
       mode: 0
       spread: 0
       speed:
@@ -20896,7 +20896,7 @@ ParticleSystem:
       repeatInterval: 0.01
       probability: 1
     - serializedVersion: 2
-      time: 0.1
+      time: 0.025
       countCurve:
         serializedVersion: 2
         minMaxState: 0
@@ -29687,7 +29687,7 @@ Transform:
   m_GameObject: {fileID: 3508640454717867015}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.4, y: -12.5, z: 0}
+  m_LocalPosition: {x: -7.8, y: -8.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -29829,8 +29829,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 35
-      minScalar: 29
+      scalar: 38
+      minScalar: 32
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -30331,7 +30331,7 @@ ParticleSystem:
     radiusThickness: 1
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
-    m_Rotation: {x: 0, y: 0, z: 75}
+    m_Rotation: {x: 0, y: 0, z: 50}
     m_Scale: {x: 1, y: 1, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
@@ -30468,7 +30468,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
     arc:
-      value: 12
+      value: 18
       mode: 0
       spread: 0
       speed:
@@ -30694,7 +30694,7 @@ ParticleSystem:
       repeatInterval: 0.01
       probability: 1
     - serializedVersion: 2
-      time: 0.1
+      time: 0.025
       countCurve:
         serializedVersion: 2
         minMaxState: 0
@@ -30763,7 +30763,7 @@ ParticleSystem:
         m_Curve:
         - serializedVersion: 3
           time: 0
-          value: 0.3
+          value: 0.75
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -30771,8 +30771,8 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.1
-          value: 1.1
+          time: 0.025
+          value: 1.15
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -30780,7 +30780,7 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.2
+          time: 0.07
           value: 1
           inSlope: 0
           outSlope: 0
@@ -34657,7 +34657,7 @@ Transform:
   m_GameObject: {fileID: 3713722149450059089}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.4, y: -12.5, z: 0}
+  m_LocalPosition: {x: 7.8, y: -8.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -34799,8 +34799,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 35
-      minScalar: 29
+      scalar: 38
+      minScalar: 32
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -35301,7 +35301,7 @@ ParticleSystem:
     radiusThickness: 1
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
-    m_Rotation: {x: 0, y: 0, z: 93}
+    m_Rotation: {x: 0, y: 0, z: 112}
     m_Scale: {x: 1, y: 1, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
@@ -35438,7 +35438,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
     arc:
-      value: 12
+      value: 18
       mode: 0
       spread: 0
       speed:
@@ -35664,7 +35664,7 @@ ParticleSystem:
       repeatInterval: 0.01
       probability: 1
     - serializedVersion: 2
-      time: 0.1
+      time: 0.025
       countCurve:
         serializedVersion: 2
         minMaxState: 0
@@ -35733,7 +35733,7 @@ ParticleSystem:
         m_Curve:
         - serializedVersion: 3
           time: 0
-          value: 0.3
+          value: 0.75
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -35741,8 +35741,8 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.1
-          value: 1.1
+          time: 0.025
+          value: 1.15
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -35750,7 +35750,7 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.2
+          time: 0.07
           value: 1
           inSlope: 0
           outSlope: 0
@@ -39627,7 +39627,7 @@ Transform:
   m_GameObject: {fileID: 4281957146231174645}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.4, y: -12.5, z: 0}
+  m_LocalPosition: {x: 7.8, y: -8.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -39769,8 +39769,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 35
-      minScalar: 29
+      scalar: 38
+      minScalar: 32
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -40271,7 +40271,7 @@ ParticleSystem:
     radiusThickness: 1
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
-    m_Rotation: {x: 0, y: 0, z: 93}
+    m_Rotation: {x: 0, y: 0, z: 112}
     m_Scale: {x: 1, y: 1, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
@@ -40408,7 +40408,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
     arc:
-      value: 12
+      value: 18
       mode: 0
       spread: 0
       speed:
@@ -40634,7 +40634,7 @@ ParticleSystem:
       repeatInterval: 0.01
       probability: 1
     - serializedVersion: 2
-      time: 0.1
+      time: 0.025
       countCurve:
         serializedVersion: 2
         minMaxState: 0
@@ -40703,7 +40703,7 @@ ParticleSystem:
         m_Curve:
         - serializedVersion: 3
           time: 0
-          value: 0.3
+          value: 0.75
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -40711,8 +40711,8 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.1
-          value: 1.1
+          time: 0.025
+          value: 1.15
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -40720,7 +40720,7 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.2
+          time: 0.07
           value: 1
           inSlope: 0
           outSlope: 0
@@ -44597,7 +44597,7 @@ Transform:
   m_GameObject: {fileID: 5391108849992722715}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 6.4, y: -12.5, z: 0}
+  m_LocalPosition: {x: 7.8, y: -8.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -44739,8 +44739,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 35
-      minScalar: 29
+      scalar: 38
+      minScalar: 32
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -45241,7 +45241,7 @@ ParticleSystem:
     radiusThickness: 1
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
-    m_Rotation: {x: 0, y: 0, z: 93}
+    m_Rotation: {x: 0, y: 0, z: 112}
     m_Scale: {x: 1, y: 1, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
@@ -45378,7 +45378,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
     arc:
-      value: 12
+      value: 18
       mode: 0
       spread: 0
       speed:
@@ -45604,7 +45604,7 @@ ParticleSystem:
       repeatInterval: 0.01
       probability: 1
     - serializedVersion: 2
-      time: 0.1
+      time: 0.025
       countCurve:
         serializedVersion: 2
         minMaxState: 0
@@ -45673,7 +45673,7 @@ ParticleSystem:
         m_Curve:
         - serializedVersion: 3
           time: 0
-          value: 0.3
+          value: 0.75
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -45681,8 +45681,8 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.1
-          value: 1.1
+          time: 0.025
+          value: 1.15
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -45690,7 +45690,7 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.2
+          time: 0.07
           value: 1
           inSlope: 0
           outSlope: 0
@@ -49567,7 +49567,7 @@ Transform:
   m_GameObject: {fileID: 6849599813366806050}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: -6.4, y: -12.5, z: 0}
+  m_LocalPosition: {x: -7.8, y: -8.5, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -49709,8 +49709,8 @@ ParticleSystem:
     startSpeed:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 35
-      minScalar: 29
+      scalar: 38
+      minScalar: 32
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -50211,7 +50211,7 @@ ParticleSystem:
     radiusThickness: 1
     donutRadius: 0.2
     m_Position: {x: 0, y: 0, z: 0}
-    m_Rotation: {x: 0, y: 0, z: 75}
+    m_Rotation: {x: 0, y: 0, z: 50}
     m_Scale: {x: 1, y: 1, z: 1}
     placementMode: 0
     m_MeshMaterialIndex: 0
@@ -50348,7 +50348,7 @@ ParticleSystem:
           m_PostInfinity: 2
           m_RotationOrder: 4
     arc:
-      value: 12
+      value: 18
       mode: 0
       spread: 0
       speed:
@@ -50574,7 +50574,7 @@ ParticleSystem:
       repeatInterval: 0.01
       probability: 1
     - serializedVersion: 2
-      time: 0.1
+      time: 0.025
       countCurve:
         serializedVersion: 2
         minMaxState: 0
@@ -50643,7 +50643,7 @@ ParticleSystem:
         m_Curve:
         - serializedVersion: 3
           time: 0
-          value: 0.3
+          value: 0.75
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -50651,8 +50651,8 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.1
-          value: 1.1
+          time: 0.025
+          value: 1.15
           inSlope: 0
           outSlope: 0
           tangentMode: 0
@@ -50660,7 +50660,7 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.2
+          time: 0.07
           value: 1
           inSlope: 0
           outSlope: 0

@@ -3523,6 +3523,8 @@ MonoBehaviour:
   cameraFeedback: {fileID: 339643461}
   confetti: {fileID: 7050150993791860228, guid: 93286443ef3e7bd43991327b5707ddcd, type: 3}
   confettiOffset: {x: 0, y: 0, z: -1}
+  confettiLeftAt: 0.95
+  confettiRightAt: 1.15
   coverStickers:
   - {fileID: 2898652}
   - {fileID: 212443170}
@@ -3543,6 +3545,9 @@ MonoBehaviour:
   audioSource: {fileID: 847039040}
   bookOpenClip: {fileID: 8300000, guid: 36317a2411ff1574d8446e6038fb4add, type: 3}
   bookOpenVolume: 0.8
+  bookOpenSoundDelay: 0.26
+  bookCloseSoundDelay: 0.52
+  throwSoundDelay: 0.35
   bookCloseClip: {fileID: 8300000, guid: 8fc0d7d85fed55044819dbf436d7589a, type: 3}
   bookCloseVolume: 0.8
   confettiClip: {fileID: 8300000, guid: 373fe193c27991549be387b4258c9e79, type: 3}

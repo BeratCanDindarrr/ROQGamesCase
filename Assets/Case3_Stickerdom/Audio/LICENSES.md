@@ -10,5 +10,5 @@ ST_LevelWin.wav is own work: synthesized in-house (numpy) for an earlier project
 | ST_Peel.wav | sticker peels off the page |
 | ST_Stuck.wav | sticker is stuck, card filled (pitched 0 / +4 / +7 semitones per card) |
 | ST_BookClose.wav | leaf and cover turn shut |
-| ST_LevelWin.wav | the book slams shut and the sticker confetti pops (level-win jingle: pop, toy-trumpet fanfare, confetti poppers, horn) |
+| ST_LevelWin.wav | the book slams shut and the sticker confetti pops (level-win jingle: slam pop, toy-trumpet fanfare, then two puffs that the left and right confetti corners fire on) |
 | ST_Throw.wav | the book is picked up and thrown off |

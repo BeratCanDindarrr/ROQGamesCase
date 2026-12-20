@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using DG.Tweening;
 using RoqCase.Common;
@@ -65,6 +66,9 @@ namespace RoqCase.Stickerdom
         [SerializeField] private CameraFeedback cameraFeedback;
         [SerializeField] private ParticleSystem confetti;
         [SerializeField] private Vector3 confettiOffset = new Vector3(0f, 0.5f, -1f);
+        [Tooltip("Clip time (seconds) to fire each side cannon so the burst is already erupting onto the book on the jingle's puffs (1.238 s and 1.438 s in ST_LevelWin).")]
+        [SerializeField] private float confettiLeftAt = 1.15f;
+        [SerializeField] private float confettiRightAt = 1.35f;
         [Tooltip("Impact: the collected stickers, placed over the cover's silhouettes; hidden until the book shuts, then they slap on one by one.")]
         [SerializeField] private SpriteRenderer[] coverStickers;
         [Tooltip("They come in from this many times their size, as if pressed on from above.")]
@@ -90,6 +94,11 @@ namespace RoqCase.Stickerdom
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip bookOpenClip;
         [SerializeField, Range(0f, 1f)] private float bookOpenVolume = 0.8f;
+        [Tooltip("The turns ease in, so each flick is held back until the sheet is visibly sweeping (the clips' own click sits about 0.09 s in).")]
+        [SerializeField] private float bookOpenSoundDelay = 0.26f;
+        [SerializeField] private float bookCloseSoundDelay = 0.22f;
+        [Tooltip("The throw accelerates from rest: the whoosh waits for the book to pick up speed.")]
+        [SerializeField] private float throwSoundDelay = 0.35f;
         [SerializeField] private AudioClip bookCloseClip;
         [SerializeField, Range(0f, 1f)] private float bookCloseVolume = 0.8f;
         [Tooltip("The only sound of the slam: the level-win jingle, started with the confetti.")]
@@ -228,7 +237,7 @@ namespace RoqCase.Stickerdom
                 _sequence.Insert(0f, bookRoots[i].DOMove(_rootRest[i], enterDuration).SetEase(enterEase));
 
             var openAt = enterDuration + openDelay;
-            _sequence.InsertCallback(openAt, () => Play(bookOpenClip, bookOpenVolume));
+            _sequence.InsertCallback(openAt + bookOpenSoundDelay, () => Play(bookOpenClip, bookOpenVolume));
             _sequence.Insert(openAt, Turn(_cover, coverCurlRadius, 1f, coverTurnDuration, turnEase));
             _sequence.Insert(openAt + leafDelay, Turn(_leaf, leafCurlRadius, 1f, leafTurnDuration, turnEase));
             for (var i = 0; i < cards.Length; i++)
@@ -243,7 +252,7 @@ namespace RoqCase.Stickerdom
             _sequence = DOTween.Sequence().SetLink(gameObject).AppendInterval(startDelay);
 
             // The leaf comes back first, the cover lands on it: the intro in reverse.
-            _sequence.InsertCallback(startDelay, () => Play(bookCloseClip, bookCloseVolume));
+            _sequence.InsertCallback(startDelay + bookCloseSoundDelay, () => Play(bookCloseClip, bookCloseVolume));
             _sequence.Insert(startDelay, Turn(_leaf, leafCurlRadius, 0f, leafTurnDuration, turnEase));
             var shutAt = startDelay + leafDelay + coverTurnDuration;
             _sequence.Insert(startDelay + leafDelay, Turn(_cover, coverCurlRadius, 0f, coverTurnDuration, Ease.InQuad)); // accelerates into the slam
@@ -276,8 +285,8 @@ namespace RoqCase.Stickerdom
             _sequence.InsertCallback(liftAt, () =>
             {
                 foreach (var root in bookRoots) root.SetParent(grip, true);
-                Play(throwClip, throwVolume);
             });
+            _sequence.InsertCallback(liftAt + throwSoundDelay, () => Play(throwClip, throwVolume));
             var from = grip.position;
             var lifted = from + (Vector3)liftOffset;
             var gone = lifted + (Vector3)throwOffset;
@@ -317,15 +326,86 @@ namespace RoqCase.Stickerdom
             }
             var fx = Instantiate(confetti, _cover.transform.position + confettiOffset, confetti.transform.rotation);
             DontDestroyOnLoad(fx.gameObject); // keeps falling over the next book instead of vanishing with the scene
-            fx.Play(true);
-            var life = fx.main.duration + fx.main.startLifetime.constantMax;
+            fx.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var leftSystems = new List<ParticleSystem>();
+            var rightSystems = new List<ParticleSystem>();
+            foreach (var system in fx.GetComponentsInChildren<ParticleSystem>())
+            {
+                if (system == fx) continue;
+                var main = system.main;
+                main.startDelay = 0f;
+                if (system.transform.localPosition.x < 0f) leftSystems.Add(system);
+                else rightSystems.Add(system);
+            }
+            var life = Mathf.Max(confettiLeftAt, confettiRightAt) + fx.main.duration + fx.main.startLifetime.constantMax;
+            AudioSource jingleSource = null;
             if (confettiClip != null)
             {
                 // The jingle outlasts the scene reload, so it plays from the confetti that survives it.
-                fx.gameObject.AddComponent<AudioSource>().PlayOneShot(confettiClip, confettiVolume);
+                jingleSource = fx.gameObject.AddComponent<AudioSource>();
+                jingleSource.clip = confettiClip;
+                jingleSource.volume = confettiVolume;
+                jingleSource.spatialBlend = 0f;
+                jingleSource.playOnAwake = false;
+                jingleSource.Play();
                 life = Mathf.Max(life, confettiClip.length);
             }
+            StartCoroutine(FireConfettiSynced(fx, leftSystems, rightSystems, jingleSource));
             Destroy(fx.gameObject, life);
+        }
+
+        // Fires each corner directly against the jingle's audio clock so frame hitches never drift the bursts off the puffs.
+        private IEnumerator FireConfettiSynced(ParticleSystem fx, List<ParticleSystem> left, List<ParticleSystem> right, AudioSource source)
+        {
+            var leftFired = false;
+            var rightFired = false;
+            var startTime = Time.time;
+            var clipFreq = source != null && source.clip != null ? (float)source.clip.frequency : 0f;
+            var lastSampleTime = 0f;
+            var lastSampleReal = Time.realtimeSinceStartup;
+
+            while (fx != null && (!leftFired || !rightFired))
+            {
+                float elapsed;
+                if (Time.captureFramerate > 0 || source == null || clipFreq <= 0f)
+                {
+                    elapsed = Time.time - startTime;
+                }
+                else if (source.isPlaying)
+                {
+                    var sampleTime = source.timeSamples / clipFreq;
+                    if (sampleTime > 0f)
+                    {
+                        if (sampleTime != lastSampleTime)
+                        {
+                            lastSampleTime = sampleTime;
+                            lastSampleReal = Time.realtimeSinceStartup;
+                        }
+                        elapsed = lastSampleTime + Mathf.Min(Time.realtimeSinceStartup - lastSampleReal, 0.03f);
+                    }
+                    else
+                    {
+                        elapsed = Time.time - startTime > 0.1f ? Time.time - startTime : 0f;
+                    }
+                }
+                else
+                {
+                    elapsed = Mathf.Max(Time.time - startTime, source.clip.length);
+                }
+
+                if (!leftFired && elapsed >= confettiLeftAt)
+                {
+                    leftFired = true;
+                    foreach (var ps in left) if (ps != null) ps.Play(false);
+                }
+                if (!rightFired && elapsed >= confettiRightAt)
+                {
+                    rightFired = true;
+                    foreach (var ps in right) if (ps != null) ps.Play(false);
+                }
+                if (leftFired && rightFired) yield break;
+                yield return null;
+            }
         }
     }
 }
