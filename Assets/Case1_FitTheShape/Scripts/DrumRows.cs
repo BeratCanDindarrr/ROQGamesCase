@@ -114,7 +114,7 @@ namespace RoqCase.FitTheShape
         // Everything is placed: the columns start spinning one after another, left to right, and never stop.
         private void Finish()
         {
-            DOVirtual.DelayedCall(turnDelay, () => FitTheShapeSfx.Instance?.Finale(), false).SetLink(gameObject);
+            FitTheShapeSfx.Instance?.Finale(turnDelay);
             for (var c = 0; c < columnCount; c++)
             {
                 var column = c;

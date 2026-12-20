@@ -10,29 +10,29 @@ namespace RoqCase.FitTheShape
         private static readonly int[] Scale = { 0, 2, 4, 7, 9, 12 };
 
         [SerializeField] private AudioClip hop;
-        [SerializeField, Range(0f, 1f)] private float hopVolume = 0.5f;
+        [SerializeField, Range(0f, 1f)] private float hopVolume = 0.62f;
         [Tooltip("Trampoline throwing a shape.")]
         [SerializeField] private AudioClip boing;
-        [SerializeField, Range(0f, 1f)] private float boingVolume = 0.55f;
+        [SerializeField, Range(0f, 1f)] private float boingVolume = 0.41f;
         [Tooltip("Waiting shapes thrown one after another: semitones up per shape.")]
         [SerializeField] private float boingStepSemitones = 2f;
         [Tooltip("Landing on a trampoline to wait there.")]
         [SerializeField] private AudioClip park;
-        [SerializeField, Range(0f, 1f)] private float parkVolume = 0.5f;
+        [SerializeField, Range(0f, 1f)] private float parkVolume = 0.42f;
         [Tooltip("Snapping into the hole.")]
         [SerializeField] private AudioClip seat;
-        [SerializeField, Range(0f, 1f)] private float seatVolume = 0.85f;
+        [SerializeField, Range(0f, 1f)] private float seatVolume = 0.87f;
         [Tooltip("Hits closer together than this climb the scale; a longer pause starts it over.")]
         [SerializeField] private float seatComboWindow = 1.2f;
         [Tooltip("One drum column turning to the next row.")]
         [SerializeField] private AudioClip tick;
-        [SerializeField, Range(0f, 1f)] private float tickVolume = 0.6f;
-        [SerializeField] private float tickStepSemitones = 1f;
+        [SerializeField, Range(0f, 1f)] private float tickVolume = 0.58f;
+        [Tooltip("Starts with a short lift, so it plays from the last seat and its first note lands as the reels start.")]
         [SerializeField] private AudioClip win;
-        [SerializeField, Range(0f, 1f)] private float winVolume = 0.9f;
+        [SerializeField, Range(0f, 1f)] private float winVolume = 0.86f;
         [Tooltip("Reels spinning at the end; fades out so the endless spin doesn't tire the ear.")]
         [SerializeField] private AudioClip spinLoop;
-        [SerializeField, Range(0f, 1f)] private float spinVolume = 0.5f;
+        [SerializeField, Range(0f, 1f)] private float spinVolume = 0.31f;
         [SerializeField] private float spinHold = 1.5f;
         [SerializeField] private float spinFade = 2.5f;
         [Tooltip("Random pitch spread on repeated sounds, so they don't sound like a machine gun.")]
@@ -67,7 +67,8 @@ namespace RoqCase.FitTheShape
         // order: how many waiting shapes were thrown right before this one.
         public void Boing(int order) => Play(boing, boingVolume, Semitones(order * boingStepSemitones) * Jitter());
         public void Park() => Play(park, parkVolume, Jitter());
-        public void Tick(int column) => Play(tick, tickVolume, Semitones(column * tickStepSemitones));
+        // The columns climb the same scale as the seats, so a turn sounds like part of the tune.
+        public void Tick(int column) => Play(tick, tickVolume, Semitones(Scale[column % Scale.Length]));
 
         public void Seat()
         {
@@ -76,14 +77,16 @@ namespace RoqCase.FitTheShape
             Play(seat, seatVolume, Semitones(Scale[_combo]));
         }
 
-        public void Finale()
+        // spinDelay: how long after the last seat the reels start turning.
+        public void Finale(float spinDelay)
         {
             Play(win, winVolume, 1f);
             if (spinLoop == null) return;
             _spin.volume = spinVolume;
-            _spin.Play();
-            DOTween.To(() => _spin.volume, v => _spin.volume = v, 0f, spinFade).SetDelay(spinHold)
-                .SetLink(gameObject).OnComplete(_spin.Stop);
+            _spin.PlayDelayed(spinDelay);
+            DOTween.To(() => _spin.volume, v => _spin.volume = v, 0f, spinFade).SetDelay(spinDelay + spinHold)
+                // For now the scene starts over once the finale sounds have died away.
+                .SetLink(gameObject).OnComplete(RoqCase.Common.SceneReplay.Replay);
         }
 
         private float Jitter() => 1f + Random.Range(-pitchJitter, pitchJitter);

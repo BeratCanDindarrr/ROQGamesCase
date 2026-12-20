@@ -5537,22 +5537,21 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.FitTheShape.FitTheShapeSfx
   hop: {fileID: 8300000, guid: 84908b471647bbd42968df1a5f634083, type: 3}
-  hopVolume: 0.5
+  hopVolume: 0.62
   boing: {fileID: 8300000, guid: 7dc0efdf4f0467443a76c2890b262c1e, type: 3}
-  boingVolume: 0.55
+  boingVolume: 0.41
   boingStepSemitones: 2
   park: {fileID: 8300000, guid: cbd3183cf4d58a342bf133886c7c0dab, type: 3}
-  parkVolume: 0.5
+  parkVolume: 0.42
   seat: {fileID: 8300000, guid: 4152a48e738078e4d991fbb1a17eea85, type: 3}
-  seatVolume: 0.85
+  seatVolume: 0.87
   seatComboWindow: 1.2
   tick: {fileID: 8300000, guid: 0fc059b98a004794cac3488fc8031c35, type: 3}
-  tickVolume: 0.6
-  tickStepSemitones: 1
+  tickVolume: 0.58
   win: {fileID: 8300000, guid: 36cc2ef3a162bb64e9392d0694329c58, type: 3}
-  winVolume: 0.9
+  winVolume: 0.86
   spinLoop: {fileID: 8300000, guid: 39ed39e9d7de91a4cb9a6b8cd711ff2f, type: 3}
-  spinVolume: 0.5
+  spinVolume: 0.31
   spinHold: 1.5
   spinFade: 2.5
   pitchJitter: 0.05
