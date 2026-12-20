@@ -33,8 +33,7 @@ namespace RoqCase.FitTheShape
         [Tooltip("Reels spinning at the end; fades out so the endless spin doesn't tire the ear.")]
         [SerializeField] private AudioClip spinLoop;
         [SerializeField, Range(0f, 1f)] private float spinVolume = 0.31f;
-        [SerializeField] private float spinHold = 1.5f;
-        [SerializeField] private float spinFade = 2.5f;
+        [SerializeField, Min(0f)] private float spinFade = 2.5f;
         [Tooltip("Random pitch spread on repeated sounds, so they don't sound like a machine gun.")]
         [SerializeField, Range(0f, 0.2f)] private float pitchJitter = 0.05f;
         [Tooltip("Voices that can sound at once; each keeps its own pitch.")]
@@ -78,15 +77,16 @@ namespace RoqCase.FitTheShape
         }
 
         // spinDelay: how long after the last seat the reels start turning.
-        public void Finale(float spinDelay)
+        public void Finale(float spinDelay, float duration)
         {
             Play(win, winVolume, 1f);
             if (spinLoop == null) return;
             _spin.volume = spinVolume;
             _spin.PlayDelayed(spinDelay);
-            DOTween.To(() => _spin.volume, v => _spin.volume = v, 0f, spinFade).SetDelay(spinDelay + spinHold)
-                // For now the scene starts over once the finale sounds have died away.
-                .SetLink(gameObject).OnComplete(RoqCase.Common.SceneReplay.Replay);
+            var fade = Mathf.Min(spinFade, duration);
+            DOTween.Sequence().SetLink(gameObject)
+                .AppendInterval(spinDelay + duration - fade)
+                .Append(DOTween.To(() => _spin.volume, v => _spin.volume = v, 0f, fade));
         }
 
         private float Jitter() => 1f + Random.Range(-pitchJitter, pitchJitter);

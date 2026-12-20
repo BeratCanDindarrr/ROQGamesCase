@@ -14,10 +14,13 @@ namespace RoqCase.FitTheShape
         [SerializeField] private Transform drum;
 
         [Header("Burst (impact)")]
+        [SerializeField, Range(0f, 0.08f)] private float seatStop = 0.045f;
         [SerializeField] private ParticleSystem flash;
         [SerializeField] private ParticleSystem sparkles;
         [Tooltip("How far the shape's colour is pulled toward white in the burst.")]
         [SerializeField, Range(0f, 1f)] private float tintLighten = 0.35f;
+        [SerializeField, Range(0f, 1f)] private float flashOpacity = 0.38f;
+        [SerializeField, Range(0f, 1f)] private float sparkleOpacity = 0.62f;
         [SerializeField] private float effectLifetime = 2f;
 
         [Header("Swell per cube (follow-through)")]
@@ -61,10 +64,11 @@ namespace RoqCase.FitTheShape
 
         public void Play(Transform segment, Transform shape)
         {
+            if (seatStop > 0f) RoqCase.Common.HitStop.Play(seatStop);
             var anchor = segment.Find("VfxAnchor") ?? segment;
             var tint = shape.GetComponent<Renderer>().sharedMaterial.color;
-            Spawn(flash, anchor, tint);
-            Spawn(sparkles, anchor, tint);
+            Spawn(flash, anchor, tint, flashOpacity);
+            Spawn(sparkles, anchor, tint, sparkleOpacity);
 
             // A ring wave out of the hit cube: across columns and around the drum's rows at once.
             var hitColumn = IndexOf(segment, ColumnTag);
@@ -105,13 +109,15 @@ namespace RoqCase.FitTheShape
         // barely shows. Growing only across the face (local X and Z) makes it swell in place on screen.
         private static Vector3 FaceOnly(Vector3 scale) => new Vector3(scale.x, 0f, scale.z);
 
-        private void Spawn(ParticleSystem prefab, Transform anchor, Color tint)
+        private void Spawn(ParticleSystem prefab, Transform anchor, Color tint, float opacity)
         {
-            if (prefab == null) return;
+            if (prefab == null || opacity <= 0f) return;
             var effect = Instantiate(prefab, anchor.position, anchor.rotation);
             var main = effect.main;
-            // Each particle picks between white and the light tint: white core, coloured fringe.
-            main.startColor = new ParticleSystem.MinMaxGradient(Color.white, Color.Lerp(tint, Color.white, tintLighten));
+            var edge = Color.Lerp(tint, Color.white, tintLighten);
+            var core = Color.Lerp(edge, Color.white, 0.55f);
+            edge.a = core.a = opacity;
+            main.startColor = new ParticleSystem.MinMaxGradient(core, edge);
             effect.Play(true);
             Destroy(effect.gameObject, effectLifetime);
         }

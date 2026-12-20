@@ -1,6 +1,4 @@
-// Painted cartoon shading for the toy pieces, three hand-picked colours per material: the flat face colour, a light
-// one for the edge that faces up on screen and a dark saturated one for the edge that faces down. No glint, no
-// ambient, no realtime shadows, so what is on screen is exactly those three colours.
+// Matte toy shading with painted bevels and no view-dependent shine.
 Shader "RoqCase/FitTheShape/ToyToon"
 {
     Properties
@@ -103,7 +101,7 @@ Shader "RoqCase/FitTheShape/ToyToon"
                     half along = dot(input.positionOS, _UpAxisOS.xyz) / _TileHalfSize.y;
                     half across = abs(dot(input.positionOS, _RightAxisOS.xyz)) / _TileHalfSize.x;
                     half groove = smoothstep(0.86, 1.0, max(across, -along)) * 0.45;
-                    half lip = max(smoothstep(0.72, 0.92, along) * 0.8, smoothstep(0.55, 1.0, along) * 0.16);
+                    half lip = smoothstep(0.74, 0.96, along) * 0.48;
                     color = lerp(color, _ShadowColor.rgb * 0.82, groove * face);
                     color = lerp(color, _HighlightColor.rgb, lip * face);
                     // Rows curving away dim a little instead of dropping into full shadow.

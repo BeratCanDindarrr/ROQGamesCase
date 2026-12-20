@@ -5264,7 +5264,7 @@ Transform:
   m_GameObject: {fileID: 1083969505}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0.02, y: -2.3, z: 3.7}
+  m_LocalPosition: {x: 0.02, y: -2.3, z: 4.12}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -5471,17 +5471,20 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.FitTheShape.DrumFeedback
   drum: {fileID: 2100199905}
-  flash: {fileID: 5371597059824037961, guid: 2c526347506849248ada314c062ddd34, type: 3}
+  seatStop: 0.045
+  flash: {fileID: 5371597059824037961, guid: 1e817d954994442619c1a523db0a9509, type: 3}
   sparkles: {fileID: 4130125058744715602, guid: 96b4f6d738b757f4894c205d948c56d9, type: 3}
   tintLighten: 0.35
+  flashOpacity: 0.68
+  sparkleOpacity: 0.41
   effectLifetime: 2
   popScale: 0.18
   popDistance: 0.2
-  popDuration: 0.34
+  popDuration: 0.29
   popElasticity: 0.5
-  waveStep: 0.1
-  waveFalloff: 0.72
-  hitPress: 0.6
+  waveStep: 0.075
+  waveFalloff: 0.68
+  hitPress: 0.85
   waveReach: 4
 --- !u!4 &1106476766
 Transform:
@@ -5521,6 +5524,7 @@ MonoBehaviour:
   readyDelay: 0.06
   rowsToFill: 4
   openHoleY: 1.53
+  finaleDuration: 4
   spinDuration: 0.9
   spinStagger: 0.1
   sinkAngle: 90
@@ -5552,7 +5556,6 @@ MonoBehaviour:
   winVolume: 0.86
   spinLoop: {fileID: 8300000, guid: 39ed39e9d7de91a4cb9a6b8cd711ff2f, type: 3}
   spinVolume: 0.31
-  spinHold: 1.5
   spinFade: 2.5
   pitchJitter: 0.05
   voices: 10
@@ -6691,7 +6694,7 @@ MonoBehaviour:
   m_VolumeTrigger: {fileID: 0}
   m_VolumeFrameworkUpdateModeOption: 2
   m_RenderPostProcessing: 1
-  m_Antialiasing: 0
+  m_Antialiasing: 2
   m_AntialiasingQuality: 2
   m_StopNaN: 0
   m_Dithering: 0
@@ -6722,19 +6725,19 @@ Camera:
   serializedVersion: 2
   m_ClearFlags: 2
   m_BackGroundColor: {r: 0.46, g: 0.45, b: 0.8, a: 1}
-  m_projectionMatrixMode: 1
-  m_GateFitMode: 2
+  m_projectionMatrixMode: 2
+  m_GateFitMode: 4
   m_FOVAxisMode: 0
   m_Iso: 200
   m_ShutterSpeed: 0.005
   m_Aperture: 16
   m_FocusDistance: 10
-  m_FocalLength: 50
+  m_FocalLength: 61.734646
   m_BladeCount: 5
   m_Curvature: {x: 2, y: 11}
   m_BarrelClipping: 0.25
   m_Anamorphism: 0
-  m_SensorSize: {x: 36, y: 24}
+  m_SensorSize: {x: 12.48, y: 24}
   m_LensShift: {x: 0, y: 0}
   m_NormalizedViewPortRect:
     serializedVersion: 2
@@ -11934,6 +11937,63 @@ Transform:
   - {fileID: 1504078229}
   m_Father: {fileID: 1083969507}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &906309436705941242
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 2757568639765085909, guid: 47370b390c7c577488c4415f0b1f5628, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2757568639765085909, guid: 47370b390c7c577488c4415f0b1f5628, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 5.840189
+      objectReference: {fileID: 0}
+    - target: {fileID: 2757568639765085909, guid: 47370b390c7c577488c4415f0b1f5628, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 8.833384
+      objectReference: {fileID: 0}
+    - target: {fileID: 2757568639765085909, guid: 47370b390c7c577488c4415f0b1f5628, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.8870109
+      objectReference: {fileID: 0}
+    - target: {fileID: 2757568639765085909, guid: 47370b390c7c577488c4415f0b1f5628, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.46174863
+      objectReference: {fileID: 0}
+    - target: {fileID: 2757568639765085909, guid: 47370b390c7c577488c4415f0b1f5628, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2757568639765085909, guid: 47370b390c7c577488c4415f0b1f5628, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2757568639765085909, guid: 47370b390c7c577488c4415f0b1f5628, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2757568639765085909, guid: 47370b390c7c577488c4415f0b1f5628, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2757568639765085909, guid: 47370b390c7c577488c4415f0b1f5628, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3361124723199594976, guid: 47370b390c7c577488c4415f0b1f5628, type: 3}
+      propertyPath: m_Name
+      value: Drum Housing
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 47370b390c7c577488c4415f0b1f5628, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -11946,3 +12006,4 @@ SceneRoots:
   - {fileID: 1106476766}
   - {fileID: 1083969507}
   - {fileID: 1021155075}
+  - {fileID: 906309436705941242}

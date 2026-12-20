@@ -35,7 +35,9 @@ namespace RoqCase.FitTheShape
         [Tooltip("Local height of an open hole before a shape presses it in.")]
         [SerializeField] private float openHoleY = 1.53f;
 
-        [Header("Finale: endless slot-machine spin")]
+        [Header("Finale: slot-machine spin")]
+        [Tooltip("Seconds from the first reel starting until the scene restarts.")]
+        [SerializeField, Min(0.1f)] private float finaleDuration = 4f;
         [Tooltip("Seconds per full turn, at a constant speed that never lets up.")]
         [SerializeField] private float spinDuration = 0.9f;
         [Tooltip("Delay between neighbouring columns, left to right.")]
@@ -111,10 +113,13 @@ namespace RoqCase.FitTheShape
             else Finish();
         }
 
-        // Everything is placed: the columns start spinning one after another, left to right, and never stop.
+        // The reels own the replay timing even when no audio is assigned.
         private void Finish()
         {
-            FitTheShapeSfx.Instance?.Finale(turnDelay);
+            FitTheShapeSfx.Instance?.Finale(turnDelay, finaleDuration);
+            DOTween.Sequence().SetLink(gameObject)
+                .AppendInterval(turnDelay + finaleDuration)
+                .OnComplete(RoqCase.Common.SceneReplay.Replay);
             for (var c = 0; c < columnCount; c++)
             {
                 var column = c;
