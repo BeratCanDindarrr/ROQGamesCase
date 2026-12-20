@@ -5,7 +5,9 @@ License: Stability AI Community License (free commercial use under USD 1M annual
 
 | File | Used for |
 |------|----------|
+| ST_BookOpen.wav | cover and leaf turn open |
 | ST_Peel.wav | sticker peels off the page |
-| ST_Touch.wav | sticker touches its card (card sinks) |
 | ST_Stuck.wav | sticker is stuck, card filled (pitched 0 / +4 / +7 semitones per card) |
-| ST_Finale.wav | all three cards filled |
+| ST_BookClose.wav | leaf and cover turn shut |
+| ST_Confetti.wav | the book slams shut and the sticker confetti pops (party popper pop) |
+| ST_Throw.wav | the book is picked up and thrown off |

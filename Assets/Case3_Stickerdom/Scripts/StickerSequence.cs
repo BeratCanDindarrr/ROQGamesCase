@@ -150,13 +150,11 @@ namespace RoqCase.Stickerdom
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip peelClip;
         [SerializeField, Range(0f, 1f)] private float peelVolume = 0.7f;
-        [SerializeField] private AudioClip touchClip;
-        [SerializeField, Range(0f, 1f)] private float touchVolume = 0.8f;
         [SerializeField] private AudioClip stuckClip;
         [SerializeField, Range(0f, 1f)] private float stuckVolume = 1f;
         [Tooltip("Pitch of the stuck note for the 1st, 2nd, 3rd filled card (semitones): a major triad, so overlapping notes stay consonant.")]
         [SerializeField] private float[] stuckSemitones = { 0f, 4f, 7f };
-        [Tooltip("Random pitch spread on the paper sounds (peel, touch); the note is never detuned.")]
+        [Tooltip("Random pitch spread on the peel; the stuck note is never detuned.")]
         [SerializeField] private float pitchJitter = 0.05f;
 
         public string Category => category;
@@ -420,7 +418,6 @@ namespace RoqCase.Stickerdom
             _cardRest = _card.localScale;
             transform.SetParent(_card, true); // from here the sticker moves with its card
             _slot.Unroll();
-            PlaySound(touchClip, touchVolume, 1f + Random.Range(-pitchJitter, pitchJitter));
             _cardTween = _card.DOScale(_cardRest * cardPressScale, cardPressDuration).SetEase(Ease.OutQuad).SetLink(_card.gameObject);
         }
 

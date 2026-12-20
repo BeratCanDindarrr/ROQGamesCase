@@ -977,10 +977,8 @@ MonoBehaviour:
   audioSource: {fileID: 211993873}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
-  touchClip: {fileID: 8300000, guid: 9b079d55ef9368742b9def85789dd0e6, type: 3}
-  touchVolume: 0.8
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
-  stuckVolume: 1
+  stuckVolume: 0.8
   stuckSemitones:
   - 0
   - 4
@@ -2172,10 +2170,8 @@ MonoBehaviour:
   audioSource: {fileID: 410063806}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
-  touchClip: {fileID: 8300000, guid: 9b079d55ef9368742b9def85789dd0e6, type: 3}
-  touchVolume: 0.8
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
-  stuckVolume: 1
+  stuckVolume: 0.8
   stuckSemitones:
   - 0
   - 4
@@ -3252,10 +3248,8 @@ MonoBehaviour:
   audioSource: {fileID: 803139271}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
-  touchClip: {fileID: 8300000, guid: 9b079d55ef9368742b9def85789dd0e6, type: 3}
-  touchVolume: 0.8
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
-  stuckVolume: 1
+  stuckVolume: 0.8
   stuckSemitones:
   - 0
   - 4
@@ -3547,8 +3541,14 @@ MonoBehaviour:
   throwDuration: 0.8
   throwEase: 5
   audioSource: {fileID: 847039040}
-  finaleClip: {fileID: 8300000, guid: 92e6b17b8c4f21f419593b4b96a22ad2, type: 3}
-  finaleVolume: 1
+  bookOpenClip: {fileID: 8300000, guid: 36317a2411ff1574d8446e6038fb4add, type: 3}
+  bookOpenVolume: 0.8
+  bookCloseClip: {fileID: 8300000, guid: 8fc0d7d85fed55044819dbf436d7589a, type: 3}
+  bookCloseVolume: 0.8
+  confettiClip: {fileID: 8300000, guid: 373fe193c27991549be387b4258c9e79, type: 3}
+  confettiVolume: 1
+  throwClip: {fileID: 8300000, guid: ff5da3310ce6a894aa36949701a0fd19, type: 3}
+  throwVolume: 0.4
   levels:
   - {fileID: 1880305448}
   - {fileID: 1183489387}
@@ -4903,10 +4903,8 @@ MonoBehaviour:
   audioSource: {fileID: 1215549567}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
-  touchClip: {fileID: 8300000, guid: 9b079d55ef9368742b9def85789dd0e6, type: 3}
-  touchVolume: 0.8
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
-  stuckVolume: 1
+  stuckVolume: 0.8
   stuckSemitones:
   - 0
   - 4
@@ -5368,10 +5366,8 @@ MonoBehaviour:
   audioSource: {fileID: 1372310217}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
-  touchClip: {fileID: 8300000, guid: 9b079d55ef9368742b9def85789dd0e6, type: 3}
-  touchVolume: 0.8
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
-  stuckVolume: 1
+  stuckVolume: 0.8
   stuckSemitones:
   - 0
   - 4
@@ -6398,10 +6394,8 @@ MonoBehaviour:
   audioSource: {fileID: 1644672745}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
-  touchClip: {fileID: 8300000, guid: 9b079d55ef9368742b9def85789dd0e6, type: 3}
-  touchVolume: 0.8
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
-  stuckVolume: 1
+  stuckVolume: 0.8
   stuckSemitones:
   - 0
   - 4
@@ -6740,10 +6734,8 @@ MonoBehaviour:
   audioSource: {fileID: 1683554311}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
-  touchClip: {fileID: 8300000, guid: 9b079d55ef9368742b9def85789dd0e6, type: 3}
-  touchVolume: 0.8
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
-  stuckVolume: 1
+  stuckVolume: 0.8
   stuckSemitones:
   - 0
   - 4
@@ -7226,10 +7218,8 @@ MonoBehaviour:
   audioSource: {fileID: 1799216209}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
-  touchClip: {fileID: 8300000, guid: 9b079d55ef9368742b9def85789dd0e6, type: 3}
-  touchVolume: 0.8
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
-  stuckVolume: 1
+  stuckVolume: 0.8
   stuckSemitones:
   - 0
   - 4
@@ -7958,10 +7948,8 @@ MonoBehaviour:
   audioSource: {fileID: 1923462817}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
-  touchClip: {fileID: 8300000, guid: 9b079d55ef9368742b9def85789dd0e6, type: 3}
-  touchVolume: 0.8
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
-  stuckVolume: 1
+  stuckVolume: 0.8
   stuckSemitones:
   - 0
   - 4
@@ -8439,10 +8427,8 @@ MonoBehaviour:
   audioSource: {fileID: 2059011747}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
-  touchClip: {fileID: 8300000, guid: 9b079d55ef9368742b9def85789dd0e6, type: 3}
-  touchVolume: 0.8
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
-  stuckVolume: 1
+  stuckVolume: 0.8
   stuckSemitones:
   - 0
   - 4
@@ -9096,10 +9082,8 @@ MonoBehaviour:
   audioSource: {fileID: 2101455887}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
-  touchClip: {fileID: 8300000, guid: 9b079d55ef9368742b9def85789dd0e6, type: 3}
-  touchVolume: 0.8
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
-  stuckVolume: 1
+  stuckVolume: 0.8
   stuckSemitones:
   - 0
   - 4

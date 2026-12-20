@@ -88,8 +88,15 @@ namespace RoqCase.Stickerdom
 
         [Header("Sound")]
         [SerializeField] private AudioSource audioSource;
-        [SerializeField] private AudioClip finaleClip;
-        [SerializeField, Range(0f, 1f)] private float finaleVolume = 1f;
+        [SerializeField] private AudioClip bookOpenClip;
+        [SerializeField, Range(0f, 1f)] private float bookOpenVolume = 0.8f;
+        [SerializeField] private AudioClip bookCloseClip;
+        [SerializeField, Range(0f, 1f)] private float bookCloseVolume = 0.8f;
+        [Tooltip("The only sound of the slam: the pop of the confetti.")]
+        [SerializeField] private AudioClip confettiClip;
+        [SerializeField, Range(0f, 1f)] private float confettiVolume = 1f;
+        [SerializeField] private AudioClip throwClip;
+        [SerializeField, Range(0f, 1f)] private float throwVolume = 0.8f;
 
         [Header("Levels")]
         [Tooltip("One root per level, holding that level's waiting stickers; each ending moves on to the next, then round again.")]
@@ -221,6 +228,7 @@ namespace RoqCase.Stickerdom
                 _sequence.Insert(0f, bookRoots[i].DOMove(_rootRest[i], enterDuration).SetEase(enterEase));
 
             var openAt = enterDuration + openDelay;
+            _sequence.InsertCallback(openAt, () => Play(bookOpenClip, bookOpenVolume));
             _sequence.Insert(openAt, Turn(_cover, coverCurlRadius, 1f, coverTurnDuration, turnEase));
             _sequence.Insert(openAt + leafDelay, Turn(_leaf, leafCurlRadius, 1f, leafTurnDuration, turnEase));
             for (var i = 0; i < cards.Length; i++)
@@ -235,6 +243,7 @@ namespace RoqCase.Stickerdom
             _sequence = DOTween.Sequence().SetLink(gameObject).AppendInterval(startDelay);
 
             // The leaf comes back first, the cover lands on it: the intro in reverse.
+            _sequence.InsertCallback(startDelay, () => Play(bookCloseClip, bookCloseVolume));
             _sequence.Insert(startDelay, Turn(_leaf, leafCurlRadius, 0f, leafTurnDuration, turnEase));
             var shutAt = startDelay + leafDelay + coverTurnDuration;
             _sequence.Insert(startDelay + leafDelay, Turn(_cover, coverCurlRadius, 0f, coverTurnDuration, Ease.InQuad)); // accelerates into the slam
@@ -264,7 +273,11 @@ namespace RoqCase.Stickerdom
             grip.SetParent(transform, false);
             grip.position = pageSheet.bounds.min;
             var liftAt = shutAt + slamDuration + holdDuration;
-            _sequence.InsertCallback(liftAt, () => { foreach (var root in bookRoots) root.SetParent(grip, true); });
+            _sequence.InsertCallback(liftAt, () =>
+            {
+                foreach (var root in bookRoots) root.SetParent(grip, true);
+                Play(throwClip, throwVolume);
+            });
             var from = grip.position;
             var lifted = from + (Vector3)liftOffset;
             var gone = lifted + (Vector3)throwOffset;
@@ -281,6 +294,11 @@ namespace RoqCase.Stickerdom
             });
         }
 
+        private void Play(AudioClip clip, float volume)
+        {
+            if (audioSource != null && clip != null) audioSource.PlayOneShot(clip, volume);
+        }
+
         private void Slap(SpriteRenderer sticker)
         {
             if (slapBurst == null) return;
@@ -292,7 +310,7 @@ namespace RoqCase.Stickerdom
         private void Slam()
         {
             if (cameraFeedback != null) cameraFeedback.ZoomPunch(zoomPunch, zoomDuration);
-            if (audioSource != null && finaleClip != null) audioSource.PlayOneShot(finaleClip, finaleVolume);
+            Play(confettiClip, confettiVolume);
             if (confetti == null) return;
             var fx = Instantiate(confetti, _cover.transform.position + confettiOffset, confetti.transform.rotation);
             DontDestroyOnLoad(fx.gameObject); // keeps falling over the next book instead of vanishing with the scene
