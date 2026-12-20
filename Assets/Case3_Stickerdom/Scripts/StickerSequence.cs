@@ -390,23 +390,25 @@ namespace RoqCase.Stickerdom
         private void FillCard()
         {
             PopCounter();
-            var note = book != null && stuckSemitones.Length > 0 ? stuckSemitones[book.NextStuckIndex() % stuckSemitones.Length] : 0f;
-            PlaySound(stuckClip, stuckVolume, Mathf.Pow(2f, note / 12f));
             if (_card == null)
             {
                 Celebrate();
                 return;
             }
             _cardTween?.Kill();
-            // The burst waits for the card to land back at rest: it marks the card as complete, not the slap.
+            // Burst, note and pixel pop all fire at the top of the swell: the card coming forward carries straight into
+            // the picture popping off it, with no settle in between.
             _cardTween = DOTween.Sequence().SetLink(_card.gameObject)
                 .Append(_card.DOScale(_cardRest * cardPopScale, cardPunchDuration * 0.45f).SetEase(Ease.InOutSine)) // soft swell, not a snap
-                .Append(_card.DOScale(_cardRest, cardPunchDuration * 0.55f).SetEase(Ease.InOutSine))
-                .AppendCallback(Celebrate);
+                .AppendCallback(Celebrate)
+                .Append(_card.DOScale(_cardRest, cardPunchDuration * 0.55f).SetEase(Ease.InOutSine));
         }
 
         private void Celebrate()
         {
+            // The note lands with the burst, not with the counter.
+            var note = book != null && stuckSemitones.Length > 0 ? stuckSemitones[book.NextStuckIndex() % stuckSemitones.Length] : 0f;
+            PlaySound(stuckClip, stuckVolume, Mathf.Pow(2f, note / 12f));
             SpawnVfx(attachBurst, target.position);
             SpawnVfx(sparklePop, target.position);
             if (_complete) _slot.Clear(book.Cleared); // the particles play over the card clearing itself

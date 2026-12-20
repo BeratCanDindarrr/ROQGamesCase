@@ -92,7 +92,7 @@ namespace RoqCase.Stickerdom
         [SerializeField, Range(0f, 1f)] private float bookOpenVolume = 0.8f;
         [SerializeField] private AudioClip bookCloseClip;
         [SerializeField, Range(0f, 1f)] private float bookCloseVolume = 0.8f;
-        [Tooltip("The only sound of the slam: the pop of the confetti.")]
+        [Tooltip("The only sound of the slam: the level-win jingle, started with the confetti.")]
         [SerializeField] private AudioClip confettiClip;
         [SerializeField, Range(0f, 1f)] private float confettiVolume = 1f;
         [SerializeField] private AudioClip throwClip;
@@ -310,12 +310,22 @@ namespace RoqCase.Stickerdom
         private void Slam()
         {
             if (cameraFeedback != null) cameraFeedback.ZoomPunch(zoomPunch, zoomDuration);
-            Play(confettiClip, confettiVolume);
-            if (confetti == null) return;
+            if (confetti == null)
+            {
+                Play(confettiClip, confettiVolume);
+                return;
+            }
             var fx = Instantiate(confetti, _cover.transform.position + confettiOffset, confetti.transform.rotation);
             DontDestroyOnLoad(fx.gameObject); // keeps falling over the next book instead of vanishing with the scene
             fx.Play(true);
-            Destroy(fx.gameObject, fx.main.duration + fx.main.startLifetime.constantMax);
+            var life = fx.main.duration + fx.main.startLifetime.constantMax;
+            if (confettiClip != null)
+            {
+                // The jingle outlasts the scene reload, so it plays from the confetti that survives it.
+                fx.gameObject.AddComponent<AudioSource>().PlayOneShot(confettiClip, confettiVolume);
+                life = Mathf.Max(life, confettiClip.length);
+            }
+            Destroy(fx.gameObject, life);
         }
     }
 }
