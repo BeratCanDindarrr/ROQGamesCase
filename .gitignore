@@ -56,3 +56,7 @@ Assets/Common/Editor.meta
 
 # Unity MCP (embedded, local only)
 Packages/com.coplaydev.unity-mcp/
+
+# Local Codex agent setup
+AGENTS.md
+
