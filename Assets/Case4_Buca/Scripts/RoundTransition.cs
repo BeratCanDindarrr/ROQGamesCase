@@ -7,6 +7,7 @@ namespace RoqCase.Buca
 {
     // After a goal the camera dives into the hole, the scene starts over in the dark, and a round opening lets the new
     // round in around the puck before the camera pulls back. Sits on the scene camera (orthographic).
+    [DefaultExecutionOrder(-100)] // Frame narrow screens before CameraFeedback caches the zoom.
     public class RoundTransition : MonoBehaviour
     {
         private static readonly int ColorId = Shader.PropertyToID("_Color");
@@ -52,6 +53,7 @@ namespace RoqCase.Buca
         private void Awake()
         {
             _camera = GetComponent<Camera>();
+            _camera.orthographicSize *= Mathf.Max(1f, (9f / 16f) / _camera.aspect);
             _restPosition = transform.position;
             _restSize = _camera.orthographicSize;
             _dark = iris.material.GetColor(ColorId);

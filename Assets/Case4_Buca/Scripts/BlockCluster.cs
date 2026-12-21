@@ -13,6 +13,8 @@ namespace RoqCase.Buca
         private static readonly int BaseColor = Shader.PropertyToID("_BaseColor");
 
         [SerializeField] private Collider floor;
+        [SerializeField] private Sprite contactShadow;
+        [SerializeField, Range(0f, 1f)] private float shadowOpacity = 0.58f;
 
         [Header("Knocked about")]
         [SerializeField] private float spin = 14f;
@@ -22,6 +24,7 @@ namespace RoqCase.Buca
         [Header("Shoved by the puck (impact)")]
         [SerializeField] private float blockRadius = 0.35f;
         [SerializeField] private float shoveMinSpeed = 3f;
+        [SerializeField, Range(0f, 1f)] private float forwardBias = 0.62f;
         [SerializeField] private float shoveLift = 4f;
 
         [Header("Blown by the gust from the hole (each pair: weakest and strongest)")]
@@ -51,7 +54,7 @@ namespace RoqCase.Buca
         [SerializeField] private float drainForce = 45f;
         [SerializeField] private float drainDelay = 0.35f;
 
-        private readonly List<Rigidbody> _blocks = new List<Rigidbody>();
+        private readonly List<(Rigidbody body, Collider hull)> _blocks = new List<(Rigidbody, Collider)>();
         private readonly HashSet<Rigidbody> _falling = new HashSet<Rigidbody>();
         private readonly HashSet<Rigidbody> _tinted = new HashSet<Rigidbody>();
         private Vector3 _hole;
@@ -63,9 +66,9 @@ namespace RoqCase.Buca
 
         private void Awake()
         {
-            GetComponentsInChildren(_blocks);
-            foreach (var body in _blocks)
+            foreach (var body in GetComponentsInChildren<Rigidbody>())
             {
+                _blocks.Add((body, body.GetComponent<Collider>()));
                 // Loose from the start, so a flying block can knock a standing one over.
                 body.isKinematic = false;
                 body.maxAngularVelocity = spin;
@@ -78,8 +81,38 @@ namespace RoqCase.Buca
         {
             public BlockCluster Cluster;
             private Rigidbody _body;
+            private Collider _hull;
+            private SpriteRenderer _shadow;
 
             private void Awake() => _body = GetComponent<Rigidbody>();
+
+            private void Start()
+            {
+                _hull = GetComponent<Collider>();
+                _shadow = new GameObject("Block Shadow").AddComponent<SpriteRenderer>();
+                _shadow.transform.SetParent(Cluster.transform, false);
+                _shadow.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
+                _shadow.sprite = Cluster.contactShadow;
+            }
+
+            private void LateUpdate()
+            {
+                var bounds = _hull.bounds;
+                var ground = Cluster.floor.bounds.max.y;
+                var fade = Mathf.Clamp01(1f - Mathf.Abs(bounds.min.y - ground));
+                _shadow.enabled = fade > 0f && !Cluster._falling.Contains(_body);
+                if (!_shadow.enabled) return;
+                _shadow.transform.position = new Vector3(bounds.center.x, ground + 0.02f, bounds.center.z);
+                var size = _shadow.sprite.bounds.size;
+                _shadow.transform.localScale = new Vector3((bounds.size.x + 0.65f) / size.x,
+                    (bounds.size.z + 0.65f) / size.y, 1f);
+                _shadow.color = new Color(0.035f, 0.11f, 0.31f, Cluster.shadowOpacity * fade);
+            }
+
+            private void OnDestroy()
+            {
+                if (_shadow) Destroy(_shadow.gameObject);
+            }
 
             // Stay, not Enter: two blocks may already be leaning on each other when one of them gets hit.
             private void OnCollisionStay(Collision collision)
@@ -113,15 +146,16 @@ namespace RoqCase.Buca
         public int Shove(Vector3 puck, float radius, Vector3 velocity)
         {
             var fresh = 0;
-            foreach (var body in _blocks)
+            foreach (var (body, hull) in _blocks)
             {
-                var hull = body.GetComponent<Collider>();
                 var away = body.position - puck;
+                away.y = 0f;
+                var reach = radius + blockRadius;
+                if (away.sqrMagnitude > reach * reach) continue;
                 // From its underside: a standing block's centre is higher than the puck reaches.
                 if (hull.bounds.min.y - puck.y > radius) continue;
-                away.y = 0f;
-                if (away.magnitude > radius + blockRadius) continue;
-                var kick = away.normalized * Mathf.Max(velocity.magnitude * 0.5f, shoveMinSpeed) + velocity * 0.5f;
+                var kick = away.normalized * Mathf.Max(velocity.magnitude * (1f - forwardBias), shoveMinSpeed)
+                           + velocity * forwardBias;
                 // Already on its way: don't kick it again every frame.
                 if (Vector3.Dot(body.linearVelocity, kick.normalized) >= kick.magnitude * 0.5f) continue;
                 body.linearVelocity = kick + Vector3.up * shoveLift;
@@ -135,7 +169,7 @@ namespace RoqCase.Buca
         {
             _drainFrom = Time.time + gustCalm;
             var radius = Mathf.Lerp(gustRadius.x, gustRadius.y, strength);
-            foreach (var body in _blocks)
+            foreach (var (body, _) in _blocks)
             {
                 var offset = Vector3.ProjectOnPlane(body.position - from, Vector3.up);
                 if (offset.magnitude > radius || _falling.Contains(body)) continue;
@@ -152,7 +186,7 @@ namespace RoqCase.Buca
         {
             for (var i = _blocks.Count - 1; i >= 0; i--)
             {
-                var body = _blocks[i];
+                var (body, hull) = _blocks[i];
                 if (body.position.y < DestroyBelow)
                 {
                     _blocks.RemoveAt(i);
@@ -168,7 +202,7 @@ namespace RoqCase.Buca
                 if (body.position.y < swallowHeight && offset.magnitude < swallowRadius && _falling.Add(body))
                 {
                     // The ground has no real hole, so a block over the mouth simply stops touching it.
-                    Physics.IgnoreCollision(body.GetComponent<Collider>(), floor);
+                    Physics.IgnoreCollision(hull, floor);
                     body.WakeUp();
                     body.linearVelocity = -offset * swallowPull + Vector3.up * Mathf.Min(body.linearVelocity.y, 0f);
                 }

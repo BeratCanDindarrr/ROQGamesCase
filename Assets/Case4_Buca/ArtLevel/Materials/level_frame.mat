@@ -132,6 +132,7 @@ Material:
     - _DstBlendAlpha: 0
     - _EmissionChannel: 4
     - _EnvironmentReflections: 1
+    - _Finish: 3
     - _FresnelMax: 1.5
     - _FresnelMin: 0
     - _GlossMapScale: 0
@@ -212,6 +213,7 @@ Material:
     - _OutlineColor: {r: 0, g: 0, b: 0, a: 1}
     - _ReflectionColor: {r: 1, g: 1, b: 1, a: 1}
     - _RimColor: {r: 1, g: 1, b: 1, a: 0.1}
+    - _Rink: {r: -31.1, g: -8.2, b: 6, a: 9.05}
     - _SColor: {r: 1, g: 0, b: 0.3663063, a: 1}
     - _ShadeColor: {r: 0.7, g: 0.68, b: 0.86, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}

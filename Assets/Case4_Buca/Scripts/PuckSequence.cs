@@ -31,6 +31,7 @@ namespace RoqCase.Buca
         [SerializeField] private TrailRenderer trail;
         [SerializeField] private ParticleSystem wallHitVfx;
         [SerializeField] private ParticleSystem shatterVfx;
+        [SerializeField, Min(1)] private int chipsPerImpact = 8;
         [Tooltip("Light on the ground that travels with the puck, brighter the faster it goes.")]
         [SerializeField] private SpriteRenderer travelGlow;
         [SerializeField, Range(0f, 1f)] private float travelGlowAlpha = 0.7f;
@@ -101,6 +102,7 @@ namespace RoqCase.Buca
         [SerializeField] private float armShakeDuration = 0.2f;
 
         [Header("Block hit (impact)")]
+        [SerializeField, Range(0f, 0.08f)] private float hitStopDuration = 0.05f;
         [SerializeField] private float hitShake = 0.15f;
         [SerializeField] private float hitShakeDuration = 0.35f;
         [SerializeField] private float hitZoom = 0.025f;
@@ -330,7 +332,9 @@ namespace RoqCase.Buca
         // After the Animator has turned the arm this frame.
         private void LateUpdate()
         {
-            UpdateTravelGlow();
+            var strength = _state == State.Moving ? Mathf.Clamp01(_speed / speed.y) : 0f;
+            BucaSfx.Instance.Glide(strength);
+            UpdateTravelGlow(strength);
             if (_state == State.Scoring) return;
             if (blocks.Shove(_rig.position, puckRadius, _state == State.Moving ? _direction * _speed : Vector3.zero) > 0)
                 HitBlocks();
@@ -376,9 +380,9 @@ namespace RoqCase.Buca
             Shoot(Trace(_direction, _speed));
         }
 
-        private void UpdateTravelGlow()
+        private void UpdateTravelGlow(float strength)
         {
-            var target = _state == State.Moving ? travelGlowAlpha * Mathf.Clamp01(_speed / speed.y) : 0f;
+            var target = travelGlowAlpha * strength;
             var color = travelGlow.color;
             color.a = Mathf.MoveTowards(color.a, target, travelGlowAlpha / travelGlowFade * Time.deltaTime);
             travelGlow.color = color;
@@ -440,7 +444,9 @@ namespace RoqCase.Buca
         // The first block is the big impact; the rest of the row only ticks, or the feedback would drown the run.
         private void HitBlocks()
         {
-            PlayAt(shatterVfx, _rig.position + _direction * puckRadius + Vector3.up * castHeight, Vector3.up);
+            shatterVfx.transform.SetPositionAndRotation(_rig.position + _direction * puckRadius + Vector3.up * castHeight,
+                Quaternion.LookRotation(Vector3.up + _direction));
+            shatterVfx.Emit(chipsPerImpact);
             if (_blocksHit)
             {
                 BucaSfx.Instance.Bounce(Mathf.Clamp01(_speed / speed.y));
@@ -450,6 +456,7 @@ namespace RoqCase.Buca
 
             _blocksHit = true;
             BucaSfx.Instance.Smash();
+            if (_state == State.Moving && hitStopDuration > 0f) HitStop.Play(hitStopDuration);
             cameraFeedback.Shake(hitShake, hitShakeDuration);
             cameraFeedback.ZoomPunch(hitZoom, hitZoomDuration);
             if (_state != State.Moving) return;
@@ -489,13 +496,16 @@ namespace RoqCase.Buca
                     Pose(position, lean * heading, _stretch);
                     _rig.localScale *= Mathf.Lerp(1f, lipScale, t * t);
                 }).SetEase(Ease.Linear))
-                .AppendCallback(() => trail.emitting = false)
+                .AppendCallback(() =>
+                {
+                    trail.emitting = false;
+                    BucaSfx.Instance.Drop();
+                })
                 .Append(_rig.DOMoveY(ground - dropDepth, dropDuration).SetEase(Ease.InQuad))
                 .Join(_rig.DOScale(dropScale, dropDuration).SetEase(Ease.InQuad))
                 .InsertCallback(lipDuration + dropDuration * celebrateAt, () =>
                 {
                     starTrail.Stop();
-                    BucaSfx.Instance.Drop();
                     goal.Celebrate();
                     cameraFeedback.Shake(Mathf.Lerp(goalShake.x, goalShake.y, gust), goalShakeDuration);
                     cameraFeedback.ZoomPunch(goalZoom, goalZoomDuration);

@@ -100,6 +100,7 @@ Material:
     - _DstBlendAlpha: 0
     - _EmissiveExposureWeight: 0
     - _EnvironmentReflections: 1
+    - _Finish: 4
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
@@ -124,8 +125,9 @@ Material:
     m_Colors:
     - _BaseColor: {r: 0.22352941, g: 0.8784314, b: 0.41960785, a: 1}
     - _Color: {r: 0.22352937, g: 0.8784314, b: 0.41960782, a: 1}
-    - _EmissionColor: {r: 0.1, g: 0.55, b: 0.22, a: 1}
+    - _EmissionColor: {r: 0.035, g: 0.26, b: 0.12, a: 1}
     - _RimColor: {r: 1, g: 1, b: 1, a: 0.1}
+    - _Rink: {r: -31.1, g: -8.2, b: 6, a: 9.05}
     - _ShadeColor: {r: 0.7, g: 0.68, b: 0.86, a: 1}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []

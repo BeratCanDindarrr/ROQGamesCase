@@ -15,6 +15,8 @@ Shader "RoqCase/Buca/Toon"
         _RimPower ("Rim Power", Range(0.5, 8)) = 5
         _ShadowSoftness ("Cast Shadow Blur (world units)", Range(0, 1)) = 0.22
         [HDR] _EmissionColor ("Emission", Color) = (0, 0, 0, 1)
+        [Enum(Plastic,0,Ice,1,Base,2,Hub,3,Bumper,4)] _Finish ("Surface", Float) = 0
+        _Rink ("Rink centre XZ, radius, half length", Vector) = (-31.1,-8.2,6,9.05)
     }
 
     SubShader
@@ -37,6 +39,8 @@ Shader "RoqCase/Buca/Toon"
         half _RimPower;
         half _ShadowSoftness;
         half4 _EmissionColor;
+        float _Finish;
+        float4 _Rink;
         CBUFFER_END
         ENDHLSL
 
@@ -100,6 +104,33 @@ Shader "RoqCase/Buca/Toon"
                 #endif
             }
 
+            half3 Ice(half3 color, float2 p)
+            {
+                // Distance to the curved rail, straight end and centre divider.
+                float arc = length(float2(p.x, max(0, p.y - (_Rink.w - _Rink.z))));
+                float rail = min(_Rink.z - arc, p.y + _Rink.w);
+                float divider = length(float2(p.x, max(0, p.y + 3.55))) - 0.56;
+                float edge = min(rail, divider);
+                float hub = length(p - float2(0, 3.65));
+                half ao = smoothstep(-0.12, 0.94, min(edge, hub - 1.06));
+                color *= lerp(half3(0.43,0.62,0.87), 1, ao);
+                float grain = dot(p, float2(0.85, -0.53));
+                // Broken skylight reflections and a cool strip along the inner rail.
+                float ripple = sin(8.5 * grain + p.y) * 0.032 + sin(p.y * 3.7) * 0.04;
+                float pane = grain + ripple;
+                half light = 1 - smoothstep(0.37, 1.46, abs(pane + 2.7));
+                light += 0.64 * (1 - smoothstep(0.08, 0.46, abs(pane + 1.17)));
+                light += 0.84 * (1 - smoothstep(0.32, 1.85, abs(pane - 3.15)));
+                half railGlow = 1 - smoothstep(0, 0.64, abs(rail - 0.92));
+                color = lerp(color * (0.935 + ripple * 0.16), half3(0.78,0.96,1),
+                    ao * (light * 0.14 + railGlow * 0.09));
+                float stripe = min(abs(hub - 3.95), abs(rail - 0.54));
+                stripe = min(stripe, abs(p.y + 1.45));
+                float width = max(fwidth(stripe), 0.01);
+                half paint = 1 - smoothstep(0.025, 0.025 + width, stripe);
+                return lerp(color, half3(0.77,0.96,1), paint * 0.31 * smoothstep(0, 0.4, divider));
+            }
+
             half4 Frag(Varyings input) : SV_Target
             {
                 half3 normalWS = normalize(input.normalWS);
@@ -113,6 +144,39 @@ Shader "RoqCase/Buca/Toon"
                 half3 viewDirWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
                 half rim = pow(1.0 - saturate(dot(normalWS, viewDirWS)), _RimPower) * _RimColor.a;
                 color += _RimColor.rgb * rim * lit + _EmissionColor.rgb;
+                float2 p = input.positionWS.xz - _Rink.xy;
+                if (_Finish == 1) return half4(Ice(color, p), 1);
+                if (_Finish == 2)
+                {
+                    float2 q = float2(p.x, max(0, p.y - (_Rink.w - _Rink.z)));
+                    float2 d = float2(length(q) - _Rink.z, -p.y - _Rink.w) + 0.42;
+                    float edge = length(max(d, 0)) + min(max(d.x,d.y),0) - 0.42;
+                    color *= lerp(0.46, 1.0, smoothstep(0.15, 1.3, edge));
+                    return half4(color, 1);
+                }
+
+                // The top cap and the yellow rails share a material.
+                if (_Finish == 4 && normalWS.y > 0.9)
+                {
+                    float2 uv = TransformWorldToObject(input.positionWS).xz;
+                    float stripe = abs(abs(uv.x - uv.y * 0.18) - 0.21);
+                    color = lerp(color, half3(0.82,1,0.9), 1 - smoothstep(0.045,0.075,stripe));
+                }
+                if (_Finish == 3 && input.positionWS.y > 3.4)
+                {
+                    float2 local = TransformWorldToObject(input.positionWS).xz;
+                    float radius = length(local);
+                    half inset = 1 - smoothstep(0.73, 0.78, radius);
+                    color = lerp(color, half3(0.035,0.105,0.28), inset);
+                    float hex = max(abs(local.x), dot(abs(local), float2(0.5,0.866)));
+                    color = lerp(color, half3(0.82,0.91,1), 1 - smoothstep(0.39,0.43,hex));
+                    color *= 0.44 + 0.56 * smoothstep(0.16,0.22,hex);
+                }
+                half top = smoothstep(0.18,0.96,normalWS.y);
+                half edge = saturate(1 - abs(normalWS.y - 0.76) * 4);
+                half key = saturate(dot(normalWS, half3(-0.52,0.7,0.48)));
+                color *= 0.58 + 0.26 * top + 0.22 * key;
+                color = lerp(color, half3(1,0.98,0.92), edge * key * 0.23);
                 return half4(color, 1);
             }
             ENDHLSL

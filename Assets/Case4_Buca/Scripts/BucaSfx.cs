@@ -2,10 +2,13 @@ using UnityEngine;
 
 namespace RoqCase.Buca
 {
-    // Plays the Buca one-shots. One per scene; the beats reach it through Instance.
+    // One per scene; the beats reach it through Instance.
     public class BucaSfx : MonoBehaviour
     {
         [SerializeField] private AudioClip flick;
+        [SerializeField] private AudioClip glide;
+        [SerializeField, Range(0f, 1f)] private float glideVolume = 0.42f;
+        [SerializeField] private Vector2 glidePitch = new Vector2(0.68f, 1.38f);
         [SerializeField, Range(0f, 1f)] private float flickVolume = 0.7f;
         [SerializeField] private AudioClip bounce;
         [Tooltip("Volume of a wall bounce at a crawl and at full speed.")]
@@ -31,6 +34,7 @@ namespace RoqCase.Buca
         [SerializeField] private int voices = 8;
 
         private AudioSource[] _sources;
+        private AudioSource _glide;
         private int _next;
 
         public static BucaSfx Instance { get; private set; }
@@ -38,6 +42,10 @@ namespace RoqCase.Buca
         private void Awake()
         {
             Instance = this;
+            _glide = gameObject.AddComponent<AudioSource>();
+            _glide.clip = glide;
+            _glide.loop = true;
+            _glide.volume = 0f;
             _sources = new AudioSource[Mathf.Max(1, voices)];
             for (var i = 0; i < _sources.Length; i++)
             {
@@ -50,6 +58,14 @@ namespace RoqCase.Buca
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+        }
+
+        public void Glide(float strength)
+        {
+            _glide.pitch = Mathf.Lerp(glidePitch.x, glidePitch.y, strength);
+            _glide.volume = Mathf.MoveTowards(_glide.volume, strength * glideVolume, 5f * Time.unscaledDeltaTime);
+            if (_glide.volume > 0f && !_glide.isPlaying) _glide.Play();
+            else if (_glide.volume == 0f && _glide.isPlaying) _glide.Stop();
         }
 
         public void Flick() => Play(flick, flickVolume, Jitter());
