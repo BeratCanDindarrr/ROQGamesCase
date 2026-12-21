@@ -49,7 +49,7 @@ namespace RoqCase.Buca
         [SerializeField] private float pullBack = 0.55f;
         [Tooltip("The shot may be turned by up to this many degrees if that makes it reach the blocks, or the hole once it is open.")]
         [SerializeField] private float assistAngle = 9f;
-        [SerializeField] private float assistStep = 0.5f;
+        [SerializeField, Min(0.1f)] private float assistStep = 0.5f;
         [Tooltip("The beam glides to a new assisted direction over about this long instead of snapping.")]
         [SerializeField] private float assistGlide = 0.08f;
 
@@ -149,14 +149,16 @@ namespace RoqCase.Buca
         private Color _wallColor;
         private Vector3 _rest;
         private Vector3 _grab;
-        private PuckPath _path;
+        private Pointer _aimPointer;
+        private bool _hasAim;
+        private readonly PuckPath _sight = new PuckPath();
         private float _power;
         private float _assist;
         private float _shownAssist;
         private float _assistVelocity;
         private Vector3 _direction;
         private float _speed;
-        private PuckPath _flight;
+        private readonly PuckPath _flight = new PuckPath();
         private float _distance;
         private int _nextBounce;
         private Vector3 _pulled;
@@ -200,14 +202,24 @@ namespace RoqCase.Buca
         private void Update()
         {
             if (_state == State.Moving) Travel();
-            var pointer = Pointer.current;
-            if (pointer == null || _state >= State.Moving || transition.Busy) return;
+            if (_state >= State.Moving || transition.Busy) return;
+            var pointer = _state == State.Aiming ? _aimPointer : Pointer.current;
+            if (pointer == null || !pointer.added)
+            {
+                if (_state == State.Aiming)
+                {
+                    Aim(Vector3.zero);
+                    Release();
+                }
+                return;
+            }
 
-            if (pointer.press.wasPressedThisFrame)
+            if (_state == State.Idle && pointer.press.wasPressedThisFrame)
             {
                 if (GroundPoint(pointer, out _grab))
                 {
                     _state = State.Aiming;
+                    _aimPointer = pointer;
                     _assist = _shownAssist = _assistVelocity = 0f;
                     // Halfway up to the camera, so no wall or post covers it.
                     aim.ShowGrab(Vector3.Lerp(_grab, _camera.ScreenToWorldPoint(pointer.position.ReadValue()), 0.5f));
@@ -217,7 +229,7 @@ namespace RoqCase.Buca
             {
                 if (GroundPoint(pointer, out var at)) Aim(_grab - at);
             }
-            else if (_state == State.Aiming && pointer.press.wasReleasedThisFrame)
+            else if (_state == State.Aiming)
             {
                 Release();
             }
@@ -236,18 +248,21 @@ namespace RoqCase.Buca
         {
             if (_state >= State.Moving) return;
             pull.y = 0f;
-            if (pull.magnitude < minPull)
+            if (pull == Vector3.zero || pull.magnitude < minPull)
             {
-                _path = null;
+                _hasAim = false;
                 aim.HideMarker();
                 Pose(_rest, _rig.rotation, 1f);
                 return;
             }
 
             _power = Mathf.InverseLerp(minPull, maxPull, pull.magnitude);
-            _path = FindPath(pull.normalized);
+            FindPath(pull.normalized);
+            _hasAim = true;
             _shownAssist = Mathf.SmoothDamp(_shownAssist, _assist, ref _assistVelocity, assistGlide);
-            aim.Show(Trace(Quaternion.Euler(0f, _shownAssist, 0f) * pull.normalized, speed.y, SightRadius), _power);
+            _sight.Trace(_rest, Quaternion.Euler(0f, _shownAssist, 0f) * pull.normalized, speed.y,
+                friction, SightRadius, castHeight, _bounce, maxSpeed, slideAngle, Target);
+            aim.Show(_sight, _power);
             // Follows the finger, not the assisted direction, so it never twitches when the assist changes.
             Pose(_rest - pull.normalized * (pullBack * _power), Quaternion.LookRotation(pull), 1f);
         }
@@ -257,53 +272,53 @@ namespace RoqCase.Buca
         {
             if (_state >= State.Moving) return;
             aim.Hide();
+            _aimPointer = null;
             _state = State.Idle;
-            if (_path == null) return;
+            if (!_hasAim) return;
             BucaSfx.Instance.Flick();
             _launchedAt = Time.time;
-            Shoot(_path);
+            Shoot();
         }
 
         // Looks for a turn that reaches the target, nearest to the one already in use first, so the beam glides with the
         // finger instead of flickering between equally good turns.
-        private PuckPath FindPath(Vector3 direction)
+        private void FindPath(Vector3 direction)
         {
             var launchSpeed = Mathf.Lerp(speed.x, speed.y, _power);
-            for (var change = 0f; change <= assistAngle * 2f; change += assistStep)
+            // Only the open hole is a target. Before that, no assisted turn can succeed.
+            var step = Mathf.Max(0.1f, assistStep);
+            for (var change = 0f; _holeOpen && change <= assistAngle * 2f; change += step)
             {
-                for (var side = -1; side <= 1; side += 2)
+                for (var side = change == 0f ? 1 : -1; side <= 1; side += 2)
                 {
                     var turn = _assist + change * side;
                     if (Mathf.Abs(turn) > assistAngle) continue;
-                    var path = Trace(Quaternion.Euler(0f, turn, 0f) * direction, launchSpeed);
-                    if (!path.ReachesTarget) continue;
+                    Trace(Quaternion.Euler(0f, turn, 0f) * direction, launchSpeed);
+                    if (!_flight.ReachesTarget) continue;
                     _assist = turn;
-                    return path;
+                    return;
                 }
             }
             _assist = 0f;
-            return Trace(direction, launchSpeed);
+            Trace(direction, launchSpeed);
         }
 
-        private PuckPath Trace(Vector3 direction, float launchSpeed) =>
-            Trace(direction, launchSpeed, puckRadius);
-
-        private PuckPath Trace(Vector3 direction, float launchSpeed, float radius) =>
-            PuckPath.Trace(_rest, direction, launchSpeed, friction, radius, castHeight, _bounce, maxSpeed, slideAngle, Target);
+        private void Trace(Vector3 direction, float launchSpeed) =>
+            _flight.Trace(_rest, direction, launchSpeed, friction, puckRadius, castHeight, _bounce, maxSpeed, slideAngle, Target);
 
         // Until the lid comes off there is nothing to aim at: the puck just has to find the blocks that are still green.
         private Bounds? Target => _holeOpen
             ? new Bounds(goal.transform.position, Vector3.one * (2f * (captureRadius - puckRadius)))
             : (Bounds?)null;
 
-        private void Shoot(PuckPath path)
+        private void Shoot()
         {
+            _aimPointer = null;
             _state = State.Moving;
-            _path = null;
-            _flight = path;
+            _hasAim = false;
             _distance = 0f;
             _nextBounce = 1;
-            _speed = path.Corners[0].Speed;
+            _speed = _flight.Corners[0].Speed;
             _pulled = _rig.position - _rest;
             starTrail.Play();
             if (!trail.emitting) trail.Clear();
@@ -318,7 +333,7 @@ namespace RoqCase.Buca
             var position = _flight.PointAt(_distance, out _direction);
             _speed = _flight.SpeedAt(_distance);
             // It starts pulled back behind the path; blend that away over the first stretch.
-            position += _pulled * Mathf.Clamp01(1f - _distance / (pullBack * 3f));
+            if (pullBack > 0f) position += _pulled * Mathf.Clamp01(1f - _distance / (pullBack * 3f));
             // Back to round as it slows down.
             Pose(position, Quaternion.LookRotation(_direction), Mathf.Lerp(1f, _stretch, _speed / _flight.Corners[0].Speed));
             while (_nextBounce < _flight.Corners.Count - 1 && _flight.Corners[_nextBounce].Distance <= _distance)
@@ -366,7 +381,8 @@ namespace RoqCase.Buca
 
             _rest = new Vector3(contact.x, _rest.y, contact.z) + normal * puckRadius;
             Pose(_rest, Quaternion.LookRotation(velocity), _stretch);
-            Shoot(Trace(velocity.normalized, velocity.magnitude));
+            Trace(velocity.normalized, velocity.magnitude);
+            Shoot();
         }
 
         private void OpenHole()
@@ -377,7 +393,8 @@ namespace RoqCase.Buca
             if (_state != State.Moving) return;
             // Still rolling: carry on from here, now with the hole to fall into.
             _rest = _rig.position;
-            Shoot(Trace(_direction, _speed));
+            Trace(_direction, _speed);
+            Shoot();
         }
 
         private void UpdateTravelGlow(float strength)

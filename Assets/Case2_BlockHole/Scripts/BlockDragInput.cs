@@ -17,6 +17,7 @@ namespace RoqCase.BlockHole
         public static Rect BoardArea { get; private set; }
 
         private DraggableBlock _held;
+        private Pointer _dragPointer;
 
         private void Awake()
         {
@@ -28,11 +29,17 @@ namespace RoqCase.BlockHole
 
         private void Update()
         {
-            var pointer = Pointer.current;
-            if (pointer == null) return;
+            var pointer = _held != null ? _dragPointer : Pointer.current;
+            if (pointer == null || !pointer.added)
+            {
+                if (_held != null) _held.CancelDrag();
+                _held = null;
+                _dragPointer = null;
+                return;
+            }
             var screen = pointer.position.ReadValue();
 
-            if (pointer.press.wasPressedThisFrame) TryPick(screen);
+            if (_held == null && pointer.press.wasPressedThisFrame) TryPick(pointer, screen);
             if (_held == null) return;
 
             if (pointer.press.isPressed)
@@ -43,9 +50,10 @@ namespace RoqCase.BlockHole
 
             _held.Release();
             _held = null;
+            _dragPointer = null;
         }
 
-        private void TryPick(Vector2 screen)
+        private void TryPick(Pointer pointer, Vector2 screen)
         {
             var ray = viewCamera.ScreenPointToRay(screen);
             if (!Physics.Raycast(ray, out var hit, 100f, blockMask)) return;
@@ -55,6 +63,7 @@ namespace RoqCase.BlockHole
             if (!TryProject(screen, block.LiftY, out var point)) return;
 
             _held = block;
+            _dragPointer = pointer;
             _held.Pick(point, BuildWalls(block));
         }
 

@@ -41,7 +41,7 @@ namespace RoqCase.FitTheShape
         [Tooltip("Cubes further than this (in cubes) from the hit cube stay still.")]
         [SerializeField] private float waveReach = 4f;
 
-        private readonly List<Transform> _cubes = new List<Transform>();
+        private readonly List<(Transform cube, int column, int row)> _cubes = new List<(Transform, int, int)>();
         private int _rowCount;
         private readonly Dictionary<Transform, Vector3> _restScale = new Dictionary<Transform, Vector3>();
 
@@ -49,9 +49,11 @@ namespace RoqCase.FitTheShape
         {
             foreach (Transform segment in drum)
             {
-                if (IndexOf(segment, ColumnTag) < 0 || IndexOf(segment, RowTag) < 0) continue;
-                _cubes.Add(segment);
-                _rowCount = Mathf.Max(_rowCount, IndexOf(segment, RowTag) + 1);
+                var column = IndexOf(segment, ColumnTag);
+                var row = IndexOf(segment, RowTag);
+                if (column < 0 || row < 0) continue;
+                _cubes.Add((segment, column, row));
+                _rowCount = Mathf.Max(_rowCount, row + 1);
             }
             CaptureRest();
         }
@@ -59,7 +61,7 @@ namespace RoqCase.FitTheShape
         // The rest sizes move along the drum when it turns to the next row.
         public void CaptureRest()
         {
-            foreach (var cube in _cubes) _restScale[cube] = cube.localScale;
+            foreach (var (cube, _, _) in _cubes) _restScale[cube] = cube.localScale;
         }
 
         public void Play(Transform segment, Transform shape)
@@ -73,10 +75,10 @@ namespace RoqCase.FitTheShape
             // A ring wave out of the hit cube: across columns and around the drum's rows at once.
             var hitColumn = IndexOf(segment, ColumnTag);
             var hitRow = IndexOf(segment, RowTag);
-            foreach (var cube in _cubes)
+            foreach (var (cube, column, row) in _cubes)
             {
-                var columns = IndexOf(cube, ColumnTag) - hitColumn;
-                var rows = Mathf.Abs(IndexOf(cube, RowTag) - hitRow);
+                var columns = column - hitColumn;
+                var rows = Mathf.Abs(row - hitRow);
                 rows = Mathf.Min(rows, _rowCount - rows);
                 var distance = Mathf.Sqrt(columns * columns + rows * rows);
                 if (distance > waveReach) continue;

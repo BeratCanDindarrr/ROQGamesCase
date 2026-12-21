@@ -62,7 +62,7 @@ namespace RoqCase.Buca
         private float _drainFrom;
 
         // Every block has changed colour: the puck has touched them all.
-        public bool AllHit => _tinted.Count >= _blocks.Count;
+        public bool AllHit => _tinted.Count == _blocks.Count;
 
         private void Awake()
         {
@@ -190,6 +190,8 @@ namespace RoqCase.Buca
                 if (body.position.y < DestroyBelow)
                 {
                     _blocks.RemoveAt(i);
+                    _tinted.Remove(body);
+                    _falling.Remove(body);
                     Destroy(body.gameObject);
                     continue;
                 }

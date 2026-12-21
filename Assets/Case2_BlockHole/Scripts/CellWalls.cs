@@ -43,9 +43,9 @@ namespace RoqCase.BlockHole
         public bool IsFree(Vector3 pivot, IReadOnlyList<Vector3> cellOffsets)
         {
             if (!InsideBoard(pivot, cellOffsets)) return false;
-            foreach (var offset in cellOffsets)
+            for (var i = 0; i < cellOffsets.Count; i++)
             {
-                var cell = pivot + offset;
+                var cell = pivot + cellOffsets[i];
                 foreach (var wall in _walls)
                     if (Mathf.Abs(cell.x - wall.x) < Overlap && Mathf.Abs(cell.z - wall.z) < Overlap) return false;
             }
@@ -56,9 +56,9 @@ namespace RoqCase.BlockHole
         public bool InsideBoard(Vector3 pivot, IReadOnlyList<Vector3> cellOffsets)
         {
             var half = Overlap * 0.5f;
-            foreach (var offset in cellOffsets)
+            for (var i = 0; i < cellOffsets.Count; i++)
             {
-                var cell = pivot + offset;
+                var cell = pivot + cellOffsets[i];
                 if (cell.x - half < _area.xMin || cell.x + half > _area.xMax) return false;
                 if (cell.z - half < _area.yMin || cell.z + half > _area.yMax) return false;
             }

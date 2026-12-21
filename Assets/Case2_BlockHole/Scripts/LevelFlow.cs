@@ -46,7 +46,9 @@ namespace RoqCase.BlockHole
 
         private void Update()
         {
-            if (_leaving || levels.Length == 0 || _blocks.Any(b => !b.IsDone)) return;
+            if (_leaving || levels.Length == 0) return;
+            foreach (var block in _blocks)
+                if (!block.IsDone) return;
             _leaving = true;
             DOVirtual.DelayedCall(nextDelay, Slide, false).SetLink(gameObject);
         }

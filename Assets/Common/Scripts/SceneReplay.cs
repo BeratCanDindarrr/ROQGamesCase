@@ -13,10 +13,12 @@ namespace RoqCase.Common
         [SerializeField] private Texture2D replayIcon;
 
         private GUIStyle _style;
+        private static int _reloadFrame = -1;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Create()
         {
+            _reloadFrame = -1;
             if (FindFirstObjectByType<SceneReplay>() != null) return;
             var host = new GameObject(nameof(SceneReplay));
             DontDestroyOnLoad(host);
@@ -47,6 +49,9 @@ namespace RoqCase.Common
 
         public static void Replay()
         {
+            // A finale callback and manual replay can both request a reload in the same frame.
+            if (_reloadFrame == Time.frameCount) return;
+            _reloadFrame = Time.frameCount;
             DOTween.KillAll();
             HitStop.Reset();
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

@@ -67,6 +67,7 @@ namespace RoqCase.Stickerdom
         private static readonly int ShineProgressId = Shader.PropertyToID("_ShineProgress");
 
         private Mesh _mesh;
+        private Sprite _bakedSprite;
         private Vector3[] _rest;
         private Vector3[] _bent;
         private Color[] _colors;
@@ -83,7 +84,7 @@ namespace RoqCase.Stickerdom
         private Transform _shadow;
 
         // A peelable sheet made at runtime (e.g. from a baked sprite); built inactive so Awake sees its sprite and material.
-        public static StickerPeel Create(string objectName, Sprite sprite, Material material, int sortingOrder, Vector3 position, int resolution)
+        private static StickerPeel Create(string objectName, Sprite sprite, Material material, int sortingOrder, Vector3 position, int resolution)
         {
             var go = new GameObject(objectName);
             go.SetActive(false);
@@ -92,6 +93,7 @@ namespace RoqCase.Stickerdom
             renderer.sprite = sprite;
             renderer.sortingOrder = sortingOrder;
             var peel = go.AddComponent<StickerPeel>();
+            peel._bakedSprite = sprite;
             peel.peelMaterial = material;
             peel.gridResolution = resolution;
             go.SetActive(true);
@@ -106,8 +108,18 @@ namespace RoqCase.Stickerdom
         public static StickerPeel Bake(string bakedName, Renderer[] parts, Bounds area, Vector2 pivot, Color edge,
             Material material, int sortingOrder, int resolution, float pixelsPerUnit)
         {
-            var width = Mathf.CeilToInt(area.size.x * pixelsPerUnit);
-            var height = Mathf.CeilToInt(area.size.y * pixelsPerUnit);
+            var texture = Capture(parts, area, edge, pixelsPerUnit);
+            texture.Apply();
+            var sprite = Sprite.Create(texture, new Rect(0f, 0f, texture.width, texture.height), pivot, pixelsPerUnit, 0, SpriteMeshType.FullRect);
+            var position = new Vector3(Mathf.Lerp(area.min.x, area.max.x, pivot.x), Mathf.Lerp(area.min.y, area.max.y, pivot.y), parts[0].transform.position.z);
+            return Create(bakedName, sprite, material, sortingOrder, position, resolution);
+        }
+
+        // CPU pixels only. The caller owns the texture and uploads it only for a visible sheet.
+        internal static Texture2D Capture(Renderer[] parts, Bounds area, Color edge, float pixelsPerUnit)
+        {
+            var width = Mathf.Max(1, Mathf.CeilToInt(area.size.x * pixelsPerUnit));
+            var height = Mathf.Max(1, Mathf.CeilToInt(area.size.y * pixelsPerUnit));
             var rt = RenderTexture.GetTemporary(width, height, 24, RenderTextureFormat.ARGB32);
             var cam = new GameObject("BakeCamera").AddComponent<Camera>();
             cam.enabled = false;
@@ -126,43 +138,47 @@ namespace RoqCase.Stickerdom
 
             var layers = new int[parts.Length];
             var shown = new bool[parts.Length];
-            for (var i = 0; i < parts.Length; i++)
-            {
-                layers[i] = parts[i].gameObject.layer;
-                shown[i] = parts[i].enabled;
-                parts[i].gameObject.layer = BakeLayer;
-                parts[i].enabled = true;
-            }
-            cam.Render();
-            for (var i = 0; i < parts.Length; i++)
-            {
-                parts[i].gameObject.layer = layers[i];
-                parts[i].enabled = shown[i];
-            }
-
             var previous = RenderTexture.active;
-            RenderTexture.active = rt;
-            var texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
-            texture.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
-            texture.Apply();
-            RenderTexture.active = previous;
-            cam.targetTexture = null;
-            RenderTexture.ReleaseTemporary(rt);
-            Destroy(cam.gameObject);
-
-            var sprite = Sprite.Create(texture, new Rect(0f, 0f, width, height), pivot, pixelsPerUnit, 0, SpriteMeshType.FullRect);
-            var position = new Vector3(Mathf.Lerp(area.min.x, area.max.x, pivot.x), Mathf.Lerp(area.min.y, area.max.y, pivot.y), parts[0].transform.position.z);
-            return Create(bakedName, sprite, material, sortingOrder, position, resolution);
+            var changed = 0;
+            Texture2D texture = null;
+            try
+            {
+                for (var i = 0; i < parts.Length; i++)
+                {
+                    layers[i] = parts[i].gameObject.layer;
+                    shown[i] = parts[i].enabled;
+                    changed++;
+                    parts[i].gameObject.layer = BakeLayer;
+                    parts[i].enabled = true;
+                }
+                cam.Render();
+                RenderTexture.active = rt;
+                texture = new Texture2D(width, height, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+                texture.ReadPixels(new Rect(0f, 0f, width, height), 0, 0);
+                return texture;
+            }
+            catch
+            {
+                Destroy(texture);
+                throw;
+            }
+            finally
+            {
+                RenderTexture.active = previous;
+                cam.targetTexture = null;
+                RenderTexture.ReleaseTemporary(rt);
+                Destroy(cam.gameObject);
+                for (var i = changed - 1; i >= 0; i--)
+                {
+                    if (parts[i] == null) continue;
+                    parts[i].gameObject.layer = layers[i];
+                    parts[i].enabled = shown[i];
+                }
+            }
         }
 
         // Destroys a baked sheet together with the sprite and texture made for it.
-        public void Discard()
-        {
-            var sprite = GetComponent<SpriteRenderer>().sprite;
-            Destroy(sprite.texture);
-            Destroy(sprite);
-            Destroy(gameObject);
-        }
+        public void Discard() => Destroy(gameObject);
 
         private void Awake()
         {
@@ -182,14 +198,17 @@ namespace RoqCase.Stickerdom
             _shadow = ShadowRenderer.transform;
             ShadowOffset = restShadowOffset;
 
-            var box = gameObject.AddComponent<BoxCollider>();
-            box.center = sprite.sprite.bounds.center;
-            box.size = new Vector3(sprite.sprite.bounds.size.x, sprite.sprite.bounds.size.y, 0.1f);
             sprite.enabled = false;
         }
 
         private void OnDestroy()
         {
+            // A replay can interrupt the sheet before Discard. Imported sticker sprites are shared.
+            if (_bakedSprite != null)
+            {
+                Destroy(_bakedSprite.texture);
+                Destroy(_bakedSprite);
+            }
             Destroy(_mesh);
             Destroy(_frontMat);
             Destroy(_shadowMat);

@@ -111,6 +111,8 @@ namespace RoqCase.FitTheShape
 
             if (column.Left > 0) Add(column);
 
+            var rest = _templates[0].localScale;
+            if (column.Shapes.Count == 0) return rest;
             column.Step = DOTween.Sequence().SetLink(gameObject);
             for (var i = 0; i < column.Shapes.Count; i++)
             {
@@ -119,9 +121,9 @@ namespace RoqCase.FitTheShape
                 var delay = slideDelay + i * slideStagger;
                 var cell = column.Cells[i];
                 column.Step.Insert(delay,
-                    Slinky.Hop(moving, () => cell.position, _templates[0].localScale, slinkyHeight, slinkyDuration, slinkySpread, false));
+                    Slinky.Hop(moving, () => cell.position, rest, slinkyHeight, slinkyDuration, slinkySpread, false));
             }
-            return _templates[0].localScale;
+            return rest;
         }
 
         private void Add(Column column)

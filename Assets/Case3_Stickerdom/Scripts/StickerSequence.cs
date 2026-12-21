@@ -191,7 +191,11 @@ namespace RoqCase.Stickerdom
             _peel = GetComponent<StickerPeel>();
             _camera = Camera.main;
             _ghost = target != null ? target.GetComponent<SpriteRenderer>() : null;
-            _layer = GetComponent<SpriteRenderer>().sortingOrder;
+            var sprite = GetComponent<SpriteRenderer>();
+            _layer = sprite.sortingOrder;
+            var box = gameObject.AddComponent<BoxCollider>();
+            box.center = sprite.sprite.bounds.center;
+            box.size = new Vector3(sprite.sprite.bounds.size.x, sprite.sprite.bounds.size.y, 0.1f);
         }
 
         private void Start()
@@ -216,7 +220,11 @@ namespace RoqCase.Stickerdom
             return false;
         }
 
-        private void OnDestroy() => _sequence?.Kill();
+        private void OnDestroy()
+        {
+            _sequence?.Kill();
+            _cardTween?.Kill();
+        }
 
         private void Update()
         {
@@ -234,13 +242,13 @@ namespace RoqCase.Stickerdom
 
         public void Play()
         {
-            if (_covered) return;
+            if (_started || _covered || _stickers == null) return;
             var slot = book != null && target != null ? book.FreeCard(category) : null;
             if (slot == null) return; // every card is taken: the tap waits for one to clear
             _slot = slot;
             // The card counts every sticker of this category in the scene.
             var total = 0;
-            foreach (var sticker in FindObjectsByType<StickerSequence>(FindObjectsSortMode.None))
+            foreach (var sticker in _stickers)
                 if (sticker.category == category) total++;
             _slot.Claim(category, total);
             _card = _slot.transform;
@@ -249,7 +257,6 @@ namespace RoqCase.Stickerdom
             target.SetParent(_card, false); // the landing spot sits at the same place in every card
 
             _started = true;
-            _sequence?.Kill();
             // Same fold direction for peel, flight and lay-down: the flat leading part is also the part that sticks first.
             _peelDir = PeelDirectionForTarget();
             _peel.SetPeelDirection(_peelDir);

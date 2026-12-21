@@ -331,6 +331,12 @@ namespace RoqCase.BlockHole
 
         private static Vector2Int CellOf(Vector3 p) => new Vector2Int(Mathf.RoundToInt(p.x), Mathf.RoundToInt(p.z));
 
+        public void CancelDrag()
+        {
+            SetOutline(false);
+            SettleAt(_home);
+        }
+
         public void Release()
         {
             SetOutline(false);
@@ -430,6 +436,7 @@ namespace RoqCase.BlockHole
                 .Append(_pivot.DOShakePosition(rejectShakeDuration, new Vector3(rejectShake, 0f, 0f), 40, 0f, false, false))
                 .Append(_pivot.DOMove(above, returnDuration).SetEase(Ease.OutCubic))
                 .Join(_pivot.DORotateQuaternion(Quaternion.identity, returnDuration).SetEase(Ease.OutBack))
+                .Join(_pivot.DOScale(Vector3.one, returnDuration))
                 .Append(_pivot.DOMove(_home, landDuration).SetEase(Ease.InQuad))
                 .AppendCallback(() => BlockHoleSfx.Instance?.Bump())
                 .Append(_pivot.DOPunchScale(new Vector3(landPunch, -landPunch, landPunch), landPunchDuration, 6, 0.5f))

@@ -86,7 +86,8 @@ namespace RoqCase.FitTheShape
             var fade = Mathf.Min(spinFade, duration);
             DOTween.Sequence().SetLink(gameObject)
                 .AppendInterval(spinDelay + duration - fade)
-                .Append(DOTween.To(() => _spin.volume, v => _spin.volume = v, 0f, fade));
+                .Append(DOTween.To(() => _spin.volume, v => _spin.volume = v, 0f, fade))
+                .OnComplete(_spin.Stop);
         }
 
         private float Jitter() => 1f + Random.Range(-pitchJitter, pitchJitter);

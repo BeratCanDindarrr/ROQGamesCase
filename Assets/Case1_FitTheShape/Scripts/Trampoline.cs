@@ -44,8 +44,9 @@ namespace RoqCase.FitTheShape
             armB.localRotation = Quaternion.Euler(0f, -angle, 0f);
         }
 
+        // ShapeLauncher uses OnUpdate to follow the plate, which would replace DOVirtual.Float's setter.
         public Tween DOLift(float lift, float duration, Ease ease) =>
-            DOVirtual.Float(_lift, lift, duration, SetLift).SetEase(ease).SetLink(gameObject);
+            DOTween.To(() => _lift, SetLift, lift, duration).SetEase(ease).SetLink(gameObject);
 
         // From the given lift, a damped cosine back to rest.
         public Tween DOSpringToRest(float from)

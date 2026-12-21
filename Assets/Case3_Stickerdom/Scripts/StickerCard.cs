@@ -258,12 +258,10 @@ namespace RoqCase.Stickerdom
                 parts[i] = _stickers[i].Renderer;
                 area.Encapsulate(parts[i].bounds);
             }
-            var baked = StickerPeel.Bake("Pixels", parts, area, new Vector2(0.5f, 0.5f), Color.clear, peelMaterial, 0, 2, 1f / pixelSize);
-            baked.gameObject.SetActive(false);
-            var texture = baked.GetComponent<SpriteRenderer>().sprite.texture;
+            var texture = StickerPeel.Capture(parts, area, Color.clear, 1f / pixelSize);
             var colors = texture.GetPixels32();
             int width = texture.width, height = texture.height;
-            baked.Discard();
+            Destroy(texture);
 
             var ghost = Instantiate(pixelGhost, new Vector3(area.center.x, area.center.y, pixelZ), Quaternion.identity);
             // The first wave opens in the sticker's own colour; the later layers keep the prefab's sun colours.

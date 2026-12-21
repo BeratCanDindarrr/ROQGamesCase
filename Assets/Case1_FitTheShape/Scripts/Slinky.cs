@@ -69,9 +69,10 @@ namespace RoqCase.FitTheShape
 
             void End()
             {
-                if (body == null) return;
-                UnityEngine.Object.Destroy(body);
+                if (bent == null) return;
+                if (body != null) UnityEngine.Object.Destroy(body);
                 UnityEngine.Object.Destroy(bent);
+                bent = null;
                 body = null;
                 if (renderer == null) return;
                 renderer.enabled = true;

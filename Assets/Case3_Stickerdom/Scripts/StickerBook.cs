@@ -214,7 +214,6 @@ namespace RoqCase.Stickerdom
             var position = sheet.transform.position;
             sheet.transform.position = new Vector3(position.x, position.y, z);
             sheet.transform.SetParent(parent, true);
-            sheet.GetComponent<Collider>().enabled = false; // taps are for the stickers under it
             sheet.SetPeelDirectionLocal(Vector2.left);
             sheet.CurlRadius = curlRadius;
             sheet.LiftAngle = 180f;

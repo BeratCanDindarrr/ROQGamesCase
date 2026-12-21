@@ -229,7 +229,8 @@ namespace RoqCase.BlockHole
 
             var total = (_cells.Count - 1) * tileStagger + tilePopDuration;
             transform.DOMoveY(restY - sinkDepth, total).SetEase(sinkEase).SetLink(gameObject)
-                .OnComplete(() => gameObject.SetActive(false));        }
+                .OnComplete(() => gameObject.SetActive(false));
+        }
 
         // The hole breathes light while it pulls, like the gate glowing in the reference.
         private void SetGlow(bool on)
