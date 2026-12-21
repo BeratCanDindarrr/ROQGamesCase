@@ -66,9 +66,9 @@ namespace RoqCase.Stickerdom
         [SerializeField] private CameraFeedback cameraFeedback;
         [SerializeField] private ParticleSystem confetti;
         [SerializeField] private Vector3 confettiOffset = new Vector3(0f, 0.5f, -1f);
-        [Tooltip("Clip time (seconds) to fire each side cannon so the burst is already erupting onto the book on the jingle's puffs (1.238 s and 1.438 s in ST_LevelWin).")]
-        [SerializeField] private float confettiLeftAt = 1.15f;
-        [SerializeField] private float confettiRightAt = 1.35f;
+        [Tooltip("Start each cannon just before the two noise accents in the win jingle.")]
+        [SerializeField] private float confettiLeftAt = 0.57f;
+        [SerializeField] private float confettiRightAt = 0.9f;
         [Tooltip("Impact: the collected stickers, placed over the cover's silhouettes; hidden until the book shuts, then they slap on one by one.")]
         [SerializeField] private SpriteRenderer[] coverStickers;
         [Tooltip("They come in from this many times their size, as if pressed on from above.")]

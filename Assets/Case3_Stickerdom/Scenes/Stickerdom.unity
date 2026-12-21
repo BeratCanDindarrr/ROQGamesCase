@@ -210,6 +210,97 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &10517755
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 10517756}
+  - component: {fileID: 10517757}
+  m_Layer: 0
+  m_Name: Foil Rule 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &10517756
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 10517755}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 3.22, y: 4.92, z: -0.03999999}
+  m_LocalScale: {x: 0.76562506, y: 0.08088235, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2067666605}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &10517757
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 10517755}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 62
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 70b30957d106a4c8c88cecf194664328, type: 3}
+  m_Color: {r: 0.9764706, g: 0.8117647, b: 0.45882353, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 2.56, y: 0.68}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
 --- !u!1 &39925504
 GameObject:
   m_ObjectHideFlags: 0
@@ -483,6 +574,97 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &115681323
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 115681324}
+  - component: {fileID: 115681325}
+  m_Layer: 0
+  m_Name: Foil Rule -1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &115681324
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 115681323}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -2.4199998, y: 4.92, z: -0.03999999}
+  m_LocalScale: {x: 0.76562506, y: 0.08088235, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2067666605}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &115681325
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 115681323}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 62
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 70b30957d106a4c8c88cecf194664328, type: 3}
+  m_Color: {r: 0.9764706, g: 0.8117647, b: 0.45882353, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 2.56, y: 0.68}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
 --- !u!1 &171885744
 GameObject:
   m_ObjectHideFlags: 0
@@ -544,8 +726,8 @@ MonoBehaviour:
   rollRadius: 0.16
   labelPopFrom: {x: -0.7, y: -0.5}
   labelPopJump: 0.9
-  labelPopDuration: 0.35
-  labelUnrollDuration: 0.8
+  labelPopDuration: 0.22
+  labelUnrollDuration: 0.51
   labelUnrollEase: 4
   labelRollDuration: 0.65
   labelRollEase: 5
@@ -575,13 +757,13 @@ MonoBehaviour:
   airborneSortingOrder: 100
   pixelGhost: {fileID: 7643282576356010841, guid: 6ddec22c9e550e945bd8a7cbdd4e1acf, type: 3}
   pixelSize: 0.08
-  pixelFill: 0.86
+  pixelFill: 0.94
   pixelAlpha: 1
-  pixelPop: 1.3
+  pixelPop: 1.48
   pixelPopDuration: 0.18
-  pixelHold: 0.25
+  pixelHold: 0.29
   pixelRise: {x: 0, y: 3.2}
-  pixelRiseDuration: 0.55
+  pixelRiseDuration: 0.61
   pixelZ: -1.5
 --- !u!1 &210597623
 GameObject:
@@ -935,29 +1117,29 @@ MonoBehaviour:
   heldLiftAngle: 110
   openBy: 0.45
   flapStart: 0.65
-  flapAngle: 0
+  flapAngle: 16
   flapCount: 2.5
-  openSwing: 0
-  curlSwing: 0
+  openSwing: 0.035
+  curlSwing: 8
   flapAtArrival: 0.4
-  swayAngle: 0
+  swayAngle: 3
   bankAngle: 9
   page: {fileID: 740737550}
   pageRecoil: 0.008
   pageRecoilDuration: 0.18
-  layFoldDuration: 0.36
-  layDuration: 1.4
+  layFoldDuration: 0.29
+  layDuration: 0.96
   layOverlap: 0.3
   layEase: 4
   layShadowDuration: 0.25
   layShadowEase: 6
   ghostFadeDuration: 0.4
-  lipShadowFadeDelay: 0.8
-  lipShadowFadeDuration: 0.3
-  sparkleAt: 1
-  shineDuration: 0.7
+  lipShadowFadeDelay: 0.51
+  lipShadowFadeDuration: 0.26
+  sparkleAt: 0.92
+  shineDuration: 0.48
   shineEase: 4
-  sparkleDelay: 0
+  sparkleDelay: 0.29
   seatFit: 1.02
   seatedShadowOffset: {x: 0.03, y: -0.04}
   seatedSortingOrder: 25
@@ -977,6 +1159,12 @@ MonoBehaviour:
   audioSource: {fileID: 211993873}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
+  flutterClip: {fileID: 8300000, guid: cfba5a8110af89244ac603dce0828107, type: 3}
+  flutterVolume: 0.35
+  pressClip: {fileID: 8300000, guid: be4dfae045673974c9c2162a16b0e183, type: 3}
+  pressVolume: 0.55
+  pixelClip: {fileID: 8300000, guid: ad776f34bccbfdb4dac55d6cd6cc69ba, type: 3}
+  pixelVolume: 0.52
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
   stuckVolume: 0.8
   stuckSemitones:
@@ -997,12 +1185,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
   peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
-  gridResolution: 32
+  gridResolution: 44
   curlRadius: 0.55
   curlShade: 0.5
-  ridgeHighlight: 0.3
-  lipFalloff: 0.12
-  lipShadow: 0.5
+  ridgeHighlight: 0.24
+  lipFalloff: 0.19
+  lipShadow: 0.39
   lipShadowWidth: 0.5
   tipRadius: 1.2
   shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}
@@ -1400,8 +1588,8 @@ MonoBehaviour:
   rollRadius: 0.16
   labelPopFrom: {x: -0.7, y: -0.5}
   labelPopJump: 0.9
-  labelPopDuration: 0.35
-  labelUnrollDuration: 0.8
+  labelPopDuration: 0.22
+  labelUnrollDuration: 0.51
   labelUnrollEase: 4
   labelRollDuration: 0.65
   labelRollEase: 5
@@ -1431,13 +1619,13 @@ MonoBehaviour:
   airborneSortingOrder: 100
   pixelGhost: {fileID: 7643282576356010841, guid: 6ddec22c9e550e945bd8a7cbdd4e1acf, type: 3}
   pixelSize: 0.08
-  pixelFill: 0.86
+  pixelFill: 0.94
   pixelAlpha: 1
-  pixelPop: 1.3
+  pixelPop: 1.48
   pixelPopDuration: 0.18
-  pixelHold: 0.25
+  pixelHold: 0.29
   pixelRise: {x: 0, y: 3.2}
-  pixelRiseDuration: 0.55
+  pixelRiseDuration: 0.61
   pixelZ: -1.5
 --- !u!1 &309475241
 GameObject:
@@ -2128,29 +2316,29 @@ MonoBehaviour:
   heldLiftAngle: 110
   openBy: 0.45
   flapStart: 0.65
-  flapAngle: 0
+  flapAngle: 16
   flapCount: 2.5
-  openSwing: 0
-  curlSwing: 0
+  openSwing: 0.035
+  curlSwing: 8
   flapAtArrival: 0.4
-  swayAngle: 0
+  swayAngle: 3
   bankAngle: 9
   page: {fileID: 740737550}
   pageRecoil: 0.008
   pageRecoilDuration: 0.18
-  layFoldDuration: 0.36
-  layDuration: 1.4
+  layFoldDuration: 0.29
+  layDuration: 0.96
   layOverlap: 0.3
   layEase: 4
   layShadowDuration: 0.25
   layShadowEase: 6
   ghostFadeDuration: 0.4
-  lipShadowFadeDelay: 0.8
-  lipShadowFadeDuration: 0.3
-  sparkleAt: 1
-  shineDuration: 0.7
+  lipShadowFadeDelay: 0.51
+  lipShadowFadeDuration: 0.26
+  sparkleAt: 0.92
+  shineDuration: 0.48
   shineEase: 4
-  sparkleDelay: 0
+  sparkleDelay: 0.29
   seatFit: 1.02
   seatedShadowOffset: {x: 0.03, y: -0.04}
   seatedSortingOrder: 25
@@ -2170,6 +2358,12 @@ MonoBehaviour:
   audioSource: {fileID: 410063806}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
+  flutterClip: {fileID: 8300000, guid: cfba5a8110af89244ac603dce0828107, type: 3}
+  flutterVolume: 0.35
+  pressClip: {fileID: 8300000, guid: be4dfae045673974c9c2162a16b0e183, type: 3}
+  pressVolume: 0.55
+  pixelClip: {fileID: 8300000, guid: ad776f34bccbfdb4dac55d6cd6cc69ba, type: 3}
+  pixelVolume: 0.52
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
   stuckVolume: 0.8
   stuckSemitones:
@@ -2190,12 +2384,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
   peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
-  gridResolution: 32
+  gridResolution: 44
   curlRadius: 0.55
   curlShade: 0.5
-  ridgeHighlight: 0.3
-  lipFalloff: 0.12
-  lipShadow: 0.5
+  ridgeHighlight: 0.24
+  lipFalloff: 0.19
+  lipShadow: 0.39
   lipShadowWidth: 0.5
   tipRadius: 1.2
   shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}
@@ -2440,6 +2634,97 @@ MeshRenderer:
   m_SortingOrder: 17
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &445577849
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 445577850}
+  - component: {fileID: 445577851}
+  m_Layer: 0
+  m_Name: Binding -1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &445577850
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 445577849}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -5.61, y: -5.4, z: -0.03999999}
+  m_LocalScale: {x: 0.28515625, y: 0.27941176, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2067666605}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &445577851
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 445577849}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 62
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 70b30957d106a4c8c88cecf194664328, type: 3}
+  m_Color: {r: 0.9098039, g: 0.7294118, b: 0.38431373, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 2.56, y: 0.68}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
 --- !u!1 &508091802
 GameObject:
   m_ObjectHideFlags: 0
@@ -2506,8 +2791,8 @@ MonoBehaviour:
   rollRadius: 0.16
   labelPopFrom: {x: -0.7, y: -0.5}
   labelPopJump: 0.9
-  labelPopDuration: 0.35
-  labelUnrollDuration: 0.8
+  labelPopDuration: 0.22
+  labelUnrollDuration: 0.51
   labelUnrollEase: 4
   labelRollDuration: 0.65
   labelRollEase: 5
@@ -2537,13 +2822,13 @@ MonoBehaviour:
   airborneSortingOrder: 100
   pixelGhost: {fileID: 7643282576356010841, guid: 6ddec22c9e550e945bd8a7cbdd4e1acf, type: 3}
   pixelSize: 0.08
-  pixelFill: 0.86
+  pixelFill: 0.94
   pixelAlpha: 1
-  pixelPop: 1.3
+  pixelPop: 1.48
   pixelPopDuration: 0.18
-  pixelHold: 0.25
+  pixelHold: 0.29
   pixelRise: {x: 0, y: 3.2}
-  pixelRiseDuration: 0.55
+  pixelRiseDuration: 0.61
   pixelZ: -1.5
 --- !u!1 &548803014
 GameObject:
@@ -2627,7 +2912,7 @@ SpriteRenderer:
   m_SortingOrder: 5
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 91804246f066748998ae88b6ea80cdd9, type: 3}
-  m_Color: {r: 0.1, g: 0.055, b: 0.025, a: 0.55}
+  m_Color: {r: 0.19215687, g: 0.12156863, b: 0.105882354, a: 0.39215687}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -2809,11 +3094,102 @@ SpriteRenderer:
   m_SortingOrder: 14
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 0d39e928442da4691afe1257da297963, type: 3}
-  m_Color: {r: 0.93, g: 0.85, b: 0.72, a: 1}
+  m_Color: {r: 0.9490196, g: 0.8862745, b: 0.78431374, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 1.7, y: 2.23}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+--- !u!1 &619797077
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 619797078}
+  - component: {fileID: 619797079}
+  m_Layer: 0
+  m_Name: Binding 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &619797078
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 619797077}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -5.61, y: 5.4, z: -0.03999999}
+  m_LocalScale: {x: 0.28515625, y: 0.27941176, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2067666605}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &619797079
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 619797077}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 62
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 70b30957d106a4c8c88cecf194664328, type: 3}
+  m_Color: {r: 0.9098039, g: 0.7294118, b: 0.38431373, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 2.56, y: 0.68}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -2909,6 +3285,97 @@ SpriteRenderer:
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
+--- !u!1 &677964112
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 677964113}
+  - component: {fileID: 677964114}
+  m_Layer: 0
+  m_Name: Foil Star 1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &677964113
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 677964112}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 1.42, y: 4.8399997, z: -0.03999999}
+  m_LocalScale: {x: 0.22265625, y: 0.22265625, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2067666605}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &677964114
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 677964112}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 62
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: a0090ed958a44c179e31649bdab95ea2, type: 3}
+  m_Color: {r: 1, g: 0.8666667, b: 0.5137255, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 2.56, y: 2.56}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
 --- !u!1 &705901688
 GameObject:
   m_ObjectHideFlags: 0
@@ -2996,6 +3463,97 @@ SpriteRenderer:
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 4.72, y: 3.13}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+--- !u!1 &724307714
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 724307715}
+  - component: {fileID: 724307716}
+  m_Layer: 0
+  m_Name: Foil Star 0
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &724307715
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 724307714}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.4, y: 5.02, z: -0.03999999}
+  m_LocalScale: {x: 0.4140625, y: 0.4140625, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2067666605}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &724307716
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 724307714}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 62
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: a0090ed958a44c179e31649bdab95ea2, type: 3}
+  m_Color: {r: 1, g: 0.8666667, b: 0.5137255, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 2.56, y: 2.56}
   m_AdaptiveModeThreshold: 0.5
   m_SpriteTileMode: 0
   m_WasSpriteAssigned: 1
@@ -3206,29 +3764,29 @@ MonoBehaviour:
   heldLiftAngle: 110
   openBy: 0.45
   flapStart: 0.65
-  flapAngle: 0
+  flapAngle: 16
   flapCount: 2.5
-  openSwing: 0
-  curlSwing: 0
+  openSwing: 0.035
+  curlSwing: 8
   flapAtArrival: 0.4
-  swayAngle: 0
+  swayAngle: 3
   bankAngle: 9
   page: {fileID: 740737550}
   pageRecoil: 0.008
   pageRecoilDuration: 0.18
-  layFoldDuration: 0.36
-  layDuration: 1.4
+  layFoldDuration: 0.29
+  layDuration: 0.96
   layOverlap: 0.3
   layEase: 4
   layShadowDuration: 0.25
   layShadowEase: 6
   ghostFadeDuration: 0.4
-  lipShadowFadeDelay: 0.8
-  lipShadowFadeDuration: 0.3
-  sparkleAt: 1
-  shineDuration: 0.7
+  lipShadowFadeDelay: 0.51
+  lipShadowFadeDuration: 0.26
+  sparkleAt: 0.92
+  shineDuration: 0.48
   shineEase: 4
-  sparkleDelay: 0
+  sparkleDelay: 0.29
   seatFit: 1.02
   seatedShadowOffset: {x: 0.03, y: -0.04}
   seatedSortingOrder: 25
@@ -3248,6 +3806,12 @@ MonoBehaviour:
   audioSource: {fileID: 803139271}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
+  flutterClip: {fileID: 8300000, guid: cfba5a8110af89244ac603dce0828107, type: 3}
+  flutterVolume: 0.35
+  pressClip: {fileID: 8300000, guid: be4dfae045673974c9c2162a16b0e183, type: 3}
+  pressVolume: 0.55
+  pixelClip: {fileID: 8300000, guid: ad776f34bccbfdb4dac55d6cd6cc69ba, type: 3}
+  pixelVolume: 0.52
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
   stuckVolume: 0.8
   stuckSemitones:
@@ -3268,12 +3832,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
   peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
-  gridResolution: 32
+  gridResolution: 44
   curlRadius: 0.55
   curlShade: 0.5
-  ridgeHighlight: 0.3
-  lipFalloff: 0.12
-  lipShadow: 0.5
+  ridgeHighlight: 0.24
+  lipFalloff: 0.19
+  lipShadow: 0.39
   lipShadowWidth: 0.5
   tipRadius: 1.2
   shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}
@@ -3493,6 +4057,14 @@ MonoBehaviour:
   - {fileID: 875010869}
   - {fileID: 705901690}
   - {fileID: 1821257748}
+  - {fileID: 1771547046}
+  - {fileID: 1184654638}
+  - {fileID: 724307716}
+  - {fileID: 677964114}
+  - {fileID: 115681325}
+  - {fileID: 445577851}
+  - {fileID: 10517757}
+  - {fileID: 619797079}
   pageSheet: {fileID: 862453547}
   bakePixelsPerUnit: 100
   sheetResolution: 40
@@ -3523,8 +4095,8 @@ MonoBehaviour:
   cameraFeedback: {fileID: 339643461}
   confetti: {fileID: 7050150993791860228, guid: 93286443ef3e7bd43991327b5707ddcd, type: 3}
   confettiOffset: {x: 0, y: 0, z: -1}
-  confettiLeftAt: 0.95
-  confettiRightAt: 1.15
+  confettiLeftAt: 0.57
+  confettiRightAt: 0.9
   coverStickers:
   - {fileID: 2898652}
   - {fileID: 212443170}
@@ -3544,16 +4116,16 @@ MonoBehaviour:
   throwEase: 5
   audioSource: {fileID: 847039040}
   bookOpenClip: {fileID: 8300000, guid: 36317a2411ff1574d8446e6038fb4add, type: 3}
-  bookOpenVolume: 0.8
+  bookOpenVolume: 0.89
   bookOpenSoundDelay: 0.26
   bookCloseSoundDelay: 0.52
   throwSoundDelay: 0.35
   bookCloseClip: {fileID: 8300000, guid: 8fc0d7d85fed55044819dbf436d7589a, type: 3}
-  bookCloseVolume: 0.8
+  bookCloseVolume: 0.88
   confettiClip: {fileID: 8300000, guid: 373fe193c27991549be387b4258c9e79, type: 3}
   confettiVolume: 1
   throwClip: {fileID: 8300000, guid: ff5da3310ce6a894aa36949701a0fd19, type: 3}
-  throwVolume: 0.4
+  throwVolume: 0.63
   levels:
   - {fileID: 1880305448}
   - {fileID: 1183489387}
@@ -4503,7 +5075,7 @@ SpriteRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 49e78840c9d79154884e5a2367133751, type: 3}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 1, g: 0.9764706, b: 0.9647059, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -4594,7 +5166,7 @@ SpriteRenderer:
   m_SortingOrder: 60
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 0d39e928442da4691afe1257da297963, type: 3}
-  m_Color: {r: 0.17, g: 0.43, b: 0.47, a: 1}
+  m_Color: {r: 0.12941177, g: 0.34901962, b: 0.40784314, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -4733,6 +5305,97 @@ Transform:
   - {fileID: 1683554310}
   m_Father: {fileID: 2005150150}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1184654636
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1184654637}
+  - component: {fileID: 1184654638}
+  m_Layer: 0
+  m_Name: Foil Star -1
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1184654637
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184654636}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -0.62, y: 4.8399997, z: -0.03999999}
+  m_LocalScale: {x: 0.22265625, y: 0.22265625, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2067666605}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &1184654638
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1184654636}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 62
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: a0090ed958a44c179e31649bdab95ea2, type: 3}
+  m_Color: {r: 1, g: 0.8666667, b: 0.5137255, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 2.56, y: 2.56}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
 --- !u!1 &1215549562
 GameObject:
   m_ObjectHideFlags: 0
@@ -4866,29 +5529,29 @@ MonoBehaviour:
   heldLiftAngle: 110
   openBy: 0.45
   flapStart: 0.65
-  flapAngle: 0
+  flapAngle: 16
   flapCount: 2.5
-  openSwing: 0
-  curlSwing: 0
+  openSwing: 0.035
+  curlSwing: 8
   flapAtArrival: 0.4
-  swayAngle: 0
+  swayAngle: 3
   bankAngle: 9
   page: {fileID: 740737550}
   pageRecoil: 0.008
   pageRecoilDuration: 0.18
-  layFoldDuration: 0.36
-  layDuration: 1.4
+  layFoldDuration: 0.29
+  layDuration: 0.96
   layOverlap: 0.3
   layEase: 4
   layShadowDuration: 0.25
   layShadowEase: 6
   ghostFadeDuration: 0.4
-  lipShadowFadeDelay: 0.8
-  lipShadowFadeDuration: 0.3
-  sparkleAt: 1
-  shineDuration: 0.7
+  lipShadowFadeDelay: 0.51
+  lipShadowFadeDuration: 0.26
+  sparkleAt: 0.92
+  shineDuration: 0.48
   shineEase: 4
-  sparkleDelay: 0
+  sparkleDelay: 0.29
   seatFit: 1.02
   seatedShadowOffset: {x: 0.03, y: -0.04}
   seatedSortingOrder: 25
@@ -4908,6 +5571,12 @@ MonoBehaviour:
   audioSource: {fileID: 1215549567}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
+  flutterClip: {fileID: 8300000, guid: cfba5a8110af89244ac603dce0828107, type: 3}
+  flutterVolume: 0.35
+  pressClip: {fileID: 8300000, guid: be4dfae045673974c9c2162a16b0e183, type: 3}
+  pressVolume: 0.55
+  pixelClip: {fileID: 8300000, guid: ad776f34bccbfdb4dac55d6cd6cc69ba, type: 3}
+  pixelVolume: 0.52
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
   stuckVolume: 0.8
   stuckSemitones:
@@ -4928,12 +5597,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
   peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
-  gridResolution: 32
+  gridResolution: 44
   curlRadius: 0.55
   curlShade: 0.5
-  ridgeHighlight: 0.3
-  lipFalloff: 0.12
-  lipShadow: 0.5
+  ridgeHighlight: 0.24
+  lipFalloff: 0.19
+  lipShadow: 0.39
   lipShadowWidth: 0.5
   tipRadius: 1.2
   shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}
@@ -5149,7 +5818,7 @@ SpriteRenderer:
   m_SortingOrder: 14
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 0d39e928442da4691afe1257da297963, type: 3}
-  m_Color: {r: 0.93, g: 0.85, b: 0.72, a: 1}
+  m_Color: {r: 0.9490196, g: 0.8862745, b: 0.78431374, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -5329,29 +5998,29 @@ MonoBehaviour:
   heldLiftAngle: 110
   openBy: 0.45
   flapStart: 0.65
-  flapAngle: 0
+  flapAngle: 16
   flapCount: 2.5
-  openSwing: 0
-  curlSwing: 0
+  openSwing: 0.035
+  curlSwing: 8
   flapAtArrival: 0.4
-  swayAngle: 0
+  swayAngle: 3
   bankAngle: 9
   page: {fileID: 740737550}
   pageRecoil: 0.008
   pageRecoilDuration: 0.18
-  layFoldDuration: 0.36
-  layDuration: 1.4
+  layFoldDuration: 0.29
+  layDuration: 0.96
   layOverlap: 0.3
   layEase: 4
   layShadowDuration: 0.25
   layShadowEase: 6
   ghostFadeDuration: 0.4
-  lipShadowFadeDelay: 0.8
-  lipShadowFadeDuration: 0.3
-  sparkleAt: 1
-  shineDuration: 0.7
+  lipShadowFadeDelay: 0.51
+  lipShadowFadeDuration: 0.26
+  sparkleAt: 0.92
+  shineDuration: 0.48
   shineEase: 4
-  sparkleDelay: 0
+  sparkleDelay: 0.29
   seatFit: 1.02
   seatedShadowOffset: {x: 0.03, y: -0.04}
   seatedSortingOrder: 25
@@ -5371,6 +6040,12 @@ MonoBehaviour:
   audioSource: {fileID: 1372310217}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
+  flutterClip: {fileID: 8300000, guid: cfba5a8110af89244ac603dce0828107, type: 3}
+  flutterVolume: 0.35
+  pressClip: {fileID: 8300000, guid: be4dfae045673974c9c2162a16b0e183, type: 3}
+  pressVolume: 0.55
+  pixelClip: {fileID: 8300000, guid: ad776f34bccbfdb4dac55d6cd6cc69ba, type: 3}
+  pixelVolume: 0.52
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
   stuckVolume: 0.8
   stuckSemitones:
@@ -5391,12 +6066,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
   peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
-  gridResolution: 32
+  gridResolution: 44
   curlRadius: 0.55
   curlShade: 0.5
-  ridgeHighlight: 0.3
-  lipFalloff: 0.12
-  lipShadow: 0.5
+  ridgeHighlight: 0.24
+  lipFalloff: 0.19
+  lipShadow: 0.39
   lipShadowWidth: 0.5
   tipRadius: 1.2
   shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}
@@ -6357,29 +7032,29 @@ MonoBehaviour:
   heldLiftAngle: 110
   openBy: 0.45
   flapStart: 0.65
-  flapAngle: 0
+  flapAngle: 16
   flapCount: 2.5
-  openSwing: 0
-  curlSwing: 0
+  openSwing: 0.035
+  curlSwing: 8
   flapAtArrival: 0.4
-  swayAngle: 0
+  swayAngle: 3
   bankAngle: 9
   page: {fileID: 740737550}
   pageRecoil: 0.008
   pageRecoilDuration: 0.18
-  layFoldDuration: 0.36
-  layDuration: 1.4
+  layFoldDuration: 0.29
+  layDuration: 0.96
   layOverlap: 0.3
   layEase: 4
   layShadowDuration: 0.25
   layShadowEase: 6
   ghostFadeDuration: 0.4
-  lipShadowFadeDelay: 0.8
-  lipShadowFadeDuration: 0.3
-  sparkleAt: 1
-  shineDuration: 0.7
+  lipShadowFadeDelay: 0.51
+  lipShadowFadeDuration: 0.26
+  sparkleAt: 0.92
+  shineDuration: 0.48
   shineEase: 4
-  sparkleDelay: 0
+  sparkleDelay: 0.29
   seatFit: 1.02
   seatedShadowOffset: {x: 0.03, y: -0.04}
   seatedSortingOrder: 25
@@ -6399,6 +7074,12 @@ MonoBehaviour:
   audioSource: {fileID: 1644672745}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
+  flutterClip: {fileID: 8300000, guid: cfba5a8110af89244ac603dce0828107, type: 3}
+  flutterVolume: 0.35
+  pressClip: {fileID: 8300000, guid: be4dfae045673974c9c2162a16b0e183, type: 3}
+  pressVolume: 0.55
+  pixelClip: {fileID: 8300000, guid: ad776f34bccbfdb4dac55d6cd6cc69ba, type: 3}
+  pixelVolume: 0.52
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
   stuckVolume: 0.8
   stuckSemitones:
@@ -6419,12 +7100,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
   peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
-  gridResolution: 32
+  gridResolution: 44
   curlRadius: 0.55
   curlShade: 0.5
-  ridgeHighlight: 0.3
-  lipFalloff: 0.12
-  lipShadow: 0.5
+  ridgeHighlight: 0.24
+  lipFalloff: 0.19
+  lipShadow: 0.39
   lipShadowWidth: 0.5
   tipRadius: 1.2
   shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}
@@ -6697,29 +7378,29 @@ MonoBehaviour:
   heldLiftAngle: 110
   openBy: 0.45
   flapStart: 0.65
-  flapAngle: 0
+  flapAngle: 16
   flapCount: 2.5
-  openSwing: 0
-  curlSwing: 0
+  openSwing: 0.035
+  curlSwing: 8
   flapAtArrival: 0.4
-  swayAngle: 0
+  swayAngle: 3
   bankAngle: 9
   page: {fileID: 740737550}
   pageRecoil: 0.008
   pageRecoilDuration: 0.18
-  layFoldDuration: 0.36
-  layDuration: 1.4
+  layFoldDuration: 0.29
+  layDuration: 0.96
   layOverlap: 0.3
   layEase: 4
   layShadowDuration: 0.25
   layShadowEase: 6
   ghostFadeDuration: 0.4
-  lipShadowFadeDelay: 0.8
-  lipShadowFadeDuration: 0.3
-  sparkleAt: 1
-  shineDuration: 0.7
+  lipShadowFadeDelay: 0.51
+  lipShadowFadeDuration: 0.26
+  sparkleAt: 0.92
+  shineDuration: 0.48
   shineEase: 4
-  sparkleDelay: 0
+  sparkleDelay: 0.29
   seatFit: 1.02
   seatedShadowOffset: {x: 0.03, y: -0.04}
   seatedSortingOrder: 25
@@ -6739,6 +7420,12 @@ MonoBehaviour:
   audioSource: {fileID: 1683554311}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
+  flutterClip: {fileID: 8300000, guid: cfba5a8110af89244ac603dce0828107, type: 3}
+  flutterVolume: 0.35
+  pressClip: {fileID: 8300000, guid: be4dfae045673974c9c2162a16b0e183, type: 3}
+  pressVolume: 0.55
+  pixelClip: {fileID: 8300000, guid: ad776f34bccbfdb4dac55d6cd6cc69ba, type: 3}
+  pixelVolume: 0.52
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
   stuckVolume: 0.8
   stuckSemitones:
@@ -6759,12 +7446,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
   peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
-  gridResolution: 32
+  gridResolution: 44
   curlRadius: 0.55
   curlShade: 0.5
-  ridgeHighlight: 0.3
-  lipFalloff: 0.12
-  lipShadow: 0.5
+  ridgeHighlight: 0.24
+  lipFalloff: 0.19
+  lipShadow: 0.39
   lipShadowWidth: 0.5
   tipRadius: 1.2
   shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}
@@ -6910,7 +7597,98 @@ SpriteRenderer:
   m_SortingOrder: 14
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 0d39e928442da4691afe1257da297963, type: 3}
-  m_Color: {r: 0.93, g: 0.85, b: 0.72, a: 1}
+  m_Color: {r: 0.9490196, g: 0.8862745, b: 0.78431374, a: 1}
+  m_FlipX: 0
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 1.7, y: 2.23}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+--- !u!1 &1771547044
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1771547045}
+  - component: {fileID: 1771547046}
+  m_Layer: 0
+  m_Name: Foil Border
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1771547045
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1771547044}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0.4, y: 0, z: -0.03999999}
+  m_LocalScale: {x: 5.7294116, y: 5.892377, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 2067666605}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!212 &1771547046
+SpriteRenderer:
+  serializedVersion: 2
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1771547044}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 60
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 21300000, guid: 0d39e928442da4691afe1257da297963, type: 3}
+  m_Color: {r: 0.8509804, g: 0.7254902, b: 0.45490196, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -7181,29 +7959,29 @@ MonoBehaviour:
   heldLiftAngle: 110
   openBy: 0.45
   flapStart: 0.65
-  flapAngle: 0
+  flapAngle: 16
   flapCount: 2.5
-  openSwing: 0
-  curlSwing: 0
+  openSwing: 0.035
+  curlSwing: 8
   flapAtArrival: 0.4
-  swayAngle: 0
+  swayAngle: 3
   bankAngle: 9
   page: {fileID: 740737550}
   pageRecoil: 0.008
   pageRecoilDuration: 0.18
-  layFoldDuration: 0.36
-  layDuration: 1.4
+  layFoldDuration: 0.29
+  layDuration: 0.96
   layOverlap: 0.3
   layEase: 4
   layShadowDuration: 0.25
   layShadowEase: 6
   ghostFadeDuration: 0.4
-  lipShadowFadeDelay: 0.8
-  lipShadowFadeDuration: 0.3
-  sparkleAt: 1
-  shineDuration: 0.7
+  lipShadowFadeDelay: 0.51
+  lipShadowFadeDuration: 0.26
+  sparkleAt: 0.92
+  shineDuration: 0.48
   shineEase: 4
-  sparkleDelay: 0
+  sparkleDelay: 0.29
   seatFit: 1.02
   seatedShadowOffset: {x: 0.03, y: -0.04}
   seatedSortingOrder: 25
@@ -7223,6 +8001,12 @@ MonoBehaviour:
   audioSource: {fileID: 1799216209}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
+  flutterClip: {fileID: 8300000, guid: cfba5a8110af89244ac603dce0828107, type: 3}
+  flutterVolume: 0.35
+  pressClip: {fileID: 8300000, guid: be4dfae045673974c9c2162a16b0e183, type: 3}
+  pressVolume: 0.55
+  pixelClip: {fileID: 8300000, guid: ad776f34bccbfdb4dac55d6cd6cc69ba, type: 3}
+  pixelVolume: 0.52
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
   stuckVolume: 0.8
   stuckSemitones:
@@ -7243,12 +8027,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
   peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
-  gridResolution: 32
+  gridResolution: 44
   curlRadius: 0.55
   curlShade: 0.5
-  ridgeHighlight: 0.3
-  lipFalloff: 0.12
-  lipShadow: 0.5
+  ridgeHighlight: 0.24
+  lipFalloff: 0.19
+  lipShadow: 0.39
   lipShadowWidth: 0.5
   tipRadius: 1.2
   shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}
@@ -7911,29 +8695,29 @@ MonoBehaviour:
   heldLiftAngle: 110
   openBy: 0.45
   flapStart: 0.65
-  flapAngle: 0
+  flapAngle: 16
   flapCount: 2.5
-  openSwing: 0
-  curlSwing: 0
+  openSwing: 0.035
+  curlSwing: 8
   flapAtArrival: 0.4
-  swayAngle: 0
+  swayAngle: 3
   bankAngle: 9
   page: {fileID: 740737550}
   pageRecoil: 0.008
   pageRecoilDuration: 0.18
-  layFoldDuration: 0.36
-  layDuration: 1.4
+  layFoldDuration: 0.29
+  layDuration: 0.96
   layOverlap: 0.3
   layEase: 4
   layShadowDuration: 0.25
   layShadowEase: 6
   ghostFadeDuration: 0.4
-  lipShadowFadeDelay: 0.8
-  lipShadowFadeDuration: 0.3
-  sparkleAt: 1
-  shineDuration: 0.7
+  lipShadowFadeDelay: 0.51
+  lipShadowFadeDuration: 0.26
+  sparkleAt: 0.92
+  shineDuration: 0.48
   shineEase: 4
-  sparkleDelay: 0
+  sparkleDelay: 0.29
   seatFit: 1.02
   seatedShadowOffset: {x: 0.03, y: -0.04}
   seatedSortingOrder: 25
@@ -7953,6 +8737,12 @@ MonoBehaviour:
   audioSource: {fileID: 1923462817}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
+  flutterClip: {fileID: 8300000, guid: cfba5a8110af89244ac603dce0828107, type: 3}
+  flutterVolume: 0.35
+  pressClip: {fileID: 8300000, guid: be4dfae045673974c9c2162a16b0e183, type: 3}
+  pressVolume: 0.55
+  pixelClip: {fileID: 8300000, guid: ad776f34bccbfdb4dac55d6cd6cc69ba, type: 3}
+  pixelVolume: 0.52
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
   stuckVolume: 0.8
   stuckSemitones:
@@ -7973,12 +8763,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
   peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
-  gridResolution: 32
+  gridResolution: 44
   curlRadius: 0.55
   curlShade: 0.5
-  ridgeHighlight: 0.3
-  lipFalloff: 0.12
-  lipShadow: 0.5
+  ridgeHighlight: 0.24
+  lipFalloff: 0.19
+  lipShadow: 0.39
   lipShadowWidth: 0.5
   tipRadius: 1.2
   shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}
@@ -8390,29 +9180,29 @@ MonoBehaviour:
   heldLiftAngle: 110
   openBy: 0.45
   flapStart: 0.65
-  flapAngle: 0
+  flapAngle: 16
   flapCount: 2.5
-  openSwing: 0
-  curlSwing: 0
+  openSwing: 0.035
+  curlSwing: 8
   flapAtArrival: 0.4
-  swayAngle: 0
+  swayAngle: 3
   bankAngle: 9
   page: {fileID: 740737550}
   pageRecoil: 0.008
   pageRecoilDuration: 0.18
-  layFoldDuration: 0.36
-  layDuration: 1.4
+  layFoldDuration: 0.29
+  layDuration: 0.96
   layOverlap: 0.3
   layEase: 4
   layShadowDuration: 0.25
   layShadowEase: 6
   ghostFadeDuration: 0.4
-  lipShadowFadeDelay: 0.8
-  lipShadowFadeDuration: 0.3
-  sparkleAt: 1
-  shineDuration: 0.7
+  lipShadowFadeDelay: 0.51
+  lipShadowFadeDuration: 0.26
+  sparkleAt: 0.92
+  shineDuration: 0.48
   shineEase: 4
-  sparkleDelay: 0
+  sparkleDelay: 0.29
   seatFit: 1.02
   seatedShadowOffset: {x: 0.03, y: -0.04}
   seatedSortingOrder: 25
@@ -8432,6 +9222,12 @@ MonoBehaviour:
   audioSource: {fileID: 2059011747}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
+  flutterClip: {fileID: 8300000, guid: cfba5a8110af89244ac603dce0828107, type: 3}
+  flutterVolume: 0.35
+  pressClip: {fileID: 8300000, guid: be4dfae045673974c9c2162a16b0e183, type: 3}
+  pressVolume: 0.55
+  pixelClip: {fileID: 8300000, guid: ad776f34bccbfdb4dac55d6cd6cc69ba, type: 3}
+  pixelVolume: 0.52
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
   stuckVolume: 0.8
   stuckSemitones:
@@ -8452,12 +9248,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
   peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
-  gridResolution: 32
+  gridResolution: 44
   curlRadius: 0.55
   curlShade: 0.5
-  ridgeHighlight: 0.3
-  lipFalloff: 0.12
-  lipShadow: 0.5
+  ridgeHighlight: 0.24
+  lipFalloff: 0.19
+  lipShadow: 0.39
   lipShadowWidth: 0.5
   tipRadius: 1.2
   shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}
@@ -8599,6 +9395,14 @@ Transform:
   - {fileID: 2898651}
   - {fileID: 212443169}
   - {fileID: 252074956}
+  - {fileID: 1771547045}
+  - {fileID: 1184654637}
+  - {fileID: 724307715}
+  - {fileID: 677964113}
+  - {fileID: 115681324}
+  - {fileID: 445577850}
+  - {fileID: 10517756}
+  - {fileID: 619797078}
   m_Father: {fileID: 740737550}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &2076302951
@@ -8774,7 +9578,7 @@ SpriteRenderer:
   m_SortingOrder: 61
   m_MaskInteraction: 0
   m_Sprite: {fileID: 21300000, guid: 0d39e928442da4691afe1257da297963, type: 3}
-  m_Color: {r: 0.22, g: 0.52, b: 0.55, a: 1}
+  m_Color: {r: 0.15686275, g: 0.49411765, b: 0.50980395, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -9045,29 +9849,29 @@ MonoBehaviour:
   heldLiftAngle: 110
   openBy: 0.45
   flapStart: 0.65
-  flapAngle: 0
+  flapAngle: 16
   flapCount: 2.5
-  openSwing: 0
-  curlSwing: 0
+  openSwing: 0.035
+  curlSwing: 8
   flapAtArrival: 0.4
-  swayAngle: 0
+  swayAngle: 3
   bankAngle: 9
   page: {fileID: 740737550}
   pageRecoil: 0.008
   pageRecoilDuration: 0.18
-  layFoldDuration: 0.36
-  layDuration: 1.4
+  layFoldDuration: 0.29
+  layDuration: 0.96
   layOverlap: 0.3
   layEase: 4
   layShadowDuration: 0.25
   layShadowEase: 6
   ghostFadeDuration: 0.4
-  lipShadowFadeDelay: 0.8
-  lipShadowFadeDuration: 0.3
-  sparkleAt: 1
-  shineDuration: 0.7
+  lipShadowFadeDelay: 0.51
+  lipShadowFadeDuration: 0.26
+  sparkleAt: 0.92
+  shineDuration: 0.48
   shineEase: 4
-  sparkleDelay: 0
+  sparkleDelay: 0.29
   seatFit: 1.02
   seatedShadowOffset: {x: 0.03, y: -0.04}
   seatedSortingOrder: 25
@@ -9087,6 +9891,12 @@ MonoBehaviour:
   audioSource: {fileID: 2101455887}
   peelClip: {fileID: 8300000, guid: 0930d63a814b4f94481ef8bb4c7233c7, type: 3}
   peelVolume: 0.7
+  flutterClip: {fileID: 8300000, guid: cfba5a8110af89244ac603dce0828107, type: 3}
+  flutterVolume: 0.35
+  pressClip: {fileID: 8300000, guid: be4dfae045673974c9c2162a16b0e183, type: 3}
+  pressVolume: 0.55
+  pixelClip: {fileID: 8300000, guid: ad776f34bccbfdb4dac55d6cd6cc69ba, type: 3}
+  pixelVolume: 0.52
   stuckClip: {fileID: 8300000, guid: e238b1f2ee294824695535e4bc39e95e, type: 3}
   stuckVolume: 0.8
   stuckSemitones:
@@ -9107,12 +9917,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.Stickerdom.StickerPeel
   peelMaterial: {fileID: 2100000, guid: 342ab2521bd6d9242a8babdaaab3a59a, type: 2}
-  gridResolution: 32
+  gridResolution: 44
   curlRadius: 0.55
   curlShade: 0.5
-  ridgeHighlight: 0.3
-  lipFalloff: 0.12
-  lipShadow: 0.5
+  ridgeHighlight: 0.24
+  lipFalloff: 0.19
+  lipShadow: 0.39
   lipShadowWidth: 0.5
   tipRadius: 1.2
   shadowColor: {r: 0.08, g: 0.08, b: 0.12, a: 0.35}

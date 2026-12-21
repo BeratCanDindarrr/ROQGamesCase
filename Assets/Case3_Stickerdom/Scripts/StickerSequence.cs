@@ -150,6 +150,12 @@ namespace RoqCase.Stickerdom
         [SerializeField] private AudioSource audioSource;
         [SerializeField] private AudioClip peelClip;
         [SerializeField, Range(0f, 1f)] private float peelVolume = 0.7f;
+        [SerializeField] private AudioClip flutterClip;
+        [SerializeField, Range(0f, 1f)] private float flutterVolume = 0.35f;
+        [SerializeField] private AudioClip pressClip;
+        [SerializeField, Range(0f, 1f)] private float pressVolume = 0.55f;
+        [SerializeField] private AudioClip pixelClip;
+        [SerializeField, Range(0f, 1f)] private float pixelVolume = 0.52f;
         [SerializeField] private AudioClip stuckClip;
         [SerializeField, Range(0f, 1f)] private float stuckVolume = 1f;
         [Tooltip("Pitch of the stuck note for the 1st, 2nd, 3rd filled card (semitones): a major triad, so overlapping notes stay consonant.")]
@@ -271,6 +277,7 @@ namespace RoqCase.Stickerdom
                 _peel.Renderer.sortingOrder = airborneSortingOrder;
                 _peel.ShadowRenderer.sortingOrder = airborneSortingOrder - 1;
                 ReleasePage();
+                PlaySound(flutterClip, flutterVolume, 1f);
             });
             _laying = false;
             _sequence.Append(BuildFlight());
@@ -357,7 +364,6 @@ namespace RoqCase.Stickerdom
         {
             var attach = DOTween.Sequence();
             attach.AppendCallback(() => _laying = true);
-            attach.InsertCallback(Mathf.Min(layOverlap, flightDuration), PressCard); // the flight has just put it on the card
             // Fold over and roll down in one motion; the flight still carries it onto the slot meanwhile.
             attach.Append(DOTween.To(() => _peel.LiftAngle, v => _peel.LiftAngle = v, liftAngle, layFoldDuration)
                 .SetEase(Ease.OutSine));
@@ -366,6 +372,8 @@ namespace RoqCase.Stickerdom
             // The flat half is already on the surface here: the shadow tucks in with the fold, not the slow roll-down.
             attach.Join(DOTween.To(() => _peel.ShadowOffset, v => _peel.ShadowOffset = v, seatedShadowOffset, layShadowDuration)
                 .SetEase(layShadowEase));
+            // Insert after building the roll so the callback does not delay the first Append.
+            attach.InsertCallback(Mathf.Min(layOverlap, flightDuration), PressCard);
             attach.Insert(lipShadowFadeDelay, DOTween.To(() => _peel.LipShadowScale, v => _peel.LipShadowScale = v, 0f, lipShadowFadeDuration)
                 .SetEase(Ease.OutQuad));
             if (_ghost != null) attach.Join(_ghost.DOFade(0f, ghostFadeDuration).SetEase(Ease.OutQuad));
@@ -408,7 +416,9 @@ namespace RoqCase.Stickerdom
         {
             // The note lands with the burst, not with the counter.
             var note = book != null && stuckSemitones.Length > 0 ? stuckSemitones[book.NextStuckIndex() % stuckSemitones.Length] : 0f;
-            PlaySound(stuckClip, stuckVolume, Mathf.Pow(2f, note / 12f));
+            var pitch = Mathf.Pow(2f, note / 12f);
+            PlaySound(stuckClip, stuckVolume, pitch);
+            if (_complete) PlaySound(pixelClip, pixelVolume, pitch);
             SpawnVfx(attachBurst, target.position);
             SpawnVfx(sparklePop, target.position);
             if (_complete) _slot.Clear(book.Cleared); // the particles play over the card clearing itself
@@ -417,6 +427,7 @@ namespace RoqCase.Stickerdom
         private void PressCard()
         {
             if (_card == null) return;
+            PlaySound(pressClip, pressVolume, 1f);
             _cardRest = _card.localScale;
             transform.SetParent(_card, true); // from here the sticker moves with its card
             _slot.Unroll();

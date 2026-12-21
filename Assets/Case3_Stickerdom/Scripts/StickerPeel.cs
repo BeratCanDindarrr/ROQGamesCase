@@ -13,7 +13,7 @@ namespace RoqCase.Stickerdom
         [SerializeField] private float curlRadius = 0.55f;
         [Tooltip("How much darker the surface gets where it faces sideways in the roll.")]
         [SerializeField, Range(0f, 1f)] private float curlShade = 0.5f;
-        [Tooltip("Extra brightness on the roll's ridge (vertex colour above 1).")]
+        [Tooltip("Strength of the reflection along the moving fold.")]
         [SerializeField, Range(0f, 0.5f)] private float ridgeHighlight = 0.3f;
         [Tooltip("How much darker the flap gets toward its free edge.")]
         [SerializeField, Range(0f, 0.5f)] private float lipFalloff = 0.12f;
@@ -266,9 +266,14 @@ namespace RoqCase.Stickerdom
 
                 var a = Mathf.Abs(angle);
                 var shade = 1f - curlShade * Mathf.Sin(a); // trough where the roll faces sideways
-                shade += ridgeHighlight * Mathf.Sin(Mathf.Clamp((a - Mathf.PI * 0.5f) * 2f, 0f, Mathf.PI)); // ridge band at ~135 deg
                 shade *= 1f - lipFalloff * Mathf.Clamp01((u - arc) / flapLength);
                 _colors[i] = Gray(shade);
+                // Only the curved arc reflects light. The straight flap shares its last angle.
+                if (u < arc)
+                {
+                    var ridge = Mathf.Sin(2f * a);
+                    _colors[i].a = 1f - ridgeHighlight * ridge * ridge;
+                }
             }
 
             _mesh.vertices = _bent;
