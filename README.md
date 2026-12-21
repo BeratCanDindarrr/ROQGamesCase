@@ -4,12 +4,29 @@ Bu Unity projesinde dört kısa oyun etkileşimi üzerinde çalıştım. Her sah
 
 ## Oynanış videoları
 
-Tam kaydı sesli izlemek için önizlemeye veya altındaki MP4 bağlantısına tıklayın.
+### 01 · Fit the Shape
 
-| Fit the Shape | Block Hole | Stickerdom | Buca |
-|:---:|:---:|:---:|:---:|
-| [![Şekillerin trambolinden tambura sıçraması](GithubVideos/fit-the-shape.gif)](GithubVideos/fit-the-shape.mp4) | [![Renkli bloğun hedefte parçalanması](GithubVideos/block-hole.gif)](GithubVideos/block-hole.mp4) | [![Çıkartmanın sayfadan soyulup karta yerleşmesi](GithubVideos/stickerdom.gif)](GithubVideos/stickerdom.mp4) | [![Diskin pistteki bloklara çarpması](GithubVideos/buca.gif)](GithubVideos/buca.mp4) |
-| [▶ MP4 · 0:19](GithubVideos/fit-the-shape.mp4) | [▶ MP4 · 0:24](GithubVideos/block-hole.mp4) | [▶ MP4 · 0:32](GithubVideos/stickerdom.mp4) | [▶ MP4 · 1:11](GithubVideos/buca.mp4) |
+Trambolinden tambura, ilk atıştan finale · 0:19
+
+https://github.com/user-attachments/assets/20a4de52-b99f-4c2b-96aa-f7c522ef01f6
+
+### 02 · Block Hole
+
+Blokların yerleştirilmesi ve parçalanması · 0:24
+
+https://github.com/user-attachments/assets/ab7bb2d0-1ca5-4f12-a985-a368c6a1e32a
+
+### 03 · Stickerdom
+
+Çıkartmaların soyulması ve albümün tamamlanması · 0:32
+
+https://github.com/user-attachments/assets/aa366b07-189b-4671-ab6f-d2f42cef2047
+
+### 04 · Buca
+
+Disk atışları, zincirleme çarpışmalar ve gol · 1:11
+
+https://github.com/user-attachments/assets/8f6a03ff-bbc5-4e85-a3b1-95ea76850772
 
 ## Sahneler ve kontroller
 
