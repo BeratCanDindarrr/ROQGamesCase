@@ -16,6 +16,7 @@ namespace RoqCase.BlockHole
         [Header("Depth shading")]
         [Tooltip("How far down the wall gradient one cell goes, counted down the screen from the hole's far edge, so the cells of one row share a shade.")]
         [SerializeField, Range(0f, 0.5f)] private float shadePerCell = 0.2f;
+        [SerializeField, Range(0f, 0.5f)] private float innerShade = 0.24f;
 
         [Header("Effects (children of the hole prefab)")]
         [SerializeField] private GameObject hintFx;
@@ -111,6 +112,7 @@ namespace RoqCase.BlockHole
         private Sequence _sequence;
         private bool _hovered;
         private Material _material;
+        private Mesh _shadedMesh;
         private Color _color;
         private Tween _glow;
 
@@ -125,7 +127,7 @@ namespace RoqCase.BlockHole
             var cam = Camera.main;
             if (filter == null || filter.sharedMesh == null || !filter.sharedMesh.isReadable || cam == null) return;
 
-            var mesh = filter.mesh;
+            var mesh = _shadedMesh = filter.mesh;
             var bounds = GetComponent<MeshRenderer>().bounds;
             var forward = cam.transform.forward;
             var slant = forward.z / Mathf.Max(0.01f, -forward.y); // how far a deeper point slides down the screen
@@ -139,7 +141,8 @@ namespace RoqCase.BlockHole
                 if (Mathf.Abs(transform.TransformDirection(normals[i]).y) > 0.5f) continue; // the rim keeps its colour
                 var point = transform.TransformPoint(vertices[i]);
                 var row = bounds.max.z - point.z + (bounds.max.y - point.y) * slant;
-                uv[i].y = Mathf.Max(0.02f, top - shadePerCell * row);
+                if (transform.TransformDirection(normals[i]).y < 0.5f)
+                    uv[i].y = Mathf.Max(0.02f, top - innerShade - shadePerCell * row);
             }
             mesh.uv = uv;
         }
@@ -162,6 +165,12 @@ namespace RoqCase.BlockHole
 
             SetActive(hintFx, false);
             SetActive(hoverFx, false);
+        }
+
+        private void OnDestroy()
+        {
+            Destroy(_shadedMesh);
+            Destroy(_material);
         }
 
         public void SetHint(bool on) => SetActive(hintFx, on);

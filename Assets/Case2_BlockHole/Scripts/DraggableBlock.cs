@@ -18,6 +18,9 @@ namespace RoqCase.BlockHole
 
         [SerializeField] private HoleTarget targetHole;
         [SerializeField] private BlockShatter shatter;
+        [SerializeField] private Material contactShadow;
+        [SerializeField] private float shadowSize = 1.32f;
+        [SerializeField] private Vector3 shadowOffset = new Vector3(0.045f, 0.012f, -0.065f);
 
         [Header("Pick")]
         [SerializeField] private float liftHeight = 0.7f;
@@ -77,6 +80,7 @@ namespace RoqCase.BlockHole
 
         private readonly List<Vector3> _cellOffsets = new List<Vector3>();
         private Transform _pivot;
+        private Transform _shadow;
         // Where the block rests; moves to the new cell each time it is put down.
         private Vector3 _home;
         // From the pivot (bounds centre) to the mean of the cells; non-zero for uneven shapes like the L.
@@ -127,6 +131,24 @@ namespace RoqCase.BlockHole
             foreach (var r in renderers)
                 if (r.GetComponent<Collider>() == null) r.gameObject.AddComponent<MeshCollider>();
 
+            if (contactShadow != null)
+            {
+                _shadow = new GameObject("Contact Shadow").transform;
+                _shadow.SetParent(_pivot.parent, false);
+                foreach (var offset in _cellOffsets)
+                {
+                    var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
+                    Destroy(quad.GetComponent<Collider>());
+                    quad.transform.SetParent(_shadow, false);
+                    quad.transform.localPosition = Flat(offset);
+                    quad.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+                    quad.transform.localScale = Vector3.one * shadowSize;
+                    var renderer = quad.GetComponent<MeshRenderer>();
+                    renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                    renderer.sharedMaterial = contactShadow;
+                }
+            }
+
             _cameraFeedback = Camera.main != null ? Camera.main.GetComponent<CameraFeedback>() : null;
 
             if (outlineMaterial == null) return;
@@ -138,6 +160,24 @@ namespace RoqCase.BlockHole
                 var materials = new List<Material>(r.sharedMaterials) { _outline };
                 r.sharedMaterials = materials.ToArray();
             }
+        }
+
+        private void OnEnable()
+        {
+            if (_shadow) _shadow.gameObject.SetActive(true);
+        }
+
+        private void LateUpdate()
+        {
+            if (!_shadow || IsDone) return;
+            // Keep the footprint on the board while the held block tilts.
+            var p = _pivot.position;
+            _shadow.position = new Vector3(p.x, _home.y, p.z) + shadowOffset;
+        }
+
+        private void OnDisable()
+        {
+            if (_shadow) _shadow.gameObject.SetActive(false);
         }
 
         private void OnDestroy()
@@ -324,6 +364,7 @@ namespace RoqCase.BlockHole
         private void DropIntoHole()
         {
             IsDone = true;
+            if (_shadow) _shadow.gameObject.SetActive(false);
             _sequence?.Kill();
             // The hole's centre is the mean of its cells, so line the block's cell mean up with it.
             var hole = targetHole.Center - _cellCentroid;

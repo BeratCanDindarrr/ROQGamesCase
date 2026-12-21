@@ -29,6 +29,7 @@ namespace RoqCase.BlockHole
         [SerializeField] private float burstDistance = 0.3f;
         [SerializeField] private float burstLift = 0.25f;
         [SerializeField] private float burstDuration = 0.08f;
+        [SerializeField, Range(0.7f, 1f)] private float burstScale = 0.87f;
         [Tooltip("How far inside the board frame the shards stay when the hole sits at the edge.")]
         [SerializeField] private float frameMargin = 0.3f;
         [SerializeField] private float suckSpinDegrees = 300f;
@@ -90,15 +91,15 @@ namespace RoqCase.BlockHole
                 BlockHoleSfx.Instance?.Shatter();
                 BlockHoleSfx.Instance?.SuckIn();
                 var bodies = new List<Rigidbody>();
-                foreach (var cell in cells) bodies.AddRange(SpawnShards(cell).GetComponentsInChildren<Rigidbody>());
+                foreach (var cell in cells) SpawnShards(cell, bodies);
                 SuckIn(bodies, holeCenter);
                 foreach (var cell in cells) SpawnChips(cell + Vector3.up * vfxHeight);
                 Tint(Spawn(dustVfx, at), 0.65f);
                 Tint(Spawn(sparkVfx, at), 1f);
-            });
+            }, false).SetLink(block.gameObject);
         }
 
-        private GameObject SpawnShards(Vector3 cell)
+        private void SpawnShards(Vector3 cell, List<Rigidbody> bodies)
         {
             var root = Instantiate(cellFracturePrefab);
             root.transform.position = cell;
@@ -108,10 +109,10 @@ namespace RoqCase.BlockHole
             {
                 body.GetComponent<MeshRenderer>().sharedMaterial = _blockMaterial;
                 body.isKinematic = true;
+                bodies.Add(body);
             }
 
             Destroy(root, burstDuration + suckStaggerMax + suckDuration + 0.2f);
-            return root;
         }
 
         private void SpawnChips(Vector3 at)
@@ -209,6 +210,7 @@ namespace RoqCase.BlockHole
                     // Burst: all at once, out from the middle, easing off until this shard's turn comes.
                     .Append(shard.DOMove(burst, drift).SetEase(Ease.OutCubic))
                     .Join(shard.DORotate(Random.onUnitSphere * suckSpinDegrees * 0.3f, drift, RotateMode.LocalAxisAdd))
+                    .Join(shard.DOScale(shard.localScale * burstScale, burstDuration).SetEase(Ease.OutQuad))
                     // Pull: yanked down into the hole.
                     .Append(shard.DOMove(end, suckDuration).SetEase(Ease.InQuad))
                     .Join(shard.DORotate(Random.onUnitSphere * suckSpinDegrees, suckDuration, RotateMode.LocalAxisAdd).SetEase(Ease.InQuad))

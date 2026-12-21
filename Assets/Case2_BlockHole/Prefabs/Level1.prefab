@@ -2543,6 +2543,7 @@ Transform:
   - {fileID: 8087203290311747592}
   - {fileID: 6424965509529209183}
   - {fileID: 1225188861473004772}
+  - {fileID: 7339159839388917405}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &4692652597015170730
@@ -3788,6 +3789,96 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &7718095902997999421
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7339159839388917405}
+  - component: {fileID: 4790209686807498529}
+  - component: {fileID: 3985532165035341345}
+  m_Layer: 0
+  m_Name: Board Shadow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7339159839388917405
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7718095902997999421}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
+  m_LocalPosition: {x: 3.5, y: -18, z: 8.31}
+  m_LocalScale: {x: 11, y: 12.6, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5916601066422535122}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &4790209686807498529
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7718095902997999421}
+  m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!23 &3985532165035341345
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7718095902997999421}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: e00d19a4ffa62044fb12bfcb5e8c6b7a, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 1
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
 --- !u!1 &7781353847253215823
 GameObject:
   m_ObjectHideFlags: 0
@@ -4642,7 +4733,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 169413761854119638, guid: 1f2fd5fc698e84492a1825d1ff98ed2a, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2.3
+      value: 1.35
       objectReference: {fileID: 0}
     - target: {fileID: 169413761854119638, guid: 1f2fd5fc698e84492a1825d1ff98ed2a, type: 3}
       propertyPath: m_LocalPosition.x
@@ -4722,6 +4813,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 049b865118f3c13499bd66f2fd0dcd88, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.HoleTarget
+  shadePerCell: 0.11
+  innerShade: 0.025
   hintFx: {fileID: 0}
   hoverFx: {fileID: 7493935028535673727}
   beamMaterial: {fileID: 2100000, guid: 895b2ab48b77e694687918d72ca256d2, type: 2}
@@ -4730,24 +4823,24 @@ MonoBehaviour:
   cornerMaterial: {fileID: 2100000, guid: 369cd73c6f1943c4b9b419f6c36fe747, type: 2}
   vacuumEdgeSize: 1
   vacuumBeamHeight: 0.08
-  vacuumReach: 0.4
-  vacuumSpeed: {x: 1.1, y: 1.6}
+  vacuumReach: 0.54
+  vacuumSpeed: {x: 1.65, y: 2.3}
   vacuumSpread: 0.1
   vacuumLifetime: {x: 0.85, y: 1.1}
-  vacuumRate: 4
+  vacuumRate: 7
   vacuumSinkDepth: 0.35
   vacuumSinkSpeed: 1.2
-  vacuumBeamWidth: {x: 0.06, y: 0.15}
+  vacuumBeamWidth: {x: 0.035, y: 0.085}
   vacuumTrailRatio: 1
   vacuumLighten: 0.55
   vacuumAlphaMin: 0.6
   topEdgeBoost: 1.5
-  vacuumWindStrength: 0.3
+  vacuumWindStrength: 0.14
   vacuumWindFrequency: 1.4
   vacuumWindScroll: 0.15
   topEdgeOffset: 0
   sparkleMaterial: {fileID: 2100000, guid: 8c4ec096b7c089b4f8ff8553543c0861, type: 2}
-  sparkleRate: 7
+  sparkleRate: 4
   sparkleSize: {x: 0.025, y: 0.06}
   sparkleSpeed: {x: 0.4, y: 1.4}
   sparkleLifetime: {x: 0.25, y: 0.5}
@@ -4756,14 +4849,14 @@ MonoBehaviour:
   sparkleReach: 0.5
   bandDepth: 0.68
   bandHeight: 0.02
-  bandAlpha: 0.5
+  bandAlpha: 0.33
   bandLighten: 0.05
-  vacuumGlow: 0.3
+  vacuumGlow: 0.21
   vacuumGlowPeriod: 0.45
   punchScale: 0.08
   punchDuration: 0.22
   flashDuration: 0.08
-  flashLighten: 0.7
+  flashLighten: 0.4
   evenTileTemplate: {fileID: 6740481208728212942}
   oddTileTemplate: {fileID: 3543246163991716424}
   closeDelay: 0.25
@@ -4866,6 +4959,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.DraggableBlock
   targetHole: {fileID: 8064710283229170949}
   shatter: {fileID: 5717921039301724845}
+  contactShadow: {fileID: 2100000, guid: ea7286af7ca9f5f4989c6d81ac9c10a3, type: 2}
+  shadowSize: 1.32
+  shadowOffset: {x: 0.045, y: 0.012, z: -0.065}
   liftHeight: 0.7
   liftDuration: 0.18
   pickStretch: {x: 0.92, y: 1.15, z: 0.92}
@@ -4881,14 +4977,14 @@ MonoBehaviour:
   snapRadius: 1.1
   magnetStrength: 0.6
   bumpThreshold: 0.03
-  alignDuration: 0.08
+  alignDuration: 0.115
   hangHeight: 0.35
   hangSquash: {x: 1.08, y: 0.88, z: 1.08}
-  slamDuration: 0.07
+  slamDuration: 0.095
   sinkDepth: 0.35
   slamStretch: {x: 0.9, y: 1.18, z: 0.9}
   hitStopDuration: 0.055
-  shakeStrength: 0.15
+  shakeStrength: 0.105
   zoomPunch: 0.02
   shakeDuration: 0.25
   returnDuration: 0.28
@@ -4919,21 +5015,23 @@ MonoBehaviour:
   cellHeight: 1
   crackHold: 0.04
   suckDuration: 0.45
-  suckStaggerMax: 0.3
+  suckStaggerMax: 0.35
   sizeOrderWeight: 0.6
-  waitDrift: 0.6
+  waitDrift: 0.33
   suckDepth: 1.6
   suckInward: 0.6
   burstDistance: 0.3
   burstLift: 0.25
   burstDuration: 0.08
-  suckSpinDegrees: 300
-  shrinkStart: 0.35
+  frameMargin: 0.3
+  suckSpinDegrees: 195
+  shrinkStart: 0.19
   crackJitter: 0.05
   ringVfx: {fileID: 8670541990337416221, guid: d2f02e4a20a96421ebfb3e69de8cdc6b, type: 3}
   chipsVfx: {fileID: 9163912562123745702, guid: 5ccb1083bcc314e3792b910c95728ecd, type: 3}
-  chipsPerCell: 7
+  chipsPerCell: 4
   chipSpeed: {x: 1.5, y: 3.5}
+  chipBounce: 0.3
   dustVfx: {fileID: 8570558120298330849, guid: 15f135ada9aef41328edb224def481bd, type: 3}
   sparkVfx: {fileID: 1082726656743813968, guid: ce4c9be420b592f4aa32d84ab20751fa, type: 3}
   tintLighten: 0.35
@@ -5251,6 +5349,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.DraggableBlock
   targetHole: {fileID: 1065380699661749893}
   shatter: {fileID: 3077429411618347548}
+  contactShadow: {fileID: 2100000, guid: ea7286af7ca9f5f4989c6d81ac9c10a3, type: 2}
+  shadowSize: 1.32
+  shadowOffset: {x: 0.045, y: 0.012, z: -0.065}
   liftHeight: 0.7
   liftDuration: 0.18
   pickStretch: {x: 0.92, y: 1.15, z: 0.92}
@@ -5266,14 +5367,14 @@ MonoBehaviour:
   snapRadius: 1.1
   magnetStrength: 0.6
   bumpThreshold: 0.03
-  alignDuration: 0.08
+  alignDuration: 0.115
   hangHeight: 0.35
   hangSquash: {x: 1.08, y: 0.88, z: 1.08}
-  slamDuration: 0.07
+  slamDuration: 0.095
   sinkDepth: 0.35
   slamStretch: {x: 0.9, y: 1.18, z: 0.9}
   hitStopDuration: 0.055
-  shakeStrength: 0.15
+  shakeStrength: 0.105
   zoomPunch: 0.02
   shakeDuration: 0.25
   returnDuration: 0.28
@@ -5304,21 +5405,23 @@ MonoBehaviour:
   cellHeight: 1
   crackHold: 0.04
   suckDuration: 0.45
-  suckStaggerMax: 0.3
+  suckStaggerMax: 0.35
   sizeOrderWeight: 0.6
-  waitDrift: 0.6
+  waitDrift: 0.33
   suckDepth: 1.6
   suckInward: 0.6
   burstDistance: 0.3
   burstLift: 0.25
   burstDuration: 0.08
-  suckSpinDegrees: 300
-  shrinkStart: 0.35
+  frameMargin: 0.3
+  suckSpinDegrees: 195
+  shrinkStart: 0.19
   crackJitter: 0.05
   ringVfx: {fileID: 8670541990337416221, guid: d2f02e4a20a96421ebfb3e69de8cdc6b, type: 3}
   chipsVfx: {fileID: 9163912562123745702, guid: 5ccb1083bcc314e3792b910c95728ecd, type: 3}
-  chipsPerCell: 7
+  chipsPerCell: 4
   chipSpeed: {x: 1.5, y: 3.5}
+  chipBounce: 0.3
   dustVfx: {fileID: 8570558120298330849, guid: 15f135ada9aef41328edb224def481bd, type: 3}
   sparkVfx: {fileID: 1082726656743813968, guid: ce4c9be420b592f4aa32d84ab20751fa, type: 3}
   tintLighten: 0.35
@@ -5572,7 +5675,7 @@ PrefabInstance:
       objectReference: {fileID: 2100000, guid: 21ea007a9f4e340fb8ca56134d43f72b, type: 2}
     - target: {fileID: 4918666422125016665, guid: 70f47e82744094116b5bc3cefd113483, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2.3
+      value: 1.35
       objectReference: {fileID: 0}
     - target: {fileID: 4918666422125016665, guid: 70f47e82744094116b5bc3cefd113483, type: 3}
       propertyPath: m_LocalPosition.x
@@ -5648,6 +5751,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 049b865118f3c13499bd66f2fd0dcd88, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.HoleTarget
+  shadePerCell: 0.11
+  innerShade: 0.025
   hintFx: {fileID: 0}
   hoverFx: {fileID: 8308101168073860182}
   beamMaterial: {fileID: 2100000, guid: 895b2ab48b77e694687918d72ca256d2, type: 2}
@@ -5656,24 +5761,24 @@ MonoBehaviour:
   cornerMaterial: {fileID: 2100000, guid: 369cd73c6f1943c4b9b419f6c36fe747, type: 2}
   vacuumEdgeSize: 1
   vacuumBeamHeight: 0.08
-  vacuumReach: 0.4
-  vacuumSpeed: {x: 1.1, y: 1.6}
+  vacuumReach: 0.54
+  vacuumSpeed: {x: 1.65, y: 2.3}
   vacuumSpread: 0.1
   vacuumLifetime: {x: 0.85, y: 1.1}
-  vacuumRate: 4
+  vacuumRate: 7
   vacuumSinkDepth: 0.35
   vacuumSinkSpeed: 1.2
-  vacuumBeamWidth: {x: 0.06, y: 0.15}
+  vacuumBeamWidth: {x: 0.035, y: 0.085}
   vacuumTrailRatio: 1
   vacuumLighten: 0.55
   vacuumAlphaMin: 0.6
   topEdgeBoost: 1.5
-  vacuumWindStrength: 0.3
+  vacuumWindStrength: 0.14
   vacuumWindFrequency: 1.4
   vacuumWindScroll: 0.15
   topEdgeOffset: 0
   sparkleMaterial: {fileID: 2100000, guid: 8c4ec096b7c089b4f8ff8553543c0861, type: 2}
-  sparkleRate: 7
+  sparkleRate: 4
   sparkleSize: {x: 0.025, y: 0.06}
   sparkleSpeed: {x: 0.4, y: 1.4}
   sparkleLifetime: {x: 0.25, y: 0.5}
@@ -5682,14 +5787,14 @@ MonoBehaviour:
   sparkleReach: 0.5
   bandDepth: 0.68
   bandHeight: 0.02
-  bandAlpha: 0.5
+  bandAlpha: 0.33
   bandLighten: 0.05
-  vacuumGlow: 0.3
+  vacuumGlow: 0.21
   vacuumGlowPeriod: 0.45
   punchScale: 0.08
   punchDuration: 0.22
   flashDuration: 0.08
-  flashLighten: 0.7
+  flashLighten: 0.4
   evenTileTemplate: {fileID: 6740481208728212942}
   oddTileTemplate: {fileID: 3543246163991716424}
   closeDelay: 0.25
@@ -5867,6 +5972,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.DraggableBlock
   targetHole: {fileID: 3888189140335374789}
   shatter: {fileID: 4732922994232768909}
+  contactShadow: {fileID: 2100000, guid: ea7286af7ca9f5f4989c6d81ac9c10a3, type: 2}
+  shadowSize: 1.32
+  shadowOffset: {x: 0.045, y: 0.012, z: -0.065}
   liftHeight: 0.7
   liftDuration: 0.18
   pickStretch: {x: 0.92, y: 1.15, z: 0.92}
@@ -5882,14 +5990,14 @@ MonoBehaviour:
   snapRadius: 1.1
   magnetStrength: 0.6
   bumpThreshold: 0.03
-  alignDuration: 0.08
+  alignDuration: 0.115
   hangHeight: 0.35
   hangSquash: {x: 1.08, y: 0.88, z: 1.08}
-  slamDuration: 0.07
+  slamDuration: 0.095
   sinkDepth: 0.35
   slamStretch: {x: 0.9, y: 1.18, z: 0.9}
   hitStopDuration: 0.055
-  shakeStrength: 0.15
+  shakeStrength: 0.105
   zoomPunch: 0.02
   shakeDuration: 0.25
   returnDuration: 0.28
@@ -5920,21 +6028,23 @@ MonoBehaviour:
   cellHeight: 1
   crackHold: 0.04
   suckDuration: 0.45
-  suckStaggerMax: 0.3
+  suckStaggerMax: 0.35
   sizeOrderWeight: 0.6
-  waitDrift: 0.6
+  waitDrift: 0.33
   suckDepth: 1.6
   suckInward: 0.6
   burstDistance: 0.3
   burstLift: 0.25
   burstDuration: 0.08
-  suckSpinDegrees: 300
-  shrinkStart: 0.35
+  frameMargin: 0.3
+  suckSpinDegrees: 195
+  shrinkStart: 0.19
   crackJitter: 0.05
   ringVfx: {fileID: 8670541990337416221, guid: d2f02e4a20a96421ebfb3e69de8cdc6b, type: 3}
   chipsVfx: {fileID: 9163912562123745702, guid: 5ccb1083bcc314e3792b910c95728ecd, type: 3}
-  chipsPerCell: 7
+  chipsPerCell: 4
   chipSpeed: {x: 1.5, y: 3.5}
+  chipBounce: 0.3
   dustVfx: {fileID: 8570558120298330849, guid: 15f135ada9aef41328edb224def481bd, type: 3}
   sparkVfx: {fileID: 1082726656743813968, guid: ce4c9be420b592f4aa32d84ab20751fa, type: 3}
   tintLighten: 0.35
@@ -6031,7 +6141,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 3673891081582624099, guid: 8c89c5e0df04f47418706ffd2333d59c, type: 3}
       propertyPath: m_LocalScale.y
-      value: 2.3
+      value: 1.35
       objectReference: {fileID: 0}
     - target: {fileID: 3673891081582624099, guid: 8c89c5e0df04f47418706ffd2333d59c, type: 3}
       propertyPath: m_LocalPosition.x
@@ -6111,6 +6221,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 049b865118f3c13499bd66f2fd0dcd88, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoqCase.BlockHole.HoleTarget
+  shadePerCell: 0.11
+  innerShade: 0.025
   hintFx: {fileID: 0}
   hoverFx: {fileID: 1448224211250394293}
   beamMaterial: {fileID: 2100000, guid: 895b2ab48b77e694687918d72ca256d2, type: 2}
@@ -6119,24 +6231,24 @@ MonoBehaviour:
   cornerMaterial: {fileID: 2100000, guid: 369cd73c6f1943c4b9b419f6c36fe747, type: 2}
   vacuumEdgeSize: 1
   vacuumBeamHeight: 0.08
-  vacuumReach: 0.4
-  vacuumSpeed: {x: 1.1, y: 1.6}
+  vacuumReach: 0.54
+  vacuumSpeed: {x: 1.65, y: 2.3}
   vacuumSpread: 0.1
   vacuumLifetime: {x: 0.85, y: 1.1}
-  vacuumRate: 4
+  vacuumRate: 7
   vacuumSinkDepth: 0.35
   vacuumSinkSpeed: 1.2
-  vacuumBeamWidth: {x: 0.06, y: 0.15}
+  vacuumBeamWidth: {x: 0.035, y: 0.085}
   vacuumTrailRatio: 1
   vacuumLighten: 0.55
   vacuumAlphaMin: 0.6
   topEdgeBoost: 1.5
-  vacuumWindStrength: 0.3
+  vacuumWindStrength: 0.14
   vacuumWindFrequency: 1.4
   vacuumWindScroll: 0.15
   topEdgeOffset: 0
   sparkleMaterial: {fileID: 2100000, guid: 8c4ec096b7c089b4f8ff8553543c0861, type: 2}
-  sparkleRate: 7
+  sparkleRate: 4
   sparkleSize: {x: 0.025, y: 0.06}
   sparkleSpeed: {x: 0.4, y: 1.4}
   sparkleLifetime: {x: 0.25, y: 0.5}
@@ -6145,14 +6257,14 @@ MonoBehaviour:
   sparkleReach: 0.5
   bandDepth: 0.68
   bandHeight: 0.02
-  bandAlpha: 0.5
+  bandAlpha: 0.33
   bandLighten: 0.05
-  vacuumGlow: 0.3
+  vacuumGlow: 0.21
   vacuumGlowPeriod: 0.45
   punchScale: 0.08
   punchDuration: 0.22
   flashDuration: 0.08
-  flashLighten: 0.7
+  flashLighten: 0.4
   evenTileTemplate: {fileID: 6740481208728212942}
   oddTileTemplate: {fileID: 3543246163991716424}
   closeDelay: 0.25

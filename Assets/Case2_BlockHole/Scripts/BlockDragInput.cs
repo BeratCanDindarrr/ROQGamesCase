@@ -5,6 +5,7 @@ using UnityEngine.InputSystem;
 namespace RoqCase.BlockHole
 {
     // Turns pointer input into pick / drag / release calls on the block under the finger.
+    [DefaultExecutionOrder(-100)] // Frame the board before CameraFeedback caches its resting zoom.
     public class BlockDragInput : MonoBehaviour
     {
         [SerializeField] private Camera viewCamera;
@@ -21,6 +22,8 @@ namespace RoqCase.BlockHole
         {
             BoardArea = boardArea;
             if (viewCamera == null) viewCamera = Camera.main;
+            if (viewCamera.orthographic)
+                viewCamera.orthographicSize *= Mathf.Max(1f, (9f / 16f) / viewCamera.aspect);
         }
 
         private void Update()
